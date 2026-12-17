@@ -14,36 +14,36 @@ Chưa làm: backend, đăng nhập, liên kết ngân hàng, app di động, qu�
 
 ## 2. Công nghệ
 
-| Hạng mục | Lựa chọn |
-|---|---|
-| Giao diện | React, Vite, TypeScript |
-| Lưu dữ liệu | IndexedDB (Dexie) |
-| AI chính | Gemini `gemini-3.5-flash-lite` |
-| AI dự phòng (tùy chọn) | Groq `openai/gpt-oss-20b` |
-| Dự phòng cuối | Quy tắc từ khóa |
-| Biểu đồ | Recharts |
+| Hạng mục               | Lựa chọn                         |
+| ---------------------- | -------------------------------- |
+| Giao diện              | React, Vite, TypeScript          |
+| Lưu dữ liệu            | IndexedDB (Dexie)                |
+| AI chính               | Gemini `gemini-3.5-flash-lite`   |
+| AI dự phòng (tùy chọn) | Groq `openai/gpt-oss-20b`        |
+| Dự phòng cuối          | Quy tắc từ khóa                  |
+| Biểu đồ                | Recharts                         |
 | Quản lý mã, triển khai | GitHub; Vercel hoặc GitHub Pages |
 
 Hạn mức và tên model có thể thay đổi, cần kiểm tra lại trước khi chạy thử nghiệm.
 
 ## 3. Các phần của website
 
-| Phần | Nội dung | Phụ trách |
-|---|---|---|
-| Khảo sát khẩu vị | 6–8 câu hỏi, có thể bỏ qua hoặc làm lại | D, B, C |
-| Tổng quan | Tổng chi, biểu đồ theo nhóm, dự báo, cảnh báo | B, C |
-| Khoản chi | Thêm, sửa, xóa, sửa nhóm đã phân loại | B, A |
-| Ngân sách | Hạn mức tháng, khoản cố định | B, C |
-| Bài học | 10–15 bài, gợi ý theo khẩu vị và nhóm vượt ngân sách | D, B |
-| Cài đặt | API key, xuất/nhập file sao lưu | A |
+| Phần             | Nội dung                                             | Phụ trách |
+| ---------------- | ---------------------------------------------------- | --------- |
+| Khảo sát khẩu vị | 6–8 câu hỏi, có thể bỏ qua hoặc làm lại              | D, B, C   |
+| Tổng quan        | Tổng chi, biểu đồ theo nhóm, dự báo, cảnh báo        | B, C      |
+| Khoản chi        | Thêm, sửa, xóa, sửa nhóm đã phân loại                | B, A      |
+| Ngân sách        | Hạn mức tháng, khoản cố định                         | B, C      |
+| Bài học          | 10–15 bài, gợi ý theo khẩu vị và nhóm vượt ngân sách | D, B      |
+| Cài đặt          | API key, xuất/nhập file sao lưu                      | A         |
 
 ## 4. Khẩu vị chi tiêu
 
-| Khẩu vị | Gợi ý tiết kiệm | Cảnh báo khi đã dùng | Bài học ưu tiên |
-|---|---|---|---|
-| Tiết kiệm | 30% | 90% ngân sách | Đặt mục tiêu tích lũy |
-| Cân bằng | 20% | 80% ngân sách | Quy tắc 50/30/20 |
-| Thoải mái | 10% | 70% ngân sách | Kiểm soát chi tiêu bốc đồng |
+| Khẩu vị   | Gợi ý tiết kiệm | Cảnh báo khi đã dùng | Bài học ưu tiên             |
+| --------- | --------------- | -------------------- | --------------------------- |
+| Tiết kiệm | 30%             | 90% ngân sách        | Đặt mục tiêu tích lũy       |
+| Cân bằng  | 20%             | 80% ngân sách        | Quy tắc 50/30/20            |
+| Thoải mái | 10%             | 70% ngân sách        | Kiểm soát chi tiêu bốc đồng |
 
 Người bỏ qua khảo sát dùng mức Cân bằng. Các con số là mức đề xuất cho demo, cần tìm tài liệu để biện luận.
 
@@ -82,21 +82,21 @@ Khoản cố định và khoản linh hoạt được tính riêng. Đây là ph
 
 ## 7. Phân công
 
-| Thành viên | Phụ trách | Sản phẩm bàn giao |
-|---|---|---|
-| **A** (code vững nhất): ______ | Khung dự án, lưu trữ, AI, bảo mật, triển khai | Database, service phân loại, trang cài đặt, bản chạy online |
-| **B**: ______ | Giao diện và biểu đồ | Các màn hình, bản hiển thị trên điện thoại |
-| **C**: ______ | Quy tắc, dữ liệu, dự báo, kiểm thử | Từ điển từ khóa, dữ liệu gắn nhãn, hàm chấm khẩu vị, dự báo, cảnh báo |
-| **D**: ______ | Nội dung, khảo sát, báo cáo | Bài học, câu hỏi khẩu vị, phiếu SUS, báo cáo, slide |
+| Thành viên                  | Phụ trách                                     | Sản phẩm bàn giao                                                     |
+| --------------------------- | --------------------------------------------- | --------------------------------------------------------------------- |
+| **A** (code vững nhất): Tài | Khung dự án, lưu trữ, AI, bảo mật, triển khai | Database, service phân loại, trang cài đặt, bản chạy online           |
+| **B**: Quân                 | Giao diện và biểu đồ                          | Các màn hình, bản hiển thị trên điện thoại                            |
+| **C**: Khánh                | Quy tắc, dữ liệu, dự báo, kiểm thử            | Từ điển từ khóa, dữ liệu gắn nhãn, hàm chấm khẩu vị, dự báo, cảnh báo |
+| **D**: Kha                  | Nội dung, khảo sát, báo cáo                   | Bài học, câu hỏi khẩu vị, phiếu SUS, báo cáo, slide                   |
 
 ## 8. Tiến độ
 
-| Hạn | A | B | C | D |
-|---|---|---|---|---|
-| 24/12 | Khung dự án, database | Vẽ màn hình, form nhập chi | Từ điển từ khóa | Câu hỏi và thang điểm khẩu vị |
-| 31/12 | Phân loại AI, lưu hồ sơ khẩu vị | Biểu đồ, ngân sách, khảo sát | Gắn nhãn 200–300 khoản chi | 10–15 bài học |
-| 07/01 | Cài đặt, bảo mật, bản online | Màn hình bài học, ghép giao diện | Dự báo, cảnh báo, gợi ý bài | Phiếu SUS, bản nháp báo cáo |
-| 14/01 | Sửa lỗi | Video demo dự phòng | Đo và so sánh kết quả | Khảo sát, hoàn thiện báo cáo, slide |
+| Hạn   | A                               | B                                | C                           | D                                   |
+| ----- | ------------------------------- | -------------------------------- | --------------------------- | ----------------------------------- |
+| 24/12 | Khung dự án, database           | Vẽ màn hình, form nhập chi       | Từ điển từ khóa             | Câu hỏi và thang điểm khẩu vị       |
+| 31/12 | Phân loại AI, lưu hồ sơ khẩu vị | Biểu đồ, ngân sách, khảo sát     | Gắn nhãn 200–300 khoản chi  | 10–15 bài học                       |
+| 07/01 | Cài đặt, bảo mật, bản online    | Màn hình bài học, ghép giao diện | Dự báo, cảnh báo, gợi ý bài | Phiếu SUS, bản nháp báo cáo         |
+| 14/01 | Sửa lỗi                         | Video demo dự phòng              | Đo và so sánh kết quả       | Khảo sát, hoàn thiện báo cáo, slide |
 
 Sau 07/01 ngừng thêm chức năng. Ngày đầu, A và C thống nhất danh sách nhóm và cấu trúc dữ liệu.
 
@@ -108,9 +108,9 @@ Sau 07/01 ngừng thêm chức năng. Ngày đầu, A và C thống nhất danh 
 
 ## 10. Rủi ro
 
-| Rủi ro | Cách xử lý |
-|---|---|
-| Hết hạn mức hoặc mất mạng | Tự chuyển sang quy tắc; có video dự phòng |
-| Người dùng không có API key | Đo AI bằng key của nhóm trên dữ liệu mẫu |
-| Mất dữ liệu trình duyệt | Xuất/nhập file JSON |
-| Trễ tiến độ | Bỏ Groq trước, giữ luồng demo chính |
+| Rủi ro                      | Cách xử lý                                |
+| --------------------------- | ----------------------------------------- |
+| Hết hạn mức hoặc mất mạng   | Tự chuyển sang quy tắc; có video dự phòng |
+| Người dùng không có API key | Đo AI bằng key của nhóm trên dữ liệu mẫu  |
+| Mất dữ liệu trình duyệt     | Xuất/nhập file JSON                       |
+| Trễ tiến độ                 | Bỏ Groq trước, giữ luồng demo chính       |
