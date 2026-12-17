@@ -1,0 +1,116 @@
+# Xu Xinh – Kế hoạch demo
+
+**Tên sản phẩm:** Xu Xinh
+
+**Đề tài:** Ứng dụng AI trong xây dựng Website quản lý chi tiêu và giáo dục tài chính cho sinh viên
+
+**Nhóm:** 4 người · **Thời gian:** 18/12/2026 – 14/01/2027
+
+## 1. Mục tiêu và phạm vi
+
+Luồng demo chính: **khảo sát khẩu vị chi tiêu → nhập khoản chi → phân loại → dự báo, cảnh báo → gợi ý bài học**.
+
+Chưa làm: backend, đăng nhập, liên kết ngân hàng, app di động, quét hóa đơn, AI tự suy ra khẩu vị.
+
+## 2. Công nghệ
+
+| Hạng mục | Lựa chọn |
+|---|---|
+| Giao diện | React, Vite, TypeScript |
+| Lưu dữ liệu | IndexedDB (Dexie) |
+| AI chính | Gemini `gemini-3.5-flash-lite` |
+| AI dự phòng (tùy chọn) | Groq `openai/gpt-oss-20b` |
+| Dự phòng cuối | Quy tắc từ khóa |
+| Biểu đồ | Recharts |
+| Quản lý mã, triển khai | GitHub; Vercel hoặc GitHub Pages |
+
+Hạn mức và tên model có thể thay đổi, cần kiểm tra lại trước khi chạy thử nghiệm.
+
+## 3. Các phần của website
+
+| Phần | Nội dung | Phụ trách |
+|---|---|---|
+| Khảo sát khẩu vị | 6–8 câu hỏi, có thể bỏ qua hoặc làm lại | D, B, C |
+| Tổng quan | Tổng chi, biểu đồ theo nhóm, dự báo, cảnh báo | B, C |
+| Khoản chi | Thêm, sửa, xóa, sửa nhóm đã phân loại | B, A |
+| Ngân sách | Hạn mức tháng, khoản cố định | B, C |
+| Bài học | 10–15 bài, gợi ý theo khẩu vị và nhóm vượt ngân sách | D, B |
+| Cài đặt | API key, xuất/nhập file sao lưu | A |
+
+## 4. Khẩu vị chi tiêu
+
+| Khẩu vị | Gợi ý tiết kiệm | Cảnh báo khi đã dùng | Bài học ưu tiên |
+|---|---|---|---|
+| Tiết kiệm | 30% | 90% ngân sách | Đặt mục tiêu tích lũy |
+| Cân bằng | 20% | 80% ngân sách | Quy tắc 50/30/20 |
+| Thoải mái | 10% | 70% ngân sách | Kiểm soát chi tiêu bốc đồng |
+
+Người bỏ qua khảo sát dùng mức Cân bằng. Các con số là mức đề xuất cho demo, cần tìm tài liệu để biện luận.
+
+## 5. Logic chính
+
+### Phân loại khoản chi
+
+Danh sách nhóm đề xuất: Ăn uống, Đi lại, Nhà ở, Học tập, Mua sắm, Giải trí, Khác.
+
+1. Dùng nhóm người dùng đã sửa cho mô tả giống hệt (nếu có).
+2. Gọi Gemini, chờ tối đa 3–5 giây.
+3. Nếu lỗi, thử Groq (tùy chọn).
+4. Nếu vẫn lỗi hoặc không có API key, dùng quy tắc từ khóa.
+5. Không khớp thì xếp vào "Khác".
+
+AI bị coi là thất bại khi: lỗi mạng, quá thời gian, lỗi 429 hoặc lỗi máy chủ, key sai, kết quả không đúng JSON, hoặc nhóm trả về không có trong danh sách.
+
+### Cấu trúc một khoản chi
+
+`id`, `description`, `amount`, `date`, `category`, `source` (`ai` / `rule` / `user`)
+
+### Dự báo
+
+`Dự báo cả tháng = khoản cố định + (chi linh hoạt đã dùng / số ngày đã qua) × số ngày trong tháng`
+
+Khoản cố định và khoản linh hoạt được tính riêng. Đây là phép thống kê, không phải mô hình AI tự huấn luyện.
+
+## 6. API key và bảo mật
+
+- Người dùng tự nhập key; không có key thì web vẫn chạy.
+- Mặc định lưu trong `sessionStorage`; chỉ lưu `localStorage` khi chọn "Ghi nhớ". Luôn có nút xóa.
+- Không đưa key vào file sao lưu, URL hay log.
+- Thêm Content Security Policy; không chèn script bên thứ ba; không dùng `dangerouslySetInnerHTML`.
+- Chỉ gửi mô tả khoản chi cho AI, loại bỏ thông tin cá nhân. Gói miễn phí có thể dùng dữ liệu để huấn luyện.
+- Giới hạn: web không tự chống được tiện ích độc hại hoặc máy nhiễm mã độc.
+
+## 7. Phân công
+
+| Thành viên | Phụ trách | Sản phẩm bàn giao |
+|---|---|---|
+| **A** (code vững nhất): ______ | Khung dự án, lưu trữ, AI, bảo mật, triển khai | Database, service phân loại, trang cài đặt, bản chạy online |
+| **B**: ______ | Giao diện và biểu đồ | Các màn hình, bản hiển thị trên điện thoại |
+| **C**: ______ | Quy tắc, dữ liệu, dự báo, kiểm thử | Từ điển từ khóa, dữ liệu gắn nhãn, hàm chấm khẩu vị, dự báo, cảnh báo |
+| **D**: ______ | Nội dung, khảo sát, báo cáo | Bài học, câu hỏi khẩu vị, phiếu SUS, báo cáo, slide |
+
+## 8. Tiến độ
+
+| Hạn | A | B | C | D |
+|---|---|---|---|---|
+| 24/12 | Khung dự án, database | Vẽ màn hình, form nhập chi | Từ điển từ khóa | Câu hỏi và thang điểm khẩu vị |
+| 31/12 | Phân loại AI, lưu hồ sơ khẩu vị | Biểu đồ, ngân sách, khảo sát | Gắn nhãn 200–300 khoản chi | 10–15 bài học |
+| 07/01 | Cài đặt, bảo mật, bản online | Màn hình bài học, ghép giao diện | Dự báo, cảnh báo, gợi ý bài | Phiếu SUS, bản nháp báo cáo |
+| 14/01 | Sửa lỗi | Video demo dự phòng | Đo và so sánh kết quả | Khảo sát, hoàn thiện báo cáo, slide |
+
+Sau 07/01 ngừng thêm chức năng. Ngày đầu, A và C thống nhất danh sách nhóm và cấu trúc dữ liệu.
+
+## 9. Đánh giá cho báo cáo
+
+- **Phân loại:** chạy riêng AI và quy tắc trên cùng 200–300 khoản chi; đo độ chính xác, tốc độ, chi phí. Ghi tên model và ngày chạy.
+- **Dự báo:** so dự báo giữa tháng với tổng chi thực tế; nếu dùng dữ liệu giả lập phải ghi rõ.
+- **Trải nghiệm:** 20–30 sinh viên, thang SUS (khác với khảo sát khẩu vị trong web).
+
+## 10. Rủi ro
+
+| Rủi ro | Cách xử lý |
+|---|---|
+| Hết hạn mức hoặc mất mạng | Tự chuyển sang quy tắc; có video dự phòng |
+| Người dùng không có API key | Đo AI bằng key của nhóm trên dữ liệu mẫu |
+| Mất dữ liệu trình duyệt | Xuất/nhập file JSON |
+| Trễ tiến độ | Bỏ Groq trước, giữ luồng demo chính |
