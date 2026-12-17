@@ -14,15 +14,16 @@ Chưa làm: backend, đăng nhập, liên kết ngân hàng, app di động, qu�
 
 ## 2. Công nghệ
 
-| Hạng mục               | Lựa chọn                         |
-| ---------------------- | -------------------------------- |
-| Giao diện              | React, Vite, TypeScript          |
-| Lưu dữ liệu            | IndexedDB (Dexie)                |
-| AI chính               | Gemini `gemini-3.5-flash-lite`   |
-| AI dự phòng (tùy chọn) | Groq `openai/gpt-oss-20b`        |
-| Dự phòng cuối          | Quy tắc từ khóa                  |
-| Biểu đồ                | Recharts                         |
-| Quản lý mã, triển khai | GitHub; Vercel hoặc GitHub Pages |
+| Hạng mục               | Lựa chọn                                     |
+| ---------------------- | -------------------------------------------- |
+| Giao diện              | React, Vite, TypeScript                      |
+| Lưu dữ liệu            | IndexedDB (Dexie)                            |
+| AI chính               | Gemini `gemini-3.5-flash-lite`               |
+| AI dự phòng (tùy chọn) | Groq `openai/gpt-oss-20b`                    |
+| Dự phòng cuối          | Quy tắc từ khóa                              |
+| Biểu đồ                | Recharts                                     |
+| Thư viện khác          | react-router, dexie-react-hooks, zod, vitest |
+| Quản lý mã, triển khai | GitHub; Vercel hoặc GitHub Pages             |
 
 Hạn mức và tên model có thể thay đổi, cần kiểm tra lại trước khi chạy thử nghiệm.
 
@@ -51,7 +52,19 @@ Người bỏ qua khảo sát dùng mức Cân bằng. Các con số là mức �
 
 ### Phân loại khoản chi
 
-Danh sách nhóm đề xuất: Ăn uống, Đi lại, Nhà ở, Học tập, Mua sắm, Giải trí, Khác.
+| Cấp 1         | Cấp 2 (AI phân vào cấp này)                                              |
+| ------------- | ------------------------------------------------------------------------ |
+| Thiết yếu     | Nhà ở & Tiện ích; Ăn uống & Nhu yếu phẩm; Di chuyển; Sức khỏe            |
+| Học tập       | Học tập                                                                  |
+| Linh hoạt     | Giải trí & Giao lưu; Gói đăng ký & Dịch vụ số; Mua sắm & Phát sinh; Khác |
+| Nợ & Tích lũy | Thanh toán nợ / Trả sau; Tiết kiệm & Đầu tư                              |
+
+Quy ước:
+
+- Nước uống hàng ngày thuộc Ăn uống; cà phê, trà sữa thuộc Giải trí & Giao lưu.
+- Cấp 1 do web suy ra từ cấp 2.
+- Tiết kiệm & Đầu tư và Thanh toán nợ không cộng vào tổng chi hay dự báo. Khoản mua trả sau được ghi ngay lúc mua.
+- Cố định hay linh hoạt đánh dấu theo từng khoản (`isFixed`).
 
 1. Dùng nhóm người dùng đã sửa cho mô tả giống hệt (nếu có).
 2. Gọi Gemini, chờ tối đa 3–5 giây.
@@ -63,13 +76,22 @@ AI bị coi là thất bại khi: lỗi mạng, quá thời gian, lỗi 429 ho�
 
 ### Cấu trúc một khoản chi
 
-`id`, `description`, `amount`, `date`, `category`, `source` (`ai` / `rule` / `user`)
+`id`, `description`, `amount`, `date`, `category`, `source` (`ai` / `rule` / `user`), `isFixed`
 
 ### Dự báo
 
 `Dự báo cả tháng = khoản cố định + (chi linh hoạt đã dùng / số ngày đã qua) × số ngày trong tháng`
 
 Khoản cố định và khoản linh hoạt được tính riêng. Đây là phép thống kê, không phải mô hình AI tự huấn luyện.
+
+### Database (IndexedDB)
+
+| Bảng          | Nội dung                                                 |
+| ------------- | -------------------------------------------------------- |
+| `expenses`    | Các khoản chi                                            |
+| `budgets`     | `month`, `total`, `categoryLimits`                       |
+| `corrections` | Mô tả → nhóm người dùng đã sửa (tắt khi đo độ chính xác) |
+| `profile`     | Câu trả lời và khẩu vị chi tiêu                          |
 
 ## 6. API key và bảo mật
 
@@ -114,3 +136,8 @@ Sau 07/01 ngừng thêm chức năng. Ngày đầu, A và C thống nhất danh 
 | Người dùng không có API key | Đo AI bằng key của nhóm trên dữ liệu mẫu  |
 | Mất dữ liệu trình duyệt     | Xuất/nhập file JSON                       |
 | Trễ tiến độ                 | Bỏ Groq trước, giữ luồng demo chính       |
+
+## 11. Việc cần làm thêm và hướng phát triển
+
+- Bổ sung danh mục tài liệu đầy đủ cho cách phân nhóm và đối chiếu từng trích dẫn.
+- Hướng phát triển: nhắc lịch thanh toán hóa đơn, AI suy ra khẩu vị từ lịch sử chi tiêu.
