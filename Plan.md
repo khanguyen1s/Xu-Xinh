@@ -31,7 +31,7 @@ Hạn mức và tên model có thể thay đổi, cần kiểm tra lại trướ
 
 | Phần             | Nội dung                                             | Phụ trách |
 | ---------------- | ---------------------------------------------------- | --------- |
-| Khảo sát khẩu vị | 6–8 câu hỏi, có thể bỏ qua hoặc làm lại              | D, B, C   |
+| Khảo sát khẩu vị | 8 câu hỏi, có thể bỏ qua hoặc làm lại                | D, B, C   |
 | Tổng quan        | Tổng chi, biểu đồ theo nhóm, dự báo, cảnh báo        | B, C      |
 | Khoản chi        | Thêm, sửa, xóa, sửa nhóm đã phân loại                | B, A      |
 | Ngân sách        | Hạn mức tháng, khoản cố định                         | B, C      |
@@ -47,6 +47,42 @@ Hạn mức và tên model có thể thay đổi, cần kiểm tra lại trướ
 | Thoải mái | 10%             | 70% ngân sách        | Kiểm soát chi tiêu bốc đồng |
 
 Người bỏ qua khảo sát dùng mức Cân bằng. Các con số là mức đề xuất cho demo, cần tìm tài liệu để biện luận.
+
+### Khung phân loại: 3 kiểu của SpendWise
+
+| Kiểu trong SpendWise | Hiển thị trên web | Mã         |
+| -------------------- | ----------------- | ---------- |
+| Saver                | Tiết kiệm         | `saving`   |
+| Balanced Spender     | Cân bằng          | `balanced` |
+| Impulsive Spender    | Thoải mái         | `relaxed`  |
+
+### Câu hỏi chấm điểm
+
+8 câu, điều chỉnh từ thang đo gốc. Thang chung: 1 = không bao giờ, 5 = luôn luôn.
+
+**Bốc đồng (tính điểm thuận)**
+
+1. Tôi mua ngay món mình thích.
+2. Để theo kịp bạn bè, tôi chi cả khi không đủ khả năng.
+3. Tôi lấy việc mua sắm làm phần thưởng cho bản thân.
+4. Tôi chi nhiều hơn số tiền mình có trong tháng.
+
+**Kỷ luật (đảo điểm = 6 − điểm chọn)**
+
+5. Tôi lập ngân sách trước mỗi tháng.
+6. Tôi chi đúng theo mức đã đặt ra.
+7. Tôi để dành một phần tiền hàng tháng.
+8. Tôi theo dõi các khoản chi của mình.
+
+Tổng 8–18: Tiết kiệm; 19–29: Cân bằng; 30–40: Thoải mái.
+
+### Lưu ý
+
+- Ngưỡng điểm là đề xuất cho demo, chưa được kiểm định. Cho vài sinh viên làm thử; nếu đủ mẫu thì tính Cronbach’s alpha.
+- Ngưỡng SpendWise (tiết kiệm < 12%, chi tùy ý > 45%) cần dữ liệu lịch sử và thu nhập mà database chưa có: để vào hướng phát triển.
+- β = 0,170 là mức tác động tới kỹ năng quản lý tài chính, không phải ngưỡng phân loại.
+- 50/30/20 dùng để đánh giá ngân sách; các kiểu chi tiêu cảm xúc dùng để viết bài học.
+- Cần mở từng nguồn gốc để đối chiếu trước khi đưa vào báo cáo.
 
 ## 5. Logic chính
 
