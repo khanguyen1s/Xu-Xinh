@@ -1,0 +1,79 @@
+/**
+ * Xu Xinh — Design tokens nền (ngoài màu sắc ở palette.css)
+ *
+ * Nguồn: DESIGN.md của design system "Xu Xinh - Hệ thống thiết kế" trên Stitch
+ * (project 6161199684367079146): Typography / Layout & Spacing / Shapes / Motion.
+ *
+ * Tailwind v4: mỗi `--text-*` sinh utility `text-*` kèm line-height và
+ * letter-spacing tương ứng; `--spacing-*` sinh các utility spacing
+ * (vd `gap-gutter-md`, `p-page-margin`, `w-sidebar`); `--radius-*` ghi đè
+ * thang bo góc mặc định. Độ đậm chữ không nằm trong token text — dùng utility
+ * riêng: tiêu đề lớn `font-light` (300), title/label `font-medium` (500),
+ * thân bài `font-normal` (400).
+ */
+
+@theme {
+  --font-sans:
+    "Be Vietnam Pro", ui-sans-system, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Typography — Be Vietnam Pro */
+  --text-display-lg: 2.5rem;
+  --text-display-lg--line-height: 3rem;
+  --text-display-lg--letter-spacing: -0.75px;
+  --text-display-lg-mobile: 1.75rem;
+  --text-display-lg-mobile--line-height: 2.25rem;
+  --text-display-lg-mobile--letter-spacing: -0.4px;
+  --text-headline-lg: 1.75rem;
+  --text-headline-lg--line-height: 2.25rem;
+  --text-headline-lg--letter-spacing: -0.4px;
+  --text-headline-md: 1.25rem;
+  --text-headline-md--line-height: 1.75rem;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.625rem;
+  --text-title-lg--letter-spacing: 0px;
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.5rem;
+  --text-title-md--letter-spacing: 0px;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.5rem;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.3125rem;
+  --text-body-md--letter-spacing: 0px;
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-md: 0.75rem;
+  --text-label-md--line-height: 1rem;
+  --text-label-md--letter-spacing: 0.15px;
+
+  /* Spacing — lưới 8px + gutter của Stitch */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 40px;
+  --spacing-page-margin: 24px;
+  --spacing-sidebar: 256px;
+
+  /* Shapes — thẻ bento 16–24px, nút viên thuốc */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+}
+
+/* Motion — dùng qua `duration-[var(--motion-...)]` hoặc transition mặc định */
+:root {
+  --motion-state-change-duration: 120ms;
+  --motion-state-change-timing: ease-out;
+  --motion-surface-enter-duration: 220ms;
+  --motion-surface-enter-timing: cubic-bezier(0.2, 0, 0, 1);
+  --motion-surface-exit-duration: 150ms;
+  --motion-surface-exit-timing: cubic-bezier(0.3, 0, 1, 1);
+}

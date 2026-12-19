@@ -1,0 +1,109 @@
+import {
+  CATEGORIES,
+  type Budget,
+  type Category,
+  type SpendingType,
+} from "../utils/db.ts";
+import { sumByCategory, type ExpenseLike } from "./forecastService.ts";
+import { TASTE_PROFILES } from "./tasteService.ts";
+
+// Trạng thái ngân sách chỉ là phép tính thuần từ số đã chi và hạn mức; lớp
+// đọc/ghi DB sẽ được thêm ở nhánh sau.
+export type BudgetStatus = "safe" | "warning" | "exceeded" | "no-budget";
+
+export interface BudgetStatusResult {
+  status: BudgetStatus;
+  label: string;
+  ratio: number | null;
+  spentPercent: number | null;
+  thresholdPercent: number;
+}
+
+// Nhãn tiếng Việt luôn đi kèm biểu tượng ở giao diện, không tự vẽ icon.
+const STATUS_LABELS: Record<BudgetStatus, string> = {
+  safe: "An toàn",
+  warning: "Sắp vượt",
+  exceeded: "Đã vượt",
+  "no-budget": "Chưa đặt ngân sách",
+};
+
+// Ngưỡng cảnh báo lấy theo khẩu vị: 90 (tiết kiệm) / 80 (cân bằng) /
+// 70 (thoải mái) phần trăm.
+export function getBudgetStatus(
+  spent: number,
+  limit: number | null | undefined,
+  tasteType: SpendingType,
+): BudgetStatusResult {
+  const thresholdPercent = TASTE_PROFILES[tasteType].warningThresholdPercent;
+
+  if (limit === null || limit === undefined || limit === 0) {
+    return {
+      status: "no-budget",
+      label: STATUS_LABELS["no-budget"],
+      ratio: null,
+      spentPercent: null,
+      thresholdPercent,
+    };
+  }
+
+  const safeSpent = Math.max(0, spent);
+  const ratio = safeSpent / limit;
+  const spentPercent = ratio * 100;
+
+  const status: BudgetStatus =
+    ratio >= 1
+      ? "exceeded"
+      : spentPercent >= thresholdPercent
+        ? "warning"
+        : "safe";
+
+  return {
+    status,
+    label: STATUS_LABELS[status],
+    ratio,
+    spentPercent,
+    thresholdPercent,
+  };
+}
+
+// Gợi ý trích tiết kiệm từ tổng ngân sách tháng theo khẩu vị:
+// 30% / 20% / 10%, làm tròn tới đồng.
+export function savingSuggestion(
+  monthlyBudgetTotal: number,
+  tasteType: SpendingType,
+): { ratePercent: number; amount: number } {
+  const ratePercent = TASTE_PROFILES[tasteType].savingRatePercent;
+  const total = Math.max(0, monthlyBudgetTotal);
+  return {
+    ratePercent,
+    amount: Math.round((total * ratePercent) / 100),
+  };
+}
+
+export interface CategoryBudgetStatus {
+  category: Category;
+  spent: number;
+  limit: number | null;
+  status: BudgetStatusResult;
+}
+
+// Trạng thái từng nhóm cấp 2 trong tháng của ngân sách, giữ đúng thứ tự
+// CATEGORIES. Nhóm chưa đặt hạn mức -> limit null -> "no-budget". Tiền đã chi
+// dùng cùng quy tắc với dự báo (chỉ tính nhóm được cộng vào tổng).
+export function categoryBudgetStatus(
+  expenses: readonly ExpenseLike[],
+  budget: Budget,
+  tasteType: SpendingType,
+): CategoryBudgetStatus[] {
+  const sums = sumByCategory(expenses, budget.month);
+  return CATEGORIES.map((category) => {
+    const spent = sums[category];
+    const limit = budget.categoryLimits[category] ?? null;
+    return {
+      category,
+      spent,
+      limit,
+      status: getBudgetStatus(spent, limit, tasteType),
+    };
+  });
+}

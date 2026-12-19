@@ -1,0 +1,2090 @@
+[
+  {
+    "id": "E001",
+    "description": "wifi tháng",
+    "amount": 100000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E002",
+    "description": "ve phim 2 nguoi",
+    "amount": 180000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "nd"
+  },
+  {
+    "id": "E003",
+    "description": "trả tiền vay",
+    "amount": 1000000,
+    "category": "Thanh toán nợ / Trả sau",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E004",
+    "description": "karaoke cuối kỳ",
+    "amount": 120000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E005",
+    "description": "an toi",
+    "amount": 45000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": "nd"
+  },
+  {
+    "id": "E006",
+    "description": "giữ xe",
+    "amount": 3000,
+    "category": "Di chuyển",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E007",
+    "description": "ăn vặt",
+    "amount": 30000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "mh"
+  },
+  {
+    "id": "E008",
+    "description": "be bike",
+    "amount": 25000,
+    "category": "Di chuyển",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E009",
+    "description": "thuốc đau đầu",
+    "amount": 25000,
+    "category": "Sức khỏe",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E010",
+    "description": "cáp sạc",
+    "amount": 50000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E011",
+    "description": "mua dép",
+    "amount": 80000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E012",
+    "description": "mua rau thịt nấu cơm",
+    "amount": 85000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E013",
+    "description": "icloud 50gb",
+    "amount": 25000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E014",
+    "description": "vé tàu",
+    "amount": 300000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E015",
+    "description": "từ thiện",
+    "amount": 100000,
+    "category": "Khác",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E016",
+    "description": "quà sinh nhật bạn",
+    "amount": 200000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E017",
+    "description": "cơm gà xối mỡ",
+    "amount": 40000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E018",
+    "description": "dầu gội",
+    "amount": 95000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E019",
+    "description": "bia với bạn",
+    "amount": 180000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E020",
+    "description": "nạp game 100k",
+    "amount": 100000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E021",
+    "description": "vé xe về quê",
+    "amount": 250000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E022",
+    "description": "trà đá",
+    "amount": 5000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": "ck"
+  },
+  {
+    "id": "E023",
+    "description": "vpp",
+    "amount": 50000,
+    "category": "Học tập",
+    "split": "test",
+    "note": "vt"
+  },
+  {
+    "id": "E024",
+    "description": "sửa xe",
+    "amount": 150000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E025",
+    "description": "mua sách lập trình C++",
+    "amount": 180000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E026",
+    "description": "đi date",
+    "amount": 250000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "vt"
+  },
+  {
+    "id": "E027",
+    "description": "son",
+    "amount": 200000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E028",
+    "description": "ăn tối quán cô Lan",
+    "amount": 50000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E029",
+    "description": "lệ phí hành chính",
+    "amount": 50000,
+    "category": "Khác",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E030",
+    "description": "đi grab về nhà",
+    "amount": 45000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E031",
+    "description": "trả nợ Nam 500k",
+    "amount": 500000,
+    "category": "Thanh toán nợ / Trả sau",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E032",
+    "description": "giấy A4",
+    "amount": 70000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E033",
+    "description": "grab 35k",
+    "amount": 35000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E034",
+    "description": "tiệc sinh nhật",
+    "amount": 300000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E035",
+    "description": "ốp lưng",
+    "amount": 60000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E036",
+    "description": "coursera",
+    "amount": 800000,
+    "category": "Học tập",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E037",
+    "description": "không nhớ",
+    "amount": 50000,
+    "category": "Khác",
+    "split": "dev",
+    "note": "mh"
+  },
+  {
+    "id": "E038",
+    "description": "gui tiet kiem",
+    "amount": 500000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "dev",
+    "note": "nd"
+  },
+  {
+    "id": "E039",
+    "description": "tour Bà Nà",
+    "amount": 900000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E040",
+    "description": "ăn lẩu liên hoan phòng",
+    "amount": 90000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": "ck"
+  },
+  {
+    "id": "E041",
+    "description": "tien dien thang 11",
+    "amount": 150000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": "nd"
+  },
+  {
+    "id": "E042",
+    "description": "nạp tiền điện thoại 50k",
+    "amount": 50000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E043",
+    "description": "xăng xe",
+    "amount": 70000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E044",
+    "description": "mỹ phẩm",
+    "amount": 400000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E045",
+    "description": "giặt đồ",
+    "amount": 40000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E046",
+    "description": "cắm trại cuối tuần",
+    "amount": 400000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E047",
+    "description": "phòng gym tháng",
+    "amount": 350000,
+    "category": "Sức khỏe",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E048",
+    "description": "đặt đồ ăn",
+    "amount": 90000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E049",
+    "description": "mua coin",
+    "amount": 300000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E050",
+    "description": "đi chợ",
+    "amount": 150000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E051",
+    "description": "chatgpt plus",
+    "amount": 500000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E052",
+    "description": "vpn",
+    "amount": 100000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E053",
+    "description": "lazada",
+    "amount": 300000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E054",
+    "description": "đi chơi",
+    "amount": 80000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": "mh"
+  },
+  {
+    "id": "E055",
+    "description": "trả thẻ tín dụng",
+    "amount": 2000000,
+    "category": "Thanh toán nợ / Trả sau",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E056",
+    "description": "ca phe highlands 55k",
+    "amount": 55000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "nd ck"
+  },
+  {
+    "id": "E057",
+    "description": "hóa đơn nước",
+    "amount": 70000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E058",
+    "description": "steam sale",
+    "amount": 250000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E059",
+    "description": "tai nghe",
+    "amount": 300000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E060",
+    "description": "đi net",
+    "amount": 30000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": "mh"
+  },
+  {
+    "id": "E061",
+    "description": "nuoc loc binh 20l",
+    "amount": 30000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "nd ck"
+  },
+  {
+    "id": "E062",
+    "description": "đi biển",
+    "amount": 600000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E063",
+    "description": "bowling",
+    "amount": 90000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E064",
+    "description": "mua bút",
+    "amount": 15000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E065",
+    "description": "thanh toán Spaylater",
+    "amount": 800000,
+    "category": "Thanh toán nợ / Trả sau",
+    "split": "test",
+    "note": "vt"
+  },
+  {
+    "id": "E066",
+    "description": "trà đào cam sả",
+    "amount": 45000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E067",
+    "description": "mua gạo 10kg",
+    "amount": 200000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E068",
+    "description": "tiền điện",
+    "amount": 180000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E069",
+    "description": "github copilot",
+    "amount": 250000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E070",
+    "description": "bảo hiểm y tế",
+    "amount": 800000,
+    "category": "Sức khỏe",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E071",
+    "description": "trả home credit",
+    "amount": 900000,
+    "category": "Thanh toán nợ / Trả sau",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E072",
+    "description": "đầu tư chứng chỉ quỹ",
+    "amount": 1000000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E073",
+    "description": "in tài liệu",
+    "amount": 20000,
+    "category": "Học tập",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E074",
+    "description": "sữa tươi + trứng",
+    "amount": 65000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E075",
+    "description": "hủ tiếu gõ",
+    "amount": 30000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E076",
+    "description": "giày thể thao",
+    "amount": 700000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E077",
+    "description": "sữa chua",
+    "amount": 8000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E078",
+    "description": "gia hạn domain",
+    "amount": 300000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E079",
+    "description": "đi nhậu",
+    "amount": 250000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E080",
+    "description": "zing mp3 vip",
+    "amount": 50000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E081",
+    "description": "google one",
+    "amount": 50000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E082",
+    "description": "sim viettel",
+    "amount": 50000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E083",
+    "description": "bỏ ống heo",
+    "amount": 50000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E084",
+    "description": "mobifone",
+    "amount": 100000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E085",
+    "description": "đóng quỹ lớp",
+    "amount": 50000,
+    "category": "Khác",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E086",
+    "description": "quán nhậu",
+    "amount": 300000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E087",
+    "description": "mua áo thun",
+    "amount": 150000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E088",
+    "description": "KFC",
+    "amount": 120000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E089",
+    "description": "mua đồ shopee",
+    "amount": 180000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "test",
+    "note": "mh"
+  },
+  {
+    "id": "E090",
+    "description": "tích lũy tháng 12",
+    "amount": 1000000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E091",
+    "description": "tiền cọc phòng",
+    "amount": 1500000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E092",
+    "description": "phở bò",
+    "amount": 45000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E093",
+    "description": "trả tiền mượn bạn",
+    "amount": 200000,
+    "category": "Thanh toán nợ / Trả sau",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E094",
+    "description": "shopeefood bún đậu",
+    "amount": 75000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E095",
+    "description": "gửi tiết kiệm",
+    "amount": 1000000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E096",
+    "description": "vé xe buýt tháng",
+    "amount": 100000,
+    "category": "Di chuyển",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E097",
+    "description": "tiền trọ tháng 12",
+    "amount": 1500000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E098",
+    "description": "vé concert",
+    "amount": 1200000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E099",
+    "description": "du lịch Hội An",
+    "amount": 2500000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E100",
+    "description": "tiêm vắc xin",
+    "amount": 350000,
+    "category": "Sức khỏe",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E101",
+    "description": "chat gpt",
+    "amount": 500000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "test",
+    "note": "nd"
+  },
+  {
+    "id": "E102",
+    "description": "gr 30k",
+    "amount": 30000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": "vt"
+  },
+  {
+    "id": "E103",
+    "description": "gửi xe",
+    "amount": 5000,
+    "category": "Di chuyển",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E104",
+    "description": "giấy vệ sinh",
+    "amount": 60000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E105",
+    "description": "tiền điện nước",
+    "amount": 240000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E106",
+    "description": "mất tiền",
+    "amount": 100000,
+    "category": "Khác",
+    "split": "test",
+    "note": "mh"
+  },
+  {
+    "id": "E107",
+    "description": "chi phí khác",
+    "amount": 40000,
+    "category": "Khác",
+    "split": "test",
+    "note": "mh"
+  },
+  {
+    "id": "E108",
+    "description": "bach hoa xanh",
+    "amount": 210000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": "nd"
+  },
+  {
+    "id": "E109",
+    "description": "xôi sáng",
+    "amount": 15000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E110",
+    "description": "internet",
+    "amount": 200000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E111",
+    "description": "mua giáo trình",
+    "amount": 120000,
+    "category": "Học tập",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E112",
+    "description": "grab đi học",
+    "amount": 35000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E113",
+    "description": "bánh mì trứng 20k",
+    "amount": 20000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E114",
+    "description": "bánh tráng trộn",
+    "amount": 20000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E115",
+    "description": "bitcoin",
+    "amount": 500000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E116",
+    "description": "bột giặt omo",
+    "amount": 130000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E117",
+    "description": "photo giáo trình",
+    "amount": 40000,
+    "category": "Học tập",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E118",
+    "description": "katinat",
+    "amount": 65000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E119",
+    "description": "nhổ răng",
+    "amount": 400000,
+    "category": "Sức khỏe",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E120",
+    "description": "xe ôm",
+    "amount": 25000,
+    "category": "Di chuyển",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E121",
+    "description": "trà sữa phúc long",
+    "amount": 60000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E122",
+    "description": "ts 40k",
+    "amount": 40000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "vt ck"
+  },
+  {
+    "id": "E123",
+    "description": "xăng",
+    "amount": 60000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E124",
+    "description": "com tam suon 35k",
+    "amount": 35000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "nd"
+  },
+  {
+    "id": "E125",
+    "description": "tiền nhà",
+    "amount": 2000000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E126",
+    "description": "gojek",
+    "amount": 28000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E127",
+    "description": "spa",
+    "amount": 300000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E128",
+    "description": "kem chống nắng",
+    "amount": 180000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E129",
+    "description": "cf sáng với nhóm",
+    "amount": 30000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "vt ck"
+  },
+  {
+    "id": "E130",
+    "description": "bàn phím cơ",
+    "amount": 700000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E131",
+    "description": "cơm trưa 30k",
+    "amount": 30000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E132",
+    "description": "bún chả",
+    "amount": 45000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E133",
+    "description": "tiết kiệm 500k",
+    "amount": 500000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E134",
+    "description": "bún bò sáng",
+    "amount": 40000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E135",
+    "description": "ăn sáng 25k",
+    "amount": 25000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E136",
+    "description": "mua máy tính casio",
+    "amount": 600000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E137",
+    "description": "photo tài liệu",
+    "amount": 15000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E138",
+    "description": "cắt tóc",
+    "amount": 70000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E139",
+    "description": "cà phê học bài",
+    "amount": 35000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E140",
+    "description": "khám bệnh",
+    "amount": 300000,
+    "category": "Sức khỏe",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E141",
+    "description": "phí gửi xe tháng",
+    "amount": 100000,
+    "category": "Di chuyển",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E142",
+    "description": "phí ngân hàng",
+    "amount": 11000,
+    "category": "Khác",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E143",
+    "description": "xem phim CGV",
+    "amount": 90000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E144",
+    "description": "thay bóng đèn",
+    "amount": 30000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E145",
+    "description": "liên hoan lớp",
+    "amount": 100000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E146",
+    "description": "apple music",
+    "amount": 59000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E147",
+    "description": "tiền rác",
+    "amount": 20000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E148",
+    "description": "sách",
+    "amount": 90000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E149",
+    "description": "lệ phí thi IELTS",
+    "amount": 4750000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E150",
+    "description": "vé máy bay về nhà",
+    "amount": 1800000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E151",
+    "description": "linh tinh",
+    "amount": 30000,
+    "category": "Khác",
+    "split": "dev",
+    "note": "mh"
+  },
+  {
+    "id": "E152",
+    "description": "khám mắt",
+    "amount": 150000,
+    "category": "Sức khỏe",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E153",
+    "description": "học thêm tiếng Anh",
+    "amount": 500000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E154",
+    "description": "trả nợ bạn",
+    "amount": 500000,
+    "category": "Thanh toán nợ / Trả sau",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E155",
+    "description": "in đồ án",
+    "amount": 60000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E156",
+    "description": "tiền học",
+    "amount": 1000000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": "mh"
+  },
+  {
+    "id": "E157",
+    "description": "cháo sườn",
+    "amount": 25000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E158",
+    "description": "mì quảng",
+    "amount": 35000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E159",
+    "description": "in poster đồ án",
+    "amount": 120000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E160",
+    "description": "xe buýt",
+    "amount": 7000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E161",
+    "description": "tra sua gong cha",
+    "amount": 55000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "nd ck"
+  },
+  {
+    "id": "E162",
+    "description": "nước mía",
+    "amount": 10000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E163",
+    "description": "đóng tiền phòng",
+    "amount": 1800000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E164",
+    "description": "mua đồ",
+    "amount": 100000,
+    "category": "Khác",
+    "split": "test",
+    "note": "mh"
+  },
+  {
+    "id": "E165",
+    "description": "cafe làm bài nhóm",
+    "amount": 40000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "vt ck"
+  },
+  {
+    "id": "E166",
+    "description": "office 365",
+    "amount": 70000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E167",
+    "description": "mua skin game",
+    "amount": 120000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E168",
+    "description": "bida",
+    "amount": 60000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E169",
+    "description": "túi xách",
+    "amount": 300000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E170",
+    "description": "thay nhớt",
+    "amount": 90000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E171",
+    "description": "nhà thuốc",
+    "amount": 120000,
+    "category": "Sức khỏe",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E172",
+    "description": "mua laptop trả góp",
+    "amount": 15000000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "test",
+    "note": "ck"
+  },
+  {
+    "id": "E173",
+    "description": "học phí kỳ 1",
+    "amount": 8000000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E174",
+    "description": "tien tro",
+    "amount": 1500000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": "nd"
+  },
+  {
+    "id": "E175",
+    "description": "cước điện thoại",
+    "amount": 100000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E176",
+    "description": "vở",
+    "amount": 30000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E177",
+    "description": "nước rửa chén",
+    "amount": 35000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": "ck"
+  },
+  {
+    "id": "E178",
+    "description": "spotify premium",
+    "amount": 59000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E179",
+    "description": "balo",
+    "amount": 250000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E180",
+    "description": "để dành",
+    "amount": 300000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E181",
+    "description": "mua thuốc cảm",
+    "amount": 45000,
+    "category": "Sức khỏe",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E182",
+    "description": "pizza",
+    "amount": 150000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E183",
+    "description": "giặt ủi",
+    "amount": 50000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E184",
+    "description": "cho bạn mượn tiền",
+    "amount": 200000,
+    "category": "Khác",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E185",
+    "description": "gói cước 4g",
+    "amount": 70000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E186",
+    "description": "mua điện thoại",
+    "amount": 8000000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E187",
+    "description": "đăng ký học phần",
+    "amount": 300000,
+    "category": "Học tập",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E188",
+    "description": "nước ép cam",
+    "amount": 25000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E189",
+    "description": "trà sữa 45k",
+    "amount": 45000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": "ck"
+  },
+  {
+    "id": "E190",
+    "description": "mì cay 7 cấp",
+    "amount": 50000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E191",
+    "description": "vá xe",
+    "amount": 20000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E192",
+    "description": "làm tóc",
+    "amount": 500000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E193",
+    "description": "mì tôm trứng",
+    "amount": 12000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E194",
+    "description": "bệnh viện",
+    "amount": 500000,
+    "category": "Sức khỏe",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E195",
+    "description": "tiền xăng",
+    "amount": 80000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E196",
+    "description": "rửa xe",
+    "amount": 30000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E197",
+    "description": "khóa học Udemy",
+    "amount": 250000,
+    "category": "Học tập",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E198",
+    "description": "trả shopee paylater",
+    "amount": 650000,
+    "category": "Thanh toán nợ / Trả sau",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E199",
+    "description": "quần jean",
+    "amount": 350000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E200",
+    "description": "sinh nhật Nam",
+    "amount": 150000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E201",
+    "description": "netflix",
+    "amount": 260000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E202",
+    "description": "quỹ nhóm",
+    "amount": 100000,
+    "category": "Khác",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E203",
+    "description": "tra no",
+    "amount": 300000,
+    "category": "Thanh toán nợ / Trả sau",
+    "split": "dev",
+    "note": "nd"
+  },
+  {
+    "id": "E204",
+    "description": "nap dt 100k",
+    "amount": 100000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": "nd vt"
+  },
+  {
+    "id": "E205",
+    "description": "gym",
+    "amount": 300000,
+    "category": "Sức khỏe",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E206",
+    "description": "mua 1 thùng nước ngọt",
+    "amount": 180000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E207",
+    "description": "escape room",
+    "amount": 150000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E208",
+    "description": "đi Đà Lạt cuối tuần",
+    "amount": 1500000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E209",
+    "description": "karaoke",
+    "amount": 100000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E210",
+    "description": "siêu thị Winmart",
+    "amount": 320000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E211",
+    "description": "phí chuyển khoản",
+    "amount": 7000,
+    "category": "Khác",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E212",
+    "description": "fpt play",
+    "amount": 80000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E213",
+    "description": "toeic",
+    "amount": 1100000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E214",
+    "description": "mua vàng",
+    "amount": 2000000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E215",
+    "description": "trả góp tháng 5 laptop",
+    "amount": 1500000,
+    "category": "Thanh toán nợ / Trả sau",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E216",
+    "description": "canva pro",
+    "amount": 120000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E217",
+    "description": "youtube premium",
+    "amount": 79000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E218",
+    "description": "gas",
+    "amount": 25000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E219",
+    "description": "vé xem bóng đá",
+    "amount": 200000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E220",
+    "description": "đổ xăng 50k",
+    "amount": 50000,
+    "category": "Di chuyển",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E221",
+    "description": "mua cổ phiếu",
+    "amount": 3000000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E222",
+    "description": "nước hoa",
+    "amount": 500000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E223",
+    "description": "trà chanh",
+    "amount": 20000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E224",
+    "description": "phí quản lý chung cư",
+    "amount": 250000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E225",
+    "description": "an trua canteen truong",
+    "amount": 25000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": "nd"
+  },
+  {
+    "id": "E226",
+    "description": "sửa vòi nước",
+    "amount": 80000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E227",
+    "description": "tiền lẻ",
+    "amount": 10000,
+    "category": "Khác",
+    "split": "dev",
+    "note": "mh"
+  },
+  {
+    "id": "E228",
+    "description": "cơm sườn nướng",
+    "amount": 38000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E229",
+    "description": "tiền nước",
+    "amount": 60000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E230",
+    "description": "shopee",
+    "amount": 200000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E231",
+    "description": "liên quân nạp thẻ",
+    "amount": 200000,
+    "category": "Giải trí & Giao lưu",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E232",
+    "description": "phí cầu đường",
+    "amount": 35000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E233",
+    "description": "taxi",
+    "amount": 150000,
+    "category": "Di chuyển",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E234",
+    "description": "tiền phòng ký túc xá",
+    "amount": 600000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E235",
+    "description": "an sang",
+    "amount": 25000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "nd"
+  },
+  {
+    "id": "E236",
+    "description": "xem phim",
+    "amount": 90000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E237",
+    "description": "nail",
+    "amount": 200000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E238",
+    "description": "hosting",
+    "amount": 200000,
+    "category": "Gói đăng ký & Dịch vụ số",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E239",
+    "description": "ủng hộ lũ lụt",
+    "amount": 200000,
+    "category": "Khác",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E240",
+    "description": "grabfood 68k",
+    "amount": 68000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "vt"
+  },
+  {
+    "id": "E241",
+    "description": "nước suối 2 chai",
+    "amount": 10000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": "ck"
+  },
+  {
+    "id": "E242",
+    "description": "tiktok shop",
+    "amount": 150000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E243",
+    "description": "kính cận",
+    "amount": 800000,
+    "category": "Sức khỏe",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E244",
+    "description": "gia sư",
+    "amount": 400000,
+    "category": "Học tập",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E245",
+    "description": "mua đồ ăn vặt trên shopee",
+    "amount": 70000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "test",
+    "note": "ck"
+  },
+  {
+    "id": "E246",
+    "description": "kem đánh răng",
+    "amount": 32000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E247",
+    "description": "vitamin C",
+    "amount": 90000,
+    "category": "Sức khỏe",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E248",
+    "description": "mua váy",
+    "amount": 350000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": "nd"
+  },
+  {
+    "id": "E249",
+    "description": "chuột không dây",
+    "amount": 150000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E250",
+    "description": "mừng cưới bạn",
+    "amount": 500000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E251",
+    "description": "xanh sm",
+    "amount": 60000,
+    "category": "Di chuyển",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E252",
+    "description": "lẩu thái 4 người chia đều",
+    "amount": 85000,
+    "category": "Ăn uống & Nhu yếu phẩm",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E253",
+    "description": "quỹ khẩn cấp",
+    "amount": 500000,
+    "category": "Tiết kiệm & Đầu tư",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E254",
+    "description": "photo CMND",
+    "amount": 5000,
+    "category": "Khác",
+    "split": "test",
+    "note": "ck"
+  },
+  {
+    "id": "E255",
+    "description": "đi chơi với bạn",
+    "amount": 100000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "mh"
+  },
+  {
+    "id": "E256",
+    "description": "ck",
+    "amount": 100000,
+    "category": "Khác",
+    "split": "dev",
+    "note": "mh vt"
+  },
+  {
+    "id": "E257",
+    "description": "khẩu trang",
+    "amount": 30000,
+    "category": "Sức khỏe",
+    "split": "dev",
+    "note": ""
+  },
+  {
+    "id": "E258",
+    "description": "đổi bình gas",
+    "amount": 450000,
+    "category": "Nhà ở & Tiện ích",
+    "split": "test",
+    "note": ""
+  },
+  {
+    "id": "E259",
+    "description": "mua do choi cho em",
+    "amount": 120000,
+    "category": "Mua sắm & Phát sinh",
+    "split": "dev",
+    "note": "nd"
+  },
+  {
+    "id": "E260",
+    "description": "cà phê với crush",
+    "amount": 70000,
+    "category": "Giải trí & Giao lưu",
+    "split": "dev",
+    "note": "ck"
+  },
+  {
+    "id": "E261",
+    "description": "tiền chợ online ship",
+    "amount": 30000,
+    "category": "Khác",
+    "split": "dev",
+    "note": "mh"
+  }
+]
