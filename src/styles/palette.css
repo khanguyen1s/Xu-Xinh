@@ -54,6 +54,13 @@
   --color-warning-container: #fef0d6;
   --color-on-warning-container: #5c3300;
 
+  /* Success — xanh lá cho trạng thái an toàn/hoàn thành (từ sheet budget-row
+     của Stitch; brand board không định nghĩa màu này) */
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #14532d;
+
   /* Error — đỏ, vượt ngân sách / lỗi nhập liệu (luôn kèm icon + chữ) */
   --color-error: #ba1a1a;
   --color-on-error: #ffffff;
