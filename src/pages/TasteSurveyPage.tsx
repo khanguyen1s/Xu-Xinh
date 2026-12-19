@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Compass, RotateCcw } from "lucide-react";
 import {
   LIKERT_OPTIONS,
   SURVEY_QUESTIONS,
@@ -10,6 +11,9 @@ import {
   type TasteResult,
 } from "../services/tasteService.ts";
 import { LogoHorizontal } from "../components/ui/Logo.tsx";
+import { Button } from "../components/ui/Button.tsx";
+import { Body, Display, Label, Title } from "../components/ui/Typography.tsx";
+import { cn } from "../components/ui/cn.ts";
 
 export default function TasteSurveyPage() {
   const [answers, setAnswers] = useState<TasteAnswers>({});
@@ -80,100 +84,143 @@ export default function TasteSurveyPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto w-full max-w-xl px-4 py-10">
-        <p className="text-gray-600">Đang tải...</p>
+      <main className="px-gutter-md sm:px-gutter-lg py-section mx-auto flex min-h-screen w-full max-w-2xl items-center justify-center">
+        <Body>Đang tải...</Body>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-xl px-4 py-6 sm:py-10">
-      <LogoHorizontal className="mb-6 w-52" />
-      <h1 className="text-2xl font-bold sm:text-3xl">
-        Khảo sát khẩu vị chi tiêu
-      </h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Trả lời {SURVEY_QUESTIONS.length} câu hỏi theo thang 1 (Không bao giờ)
-        đến 5 (Luôn luôn) để Xu Xinh gợi ý mức tiết kiệm, ngưỡng cảnh báo và bài
-        học phù hợp với thói quen chi tiêu của bạn.
-      </p>
+    <main className="px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-section mx-auto min-h-screen w-full max-w-2xl">
+      <header className="flex justify-center">
+        <LogoHorizontal className="mb-gutter-lg w-44 sm:w-52" />
+      </header>
+
+      {!result && (
+        <section className="gap-gutter-sm flex flex-col items-center text-center">
+          <div
+            className="bg-primary-soft text-on-primary-soft mb-gutter-xs flex size-16 items-center justify-center rounded-full"
+            aria-hidden="true"
+          >
+            <Compass className="size-8" />
+          </div>
+          <Display accent="kiểu nào?">Bạn chi tiêu</Display>
+          <Body className="text-pretty">
+            Trả lời {SURVEY_QUESTIONS.length} câu hỏi theo thang 1 (Không bao
+            giờ) đến 5 (Luôn luôn) để Xu Xinh gợi ý mức tiết kiệm, ngưỡng cảnh
+            báo và bài học phù hợp với thói quen chi tiêu của bạn.
+          </Body>
+        </section>
+      )}
 
       {result ? (
-        <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <p className="text-center text-sm text-gray-500">
-            Khẩu vị chi tiêu của bạn
-          </p>
-          <h2 className="mt-1 text-center text-3xl font-bold text-emerald-700">
-            {result.label}
-          </h2>
+        <section className="border-outline-variant bg-surface-container-lowest mt-section gap-gutter-lg p-gutter-lg sm:p-gutter-xl flex flex-col rounded-2xl border shadow-sm">
+          <div className="gap-gutter-xs flex flex-col items-center text-center">
+            <Label size="md">Khẩu vị chi tiêu của bạn</Label>
+            <Display as="h2">{result.label}</Display>
+          </div>
 
           {result.score !== null ? (
-            <div className="mt-5">
-              <div className="flex items-center justify-between text-sm text-gray-600">
-                <span>Điểm khẩu vị</span>
-                <span className="font-semibold">
+            <div className="gap-gutter-xs flex flex-col">
+              <div className="gap-gutter-sm flex items-center justify-between">
+                <Label size="lg" tone="muted">
+                  Điểm khẩu vị
+                </Label>
+                <Label
+                  size="lg"
+                  tone="default"
+                  className="font-medium tabular-nums"
+                >
                   {result.score}/{result.maxScore}
-                </span>
+                </Label>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-200">
+              <div className="bg-surface-container-low h-2.5 w-full overflow-hidden rounded-full">
                 <div
-                  className="h-full bg-emerald-500"
+                  className="from-primary-start to-primary-end bg-primary h-full rounded-full bg-linear-to-r transition-all"
                   style={{
                     width: `${Math.round(((result.score - result.minScore) / (result.maxScore - result.minScore)) * 100)}%`,
                   }}
                 />
               </div>
-              <div className="mt-1 flex justify-between text-xs text-gray-400">
+              <div className="text-label-md text-on-surface-variant gap-gutter-xs flex justify-between font-medium">
                 <span>Tiết kiệm ({result.minScore}–18)</span>
                 <span>Cân bằng (19–29)</span>
                 <span>Thoải mái (30–{result.maxScore})</span>
               </div>
             </div>
           ) : (
-            <p className="mt-3 text-center text-sm text-gray-500">
+            <Body className="text-center">
               Bạn đã bỏ qua khảo sát nên app dùng khẩu vị mặc định.
-            </p>
+            </Body>
           )}
 
-          <dl className="mt-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-gray-50 p-4">
-              <dt className="text-sm text-gray-500">Gợi ý tiết kiệm</dt>
-              <dd className="mt-1 text-xl font-bold">
+          <dl className="gap-gutter-md grid sm:grid-cols-3">
+            <div className="bg-surface-container-low gap-gutter-xs p-gutter-md flex flex-col rounded-xl">
+              <dt className="text-label-md text-on-surface-variant font-medium">
+                Gợi ý tiết kiệm
+              </dt>
+              <dd className="text-headline-lg text-on-surface font-light tabular-nums">
                 {result.savingRatePercent}%
               </dd>
             </div>
-            <div className="rounded-xl bg-gray-50 p-4">
-              <dt className="text-sm text-gray-500">Cảnh báo khi đã dùng</dt>
-              <dd className="mt-1 text-xl font-bold">
+            <div className="bg-surface-container-low gap-gutter-xs p-gutter-md flex flex-col rounded-xl">
+              <dt className="text-label-md text-on-surface-variant font-medium">
+                Cảnh báo khi đã dùng
+              </dt>
+              <dd className="text-headline-lg text-on-surface font-light tabular-nums">
                 {result.warningThresholdPercent}% ngân sách
               </dd>
             </div>
-            <div className="rounded-xl bg-gray-50 p-4">
-              <dt className="text-sm text-gray-500">Bài học ưu tiên</dt>
-              <dd className="mt-1 font-semibold">{result.priorityLesson}</dd>
+            <div className="bg-surface-container-low gap-gutter-xs p-gutter-md flex flex-col rounded-xl">
+              <dt className="text-label-md text-on-surface-variant font-medium">
+                Bài học ưu tiên
+              </dt>
+              <dd className="text-title-lg text-on-surface font-medium">
+                {result.priorityLesson}
+              </dd>
             </div>
           </dl>
 
-          <button
-            type="button"
-            onClick={handleRedo}
-            className="mt-6 w-full rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white hover:bg-emerald-700 sm:w-auto"
-          >
-            Làm lại khảo sát
-          </button>
+          <div className="flex justify-center">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleRedo}
+              iconLeft={RotateCcw}
+              fullWidth
+              className="sm:w-auto"
+            >
+              Làm lại khảo sát
+            </Button>
+          </div>
         </section>
       ) : (
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <div className="flex items-center justify-between text-sm text-gray-600">
-              <span>Tiến độ</span>
-              <span className="font-semibold">
-                {answeredCount}/{SURVEY_QUESTIONS.length} câu
-              </span>
+        <form
+          onSubmit={handleSubmit}
+          className="mt-section gap-gutter-lg flex flex-col"
+        >
+          <div className="gap-gutter-xs flex flex-col">
+            <div className="gap-gutter-sm flex items-center justify-between">
+              <Label
+                size="lg"
+                tone="inherit"
+                className="text-primary tabular-nums"
+              >
+                Tiến độ {answeredCount}/{SURVEY_QUESTIONS.length} câu
+              </Label>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-200">
+            <div
+              className="bg-surface-container-low h-2.5 w-full overflow-hidden rounded-full"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(
+                (answeredCount / SURVEY_QUESTIONS.length) * 100,
+              )}
+              aria-label={`Tiến độ khảo sát ${answeredCount} trên ${SURVEY_QUESTIONS.length} câu`}
+            >
               <div
-                className="h-full bg-emerald-500 transition-all"
+                className="from-primary-start to-primary-end bg-primary h-full rounded-full bg-linear-to-r transition-all"
                 style={{
                   width: `${Math.round((answeredCount / SURVEY_QUESTIONS.length) * 100)}%`,
                 }}
@@ -184,68 +231,87 @@ export default function TasteSurveyPage() {
           {SURVEY_QUESTIONS.map((question, index) => (
             <fieldset
               key={question.id}
-              className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+              className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
             >
-              <legend className="px-1 font-semibold">
+              <legend className="sr-only">
                 Câu {index + 1}: {question.text}
               </legend>
-              <div className="mt-3 grid grid-cols-5 gap-2">
-                {LIKERT_OPTIONS.map((option) => (
-                  <label
-                    key={option.value}
-                    className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-gray-200 p-2 text-center has-checked:border-emerald-500 has-checked:bg-emerald-50"
-                  >
-                    <input
-                      type="radio"
-                      name={question.id}
-                      value={option.value}
-                      checked={answers[question.id] === option.value}
-                      onChange={() =>
+              <Title as="h3" size="lg" className="text-balance">
+                <span className="text-primary">Câu {index + 1}:</span>{" "}
+                {question.text}
+              </Title>
+              <div
+                role="radiogroup"
+                aria-label={`Câu ${index + 1}: ${question.text}`}
+                className="gap-gutter-xs sm:gap-gutter-sm grid grid-cols-5"
+              >
+                {LIKERT_OPTIONS.map((option) => {
+                  const selected = answers[question.id] === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() =>
                         setAnswers((prev) => ({
                           ...prev,
                           [question.id]: option.value,
                         }))
                       }
-                      className="accent-emerald-600"
-                    />
-                    <span className="text-base leading-none font-bold">
-                      {option.value}
-                    </span>
-                    <span className="text-[11px] leading-tight text-gray-600">
-                      {option.label}
-                    </span>
-                  </label>
-                ))}
+                      className={cn(
+                        "focus-visible:ring-primary gap-gutter-xs p-gutter-xs sm:p-gutter-sm flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-xl border text-center transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+                        selected
+                          ? "border-primary bg-primary-soft text-on-primary-soft font-medium shadow-sm"
+                          : "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-secondary-container",
+                      )}
+                    >
+                      <span className="text-title-md leading-none font-medium tabular-nums">
+                        {option.value}
+                      </span>
+                      <span className="text-label-md leading-tight">
+                        {option.label}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </fieldset>
           ))}
 
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p
+              role="alert"
+              className="bg-error-container text-on-error-container text-body-md px-gutter-md py-gutter-sm rounded-lg font-normal"
+            >
               {error}
             </p>
           )}
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <button
+          <div className="border-outline-variant gap-gutter-sm pt-gutter-md flex flex-col border-t sm:flex-row sm:items-center">
+            <Button
               type="submit"
+              variant="primary"
               disabled={!allAnswered || submitting}
-              className="rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+              fullWidth
+              className="sm:w-auto sm:flex-1"
             >
               Xem kết quả
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="soft"
               onClick={handleSkip}
               disabled={submitting}
-              className="rounded-xl border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              fullWidth
+              className="sm:w-auto"
             >
-              Bỏ qua khảo sát
-            </button>
+              Bỏ qua
+            </Button>
           </div>
-          <p className="text-sm text-gray-500">
-            Bỏ qua khảo sát sẽ được mặc định khẩu vị Cân bằng.
-          </p>
+          <Body className="text-center sm:text-left">
+            Bỏ qua sẽ dùng mức Cân bằng.
+          </Body>
         </form>
       )}
     </main>
