@@ -1,0 +1,63 @@
+/**
+ * Xu Xinh — Bảng màu chủ yếu (design tokens)
+ *
+ * Nguồn: Stitch project 6161199684367079146 ("Xu Xinh Financial UI"),
+ * design system "Xu Xinh - Hệ thống thiết kế"
+ * (assets/canvas_node_node_16576441990133707200), mục `colors` trong DESIGN.md.
+ *
+ * File này dùng cú pháp `@theme` của Tailwind CSS v4: mỗi `--color-*` sẽ sinh
+ * utility tương ứng, ví dụ:
+ *   bg-primary, text-on-primary, bg-primary-soft, text-on-surface-variant,
+ *   border-outline-variant, bg-background, bg-surface-container-lowest...
+ *
+ * Nút chính (cam chuyển sắc) trong bản thiết kế:
+ *   bg-primary bg-linear-to-r from-primary-start to-primary-end text-on-primary
+ * (bản cũ của Stitch dùng `bg-gradient-to-r` thay cho `bg-linear-to-r`).
+ */
+
+/*
+ * Vì sao `primary` (#C93B00) khác `primary-start/end`?
+ * Dải cam chuyển sắc #FF7A30 -> #FF4D00 chỉ dùng cho nền gradient (nút chính,
+ * thẻ nổi bật). Khi cần màu cam đơn sắc cho chữ/nền, phải dùng #C93B00 để chữ
+ * trắng trên đó đạt WCAG AA. Menu đang chọn dùng nền `primary-soft`.
+ */
+@theme {
+  /* Primary — cam thương hiệu */
+  --color-primary: #c93b00;
+  --color-on-primary: #ffffff;
+  --color-primary-start: #ff7a30;
+  --color-primary-end: #ff4d00;
+  --color-primary-soft: #ffeadf;
+  --color-on-primary-soft: #8f2a00;
+
+  /* Secondary — xám ấm phụ */
+  --color-secondary: #66625e;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #f3efea;
+  --color-on-secondary-container: #1a1a1a;
+
+  /* Warning — vàng hổ phách, cảnh báo sắp vượt ngân sách (luôn kèm icon + chữ) */
+  --color-warning: #945400;
+  --color-on-warning: #ffffff;
+  --color-warning-container: #fef0d6;
+  --color-on-warning-container: #5c3300;
+
+  /* Error — đỏ, vượt ngân sách / lỗi nhập liệu (luôn kèm icon + chữ) */
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffe2df;
+  --color-on-error-container: #8c1313;
+
+  /* Surfaces — nền trắng kem, thẻ trắng, viền mảnh */
+  --color-background: #faf7f4;
+  --color-on-background: #1a1a1a;
+  --color-surface: #faf7f4;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f3efea;
+  --color-surface-container: #ece7e1;
+  --color-surface-container-high: #e5dfd8;
+  --color-on-surface: #1a1a1a;
+  --color-on-surface-variant: #66625e;
+  --color-outline: #78736e;
+  --color-outline-variant: #e6e1dc;
+}
