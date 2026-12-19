@@ -1,32 +1,44 @@
 /**
  * Xu Xinh — Bảng màu chủ yếu (design tokens)
  *
- * Nguồn: Stitch project 6161199684367079146 ("Xu Xinh Financial UI"),
- * design system "Xu Xinh - Hệ thống thiết kế"
- * (assets/canvas_node_node_16576441990133707200), mục `colors` trong DESIGN.md.
+ * Nguồn màu thương hiệu (chốt sau): bộ logo chính thức do chủ dự án cung cấp
+ * (LOGO.zip / LOGO (1).zip + brand board) — Hồng #F0486E, Cam #FF914D,
+ * Mận đậm #3D1F36, Nền #F6F3F4. Các token ngữ nghĩa còn lại (warning, error,
+ * thang surface-container, outline) lấy từ Stitch project 6161199684367079146
+ * ("Xu Xinh Financial UI"), design system "Xu Xinh - Hệ thống thiết kế",
+ * mục `colors` trong DESIGN.md.
  *
  * File này dùng cú pháp `@theme` của Tailwind CSS v4: mỗi `--color-*` sẽ sinh
  * utility tương ứng, ví dụ:
  *   bg-primary, text-on-primary, bg-primary-soft, text-on-surface-variant,
  *   border-outline-variant, bg-background, bg-surface-container-lowest...
  *
- * Nút chính (cam chuyển sắc) trong bản thiết kế:
+ * Nút chính (gradient thương hiệu hồng -> cam) trong bản thiết kế:
  *   bg-primary bg-linear-to-r from-primary-start to-primary-end text-on-primary
  * (bản cũ của Stitch dùng `bg-gradient-to-r` thay cho `bg-linear-to-r`).
+ * Logo chính thức nằm ở public/logo/ (coin.png là biểu tượng đồng xu).
  */
 
 /*
- * Vì sao `primary` (#C93B00) khác `primary-start/end`?
- * Dải cam chuyển sắc #FF7A30 -> #FF4D00 chỉ dùng cho nền gradient (nút chính,
- * thẻ nổi bật). Khi cần màu cam đơn sắc cho chữ/nền, phải dùng #C93B00 để chữ
- * trắng trên đó đạt WCAG AA. Menu đang chọn dùng nền `primary-soft`.
+ * Vì sao `primary` (#C93B00) khác `primary-start/end` (hồng/cam thương hiệu)?
+ * Dải hồng -> cam #F0486E -> #FF914D là gradient thương hiệu cho nền (nút chính,
+ * thẻ nổi bật, logo). Khi cần màu đậm đơn sắc cho chữ/nền nhỏ, phải dùng
+ * #C93B00 vì chữ trắng trên hồng/cam nhạt không đạt WCAG AA. Menu đang chọn
+ * dùng nền `primary-soft`. Chữ chính dùng mận đậm #3D1F36 như trên logo.
  */
 @theme {
-  /* Primary — cam thương hiệu */
+  /* Brand — màu thương hiệu chính thức từ bộ logo */
+  --color-brand-pink: #f0486e;
+  --color-brand-orange: #ff914d;
+  --color-brand-plum: #3d1f36;
+  --color-brand-background: #f6f3f4;
+
+  /* Primary — gradient hồng -> cam thương hiệu; `primary` là màu đậm đặc biệt
+     cho chữ/nền nhỏ đạt WCAG AA (xem ghi chú đầu file) */
   --color-primary: #c93b00;
   --color-on-primary: #ffffff;
-  --color-primary-start: #ff7a30;
-  --color-primary-end: #ff4d00;
+  --color-primary-start: #f0486e;
+  --color-primary-end: #ff914d;
   --color-primary-soft: #ffeadf;
   --color-on-primary-soft: #8f2a00;
 
@@ -34,7 +46,7 @@
   --color-secondary: #66625e;
   --color-on-secondary: #ffffff;
   --color-secondary-container: #f3efea;
-  --color-on-secondary-container: #1a1a1a;
+  --color-on-secondary-container: #3d1f36;
 
   /* Warning — vàng hổ phách, cảnh báo sắp vượt ngân sách (luôn kèm icon + chữ) */
   --color-warning: #945400;
@@ -42,21 +54,28 @@
   --color-warning-container: #fef0d6;
   --color-on-warning-container: #5c3300;
 
+  /* Success — xanh lá cho trạng thái an toàn/hoàn thành (từ sheet budget-row
+     của Stitch; brand board không định nghĩa màu này) */
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #14532d;
+
   /* Error — đỏ, vượt ngân sách / lỗi nhập liệu (luôn kèm icon + chữ) */
   --color-error: #ba1a1a;
   --color-on-error: #ffffff;
   --color-error-container: #ffe2df;
   --color-on-error-container: #8c1313;
 
-  /* Surfaces — nền trắng kem, thẻ trắng, viền mảnh */
-  --color-background: #faf7f4;
-  --color-on-background: #1a1a1a;
-  --color-surface: #faf7f4;
+  /* Surfaces — nền #F6F3F4 của brand board, thẻ trắng, viền mảnh */
+  --color-background: #f6f3f4;
+  --color-on-background: #3d1f36;
+  --color-surface: #f6f3f4;
   --color-surface-container-lowest: #ffffff;
   --color-surface-container-low: #f3efea;
   --color-surface-container: #ece7e1;
   --color-surface-container-high: #e5dfd8;
-  --color-on-surface: #1a1a1a;
+  --color-on-surface: #3d1f36;
   --color-on-surface-variant: #66625e;
   --color-outline: #78736e;
   --color-outline-variant: #e6e1dc;
