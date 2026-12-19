@@ -8,6 +8,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { LogoMark } from "../components/ui/Logo.tsx";
 
 /**
  * Khung giao diện chung (foundation) theo Stitch:
@@ -48,13 +49,7 @@ function navClassName({ isActive }: { isActive: boolean }): string {
 function Brand() {
   return (
     <span className="gap-gutter-sm inline-flex items-center">
-      <img
-        src="/logo/coin.png"
-        alt=""
-        width="36"
-        height="36"
-        className="size-9 shrink-0"
-      />
+      <LogoMark className="size-9" />
       <span className="text-title-lg text-on-surface font-semibold">
         Xu Xinh
       </span>

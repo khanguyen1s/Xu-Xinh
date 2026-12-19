@@ -14,6 +14,7 @@ import {
   clearAllData,
   importBackupText,
 } from "../services/backupService.ts";
+import { LogoMark } from "../components/ui/Logo.tsx";
 
 const inputClassName =
   "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 outline-none focus:border-emerald-500";
@@ -145,7 +146,10 @@ export default function SettingsPage() {
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-xl px-4 py-6 sm:py-10">
-      <h1 className="text-2xl font-bold sm:text-3xl">Cài đặt</h1>
+      <h1 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl">
+        <LogoMark className="size-9" />
+        Cài đặt
+      </h1>
 
       {message && (
         <p
