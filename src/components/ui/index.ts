@@ -4,6 +4,7 @@ export * from "./Card";
 export * from "./ExpenseRow";
 export * from "./InputField";
 export * from "./LessonCard";
+export * from "./Logo";
 export * from "./ReferenceRow";
 export * from "./SettingsCard";
 export * from "./Toggle";

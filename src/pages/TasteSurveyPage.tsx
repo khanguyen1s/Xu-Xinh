@@ -9,6 +9,7 @@ import {
   type TasteAnswers,
   type TasteResult,
 } from "../services/tasteService.ts";
+import { LogoHorizontal } from "../components/ui/Logo.tsx";
 
 export default function TasteSurveyPage() {
   const [answers, setAnswers] = useState<TasteAnswers>({});
@@ -87,6 +88,7 @@ export default function TasteSurveyPage() {
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-xl px-4 py-6 sm:py-10">
+      <LogoHorizontal className="mb-6 w-52" />
       <h1 className="text-2xl font-bold sm:text-3xl">
         Khảo sát khẩu vị chi tiêu
       </h1>
