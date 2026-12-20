@@ -1,12 +1,9 @@
-import { useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
+import { Download, Trash2, Upload } from "lucide-react";
 import {
-  clearGroqKey,
   clearKey,
-  hasGroqKey,
   hasKey,
-  isGroqKeyRemembered,
   isKeyRemembered,
-  saveGroqKey,
   saveKey,
 } from "../services/apiKey.ts";
 import {
@@ -15,26 +12,27 @@ import {
   importBackupText,
 } from "../services/backupService.ts";
 import { LogoMark } from "../components/ui/Logo.tsx";
+import { Button } from "../components/ui/Button.tsx";
+import { InputField } from "../components/ui/InputField.tsx";
+import { SettingsCard } from "../components/ui/SettingsCard.tsx";
+import { Body, Display, Title } from "../components/ui/Typography.tsx";
 
-const inputClassName =
-  "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 outline-none focus:border-emerald-500";
+// Trang Cài đặt theo Stitch (project 6161199684367079146): bố cục thẻ bento
+// từ các màn hình "Cài đặt — Mặc định" và "Xác nhận xoá toàn bộ dữ liệu"
+// (Máy tính). Vòng này chỉ có Gemini — Groq đã bị loại bỏ theo quyết định dự
+// án; xoá toàn bộ dữ liệu dùng thẻ xác nhận inline role="alertdialog" thay
+// cho window.confirm. Kết quả thao tác hiện bằng banner trên ĐẦU trang
+// (không đặt banner trong từng phần).
 
 export default function SettingsPage() {
   const [geminiInput, setGeminiInput] = useState("");
-  const [groqInput, setGroqInput] = useState("");
-  const [remember, setRemember] = useState(
-    () => isKeyRemembered() || isGroqKeyRemembered(),
-  );
+  const [remember, setRemember] = useState(() => isKeyRemembered());
   const [hasGemini, setHasGemini] = useState(() => hasKey());
-  const [hasGroq, setHasGroq] = useState(() => hasGroqKey());
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  function refreshKeyStatus() {
-    setHasGemini(hasKey());
-    setHasGroq(hasGroqKey());
-  }
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   function handleSaveGemini() {
     if (!geminiInput.trim()) {
@@ -44,36 +42,16 @@ export default function SettingsPage() {
     }
     saveKey(geminiInput, remember);
     setGeminiInput("");
-    refreshKeyStatus();
+    setHasGemini(hasKey());
     setError(null);
     setMessage("Đã lưu Gemini API key.");
   }
 
-  function handleSaveGroq() {
-    if (!groqInput.trim()) {
-      setError("Chưa nhập Groq API key.");
-      setMessage(null);
-      return;
-    }
-    saveGroqKey(groqInput, remember);
-    setGroqInput("");
-    refreshKeyStatus();
-    setError(null);
-    setMessage("Đã lưu Groq API key.");
-  }
-
   function handleClearGemini() {
     clearKey();
-    refreshKeyStatus();
+    setHasGemini(hasKey());
     setError(null);
     setMessage("Đã xóa Gemini API key.");
-  }
-
-  function handleClearGroq() {
-    clearGroqKey();
-    refreshKeyStatus();
-    setError(null);
-    setMessage("Đã xóa Groq API key.");
   }
 
   async function handleExport() {
@@ -124,14 +102,10 @@ export default function SettingsPage() {
     }
   }
 
+  // Xác nhận xoá inline (role="alertdialog") theo màn hình Stitch "Xác nhận
+  // xoá toàn bộ dữ liệu" — thay cho window.confirm.
   async function handleClearAllData() {
-    if (
-      !window.confirm(
-        "Xóa toàn bộ khoản chi, ngân sách, mục sửa nhóm và khẩu vị đã lưu trên trình duyệt này?",
-      )
-    ) {
-      return;
-    }
+    setConfirmingDelete(false);
     setBusy(true);
     setError(null);
     try {
@@ -145,16 +119,20 @@ export default function SettingsPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-xl px-4 py-6 sm:py-10">
-      <h1 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl">
-        <LogoMark className="size-9" />
-        Cài đặt
-      </h1>
+    <main className="px-gutter-md py-gutter-lg sm:py-section mx-auto min-h-screen w-full max-w-xl">
+      <header className="gap-gutter-xs flex flex-col">
+        <Display className="gap-gutter-sm flex items-center">
+          <LogoMark className="size-9" />
+          Cài đặt
+        </Display>
+        <Body>Tuỳ chỉnh Xu Xinh theo cách của bạn</Body>
+      </header>
 
+      {/* Banner trên đầu trang — không đặt banner trong từng phần */}
       {message && (
         <p
           role="status"
-          className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700"
+          className="bg-success-container text-on-success-container mt-gutter-md px-gutter-md py-gutter-sm text-body-md rounded-lg"
         >
           {message}
         </p>
@@ -162,154 +140,164 @@ export default function SettingsPage() {
       {error && (
         <p
           role="alert"
-          className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600"
+          className="bg-error-container text-on-error-container mt-gutter-md px-gutter-md py-gutter-sm text-body-md rounded-lg"
         >
           {error}
         </p>
       )}
 
-      <section className="mt-6 space-y-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-        <div>
-          <h2 className="text-lg font-semibold">API key cho AI phân loại</h2>
-          <p className="mt-1 text-sm text-gray-600">
-            Key chỉ lưu trong trình duyệt này: mặc định ở bộ nhớ phiên (tắt tab
-            là mất), chỉ lưu lâu dài khi chọn ghi nhớ. Không có key thì app vẫn
-            phân loại bằng quy tắc từ khóa. Không dùng máy dùng chung cho key
-            quan trọng.
-          </p>
-        </div>
-
-        <div>
-          <label htmlFor="gemini-key" className="font-medium">
-            Gemini API key
-          </label>
-          <p className="mt-0.5 text-sm text-gray-500">
+      <div className="mt-gutter-lg gap-gutter-lg flex flex-col">
+        {/* Thẻ 1 — API key cho AI phân loại (chỉ Gemini) */}
+        <SettingsCard
+          title="API key cho AI phân loại"
+          description="Key chỉ lưu trong trình duyệt này: mặc định ở bộ nhớ phiên (tắt tab là mất), chỉ lưu lâu dài khi chọn ghi nhớ. Không có key thì app vẫn phân loại bằng quy tắc từ khóa. Không dùng máy dùng chung cho key quan trọng."
+          label="Ghi nhớ trên thiết bị này"
+          checked={remember}
+          onChange={setRemember}
+        >
+          <Body>
             {hasGemini
               ? `Đã lưu${isKeyRemembered() ? " (ghi nhớ trên thiết bị)" : ""}. Nhập key mới để thay thế.`
               : "Chưa lưu key nào."}
-          </p>
-          <input
-            id="gemini-key"
+          </Body>
+          <InputField
+            label="Gemini API key"
             type="password"
             autoComplete="off"
             value={geminiInput}
             onChange={(event) => setGeminiInput(event.target.value)}
             placeholder="Dán Gemini API key"
-            className={`${inputClassName} mt-2`}
+            hint={null}
           />
-          <div className="mt-2 flex gap-2">
-            <button
-              type="button"
+          <div className="gap-gutter-sm flex flex-wrap items-center">
+            <Button
+              variant="primary"
+              showArrow={false}
               onClick={handleSaveGemini}
-              className="rounded-lg bg-emerald-600 px-3 py-2 font-semibold text-white hover:bg-emerald-700"
             >
-              Lưu Gemini key
-            </button>
-            <button
-              type="button"
+              Lưu key
+            </Button>
+            <Button
+              variant="secondary"
               onClick={handleClearGemini}
               disabled={!hasGemini}
-              className="rounded-lg border border-gray-300 px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Xóa Gemini key
-            </button>
+              Xoá key
+            </Button>
           </div>
-        </div>
+        </SettingsCard>
 
-        <div>
-          <label htmlFor="groq-key" className="font-medium">
-            Groq API key (tùy chọn)
-          </label>
-          <p className="mt-0.5 text-sm text-gray-500">
-            {hasGroq
-              ? `Đã lưu${isGroqKeyRemembered() ? " (ghi nhớ trên thiết bị)" : ""}. Nhập key mới để thay thế.`
-              : "Chưa lưu key nào. Groq chỉ là phương án dự phòng khi Gemini lỗi."}
-          </p>
-          <input
-            id="groq-key"
-            type="password"
-            autoComplete="off"
-            value={groqInput}
-            onChange={(event) => setGroqInput(event.target.value)}
-            placeholder="Dán Groq API key (tùy chọn)"
-            className={`${inputClassName} mt-2`}
-          />
-          <div className="mt-2 flex gap-2">
-            <button
-              type="button"
-              onClick={handleSaveGroq}
-              className="rounded-lg bg-emerald-600 px-3 py-2 font-semibold text-white hover:bg-emerald-700"
-            >
-              Lưu Groq key
-            </button>
-            <button
-              type="button"
-              onClick={handleClearGroq}
-              disabled={!hasGroq}
-              className="rounded-lg border border-gray-300 px-3 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Xóa Groq key
-            </button>
+        {/* Thẻ 2 — Sao lưu dữ liệu */}
+        <section
+          aria-labelledby="sao-luu-title"
+          className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
+        >
+          <div className="gap-gutter-xs flex flex-col">
+            <Title as="h3" id="sao-luu-title">
+              Sao lưu dữ liệu
+            </Title>
+            <Body>
+              File sao lưu chỉ gồm khoản chi, ngân sách, mục sửa nhóm và khẩu vị
+              — không chứa API key. File nhập vào sẽ được kiểm tra định dạng
+              trước khi ghi đè dữ liệu hiện tại.
+            </Body>
           </div>
-        </div>
-
-        <label className="flex cursor-pointer items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(event) => setRemember(event.target.checked)}
-            className="accent-emerald-600"
-          />
-          Ghi nhớ key trên thiết bị này (lưu lâu dài thay vì chỉ phiên hiện tại)
-        </label>
-      </section>
-
-      <section className="mt-6 space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-semibold">Sao lưu dữ liệu</h2>
-        <p className="text-sm text-gray-600">
-          File sao lưu chỉ gồm khoản chi, ngân sách, mục sửa nhóm và khẩu vị —
-          không chứa API key. File nhập vào sẽ được kiểm tra định dạng trước khi
-          ghi đè dữ liệu hiện tại.
-        </p>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={handleExport}
-            disabled={busy}
-            className="rounded-lg bg-emerald-600 px-3 py-2 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Xuất file sao lưu
-          </button>
-          <label className="cursor-pointer rounded-lg border border-gray-300 px-3 py-2 text-center font-semibold text-gray-700 hover:bg-gray-50">
-            Nhập file sao lưu
+          <div className="gap-gutter-sm flex flex-wrap items-center">
+            <Button
+              variant="secondary"
+              iconLeft={Download}
+              onClick={handleExport}
+              disabled={busy}
+            >
+              Xuất file sao lưu
+            </Button>
+            <Button
+              variant="secondary"
+              iconLeft={Upload}
+              onClick={() => fileInputRef.current?.click()}
+              disabled={busy}
+            >
+              Nhập file sao lưu
+            </Button>
             <input
+              ref={fileInputRef}
               type="file"
               accept="application/json,.json"
               onChange={handleImport}
               disabled={busy}
               className="hidden"
             />
-          </label>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      <section className="mt-6 space-y-3 rounded-2xl border border-red-200 bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-semibold text-red-700">
-          Xóa toàn bộ dữ liệu
-        </h2>
-        <p className="text-sm text-gray-600">
-          Xóa hết dữ liệu đã lưu trên trình duyệt này. API key không bị xóa
-          theo.
-        </p>
-        <button
-          type="button"
-          onClick={handleClearAllData}
-          disabled={busy}
-          className="rounded-lg border border-red-300 px-3 py-2 font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+        {/* Thẻ 3 — Vùng nguy hiểm: xoá toàn bộ dữ liệu */}
+        <section
+          aria-labelledby="xoa-toan-bo-title"
+          className="bg-error-container border-outline-variant gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
         >
-          Xóa toàn bộ dữ liệu
-        </button>
-      </section>
+          <div className="gap-gutter-xs flex flex-col">
+            <Title as="h3" id="xoa-toan-bo-title" tone="on-error-container">
+              Xóa toàn bộ dữ liệu
+            </Title>
+            <Body tone="on-error-container">
+              Xóa hết dữ liệu đã lưu trên trình duyệt này. API key không bị xóa
+              theo.
+            </Body>
+          </div>
+          <div>
+            <Button
+              variant="destructive"
+              iconLeft={Trash2}
+              onClick={() => setConfirmingDelete(true)}
+              disabled={busy}
+            >
+              Xóa toàn bộ dữ liệu
+            </Button>
+          </div>
+
+          {confirmingDelete && (
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="xoa-xac-nhan-title"
+              aria-describedby="xoa-xac-nhan-desc"
+              className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-xl"
+            >
+              <div className="gap-gutter-md flex items-start">
+                <span
+                  className="bg-error-container text-error inline-flex size-11 shrink-0 items-center justify-center rounded-full"
+                  aria-hidden="true"
+                >
+                  <Trash2 className="size-[22px]" aria-hidden="true" />
+                </span>
+                <div className="gap-gutter-xs flex flex-col">
+                  <Title id="xoa-xac-nhan-title">Xoá toàn bộ dữ liệu?</Title>
+                  <Body id="xoa-xac-nhan-desc">
+                    Toàn bộ khoản chi và ngân sách sẽ bị xoá và không thể hoàn
+                    tác.
+                  </Body>
+                </div>
+              </div>
+              <div className="gap-gutter-sm flex items-center justify-end">
+                <Button
+                  variant="secondary"
+                  onClick={() => setConfirmingDelete(false)}
+                  autoFocus
+                >
+                  Huỷ
+                </Button>
+                <Button
+                  variant="destructive"
+                  iconLeft={Trash2}
+                  onClick={handleClearAllData}
+                >
+                  Xóa toàn bộ dữ liệu
+                </Button>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

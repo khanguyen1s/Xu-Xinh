@@ -1,9 +1,10 @@
 // Nơi duy nhất đọc/ghi API key vào storage (Security.md bước 2,
 // Plan.md §6): mặc định sessionStorage, chỉ vào localStorage khi người
 // dùng chọn "Ghi nhớ". Key không được đưa vào file sao lưu, URL hay log.
+// Vòng này Gemini là nhà cung cấp AI duy nhất — Groq đã bị loại bỏ
+// theo quyết định dự án.
 
 const GEMINI_KEY_NAME = "xuxinh.geminiKey";
-const GROQ_KEY_NAME = "xuxinh.groqKey";
 
 function getStoredKey(name: string): string | null {
   try {
@@ -45,7 +46,7 @@ function isRememberedKey(name: string): boolean {
   }
 }
 
-// Gemini (key chính)
+// Gemini — key chính (và là nhà cung cấp AI duy nhất của vòng này)
 export const getKey = () => getStoredKey(GEMINI_KEY_NAME);
 
 export function saveKey(key: string, remember: boolean) {
@@ -59,21 +60,6 @@ export function clearKey() {
 export const hasKey = () => getKey() !== null;
 export const isKeyRemembered = () => isRememberedKey(GEMINI_KEY_NAME);
 
-// Groq (dự phòng tùy chọn, tên lưu riêng)
-export const getGroqKey = () => getStoredKey(GROQ_KEY_NAME);
-
-export function saveGroqKey(key: string, remember: boolean) {
-  saveStoredKey(GROQ_KEY_NAME, key, remember);
-}
-
-export function clearGroqKey() {
-  clearStoredKey(GROQ_KEY_NAME);
-}
-
-export const hasGroqKey = () => getGroqKey() !== null;
-export const isGroqKeyRemembered = () => isRememberedKey(GROQ_KEY_NAME);
-
 export function clearAllKeys() {
   clearKey();
-  clearGroqKey();
 }

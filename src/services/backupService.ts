@@ -74,12 +74,13 @@ export async function importBackupText(text: string): Promise<BackupCounts> {
 export async function clearAllData(): Promise<void> {
   await db.transaction(
     "rw",
-    [db.expenses, db.budgets, db.corrections, db.profile],
+    [db.expenses, db.budgets, db.corrections, db.profile, db.lessonProgress],
     async () => {
       await db.expenses.clear();
       await db.budgets.clear();
       await db.corrections.clear();
       await db.profile.clear();
+      await db.lessonProgress.clear();
     },
   );
 }
