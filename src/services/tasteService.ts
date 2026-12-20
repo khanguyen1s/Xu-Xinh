@@ -19,6 +19,7 @@ export type {
 
 export interface TasteProfileConfig {
   label: string;
+  description: string;
   savingRatePercent: number;
   warningThresholdPercent: number;
   priorityLesson: string;
@@ -27,18 +28,23 @@ export interface TasteProfileConfig {
 export const TASTE_PROFILES: Record<SpendingType, TasteProfileConfig> = {
   saving: {
     label: "Tiết kiệm",
+    description: "Luôn dành một phần thu nhập để tích luỹ trước khi chi tiêu.",
     savingRatePercent: 30,
     warningThresholdPercent: 90,
     priorityLesson: "Đặt mục tiêu tích lũy",
   },
   balanced: {
     label: "Cân bằng",
+    description:
+      "Vừa giữ nhịp sống thoải mái vừa đảm bảo khoản tích luỹ đều đặn mỗi tháng.",
     savingRatePercent: 20,
     warningThresholdPercent: 80,
     priorityLesson: "Quy tắc 50/30/20",
   },
   relaxed: {
     label: "Thoải mái",
+    description:
+      "Ưu tiên trải nghiệm và sự thoải mái, cần nhắc nhở để tránh chi tiêu bốc đồng.",
     savingRatePercent: 10,
     warningThresholdPercent: 70,
     priorityLesson: "Kiểm soát chi tiêu bốc đồng",
