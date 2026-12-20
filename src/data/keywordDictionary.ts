@@ -211,6 +211,7 @@ const DICTIONARY: Record<Category, string[]> = {
     "giấy vệ sinh",
     "bột giặt",
     "nước rửa chén",
+    "bánh tráng",
   ],
 
   "Di chuyển": [
@@ -218,6 +219,11 @@ const DICTIONARY: Record<Category, string[]> = {
     "grab bike",
     "grabbike",
     "grabcar",
+    "be",
+    "bebike",
+    "be bike",
+    "xanhsm",
+    "xanhsm bike",
     "gojek",
     "xanh sm",
     "taxi",
@@ -285,7 +291,7 @@ const DICTIONARY: Record<Category, string[]> = {
     "sách",
     "mua sách",
     "giáo trình",
-    "photo",
+    "photo tài liệu",
     "photo giáo trình",
     "in tài liệu",
     "in ấn",
@@ -375,6 +381,7 @@ const DICTIONARY: Record<Category, string[]> = {
     "liên minh",
     "steam",
     "bạn bè",
+    "net",
   ],
 
   "Gói đăng ký & Dịch vụ số": [
@@ -409,6 +416,7 @@ const DICTIONARY: Record<Category, string[]> = {
     "dropbox",
     "onedrive",
     "vpn",
+    "domain",
     "tên miền",
     "hosting",
     "vps",
@@ -522,6 +530,7 @@ const DICTIONARY: Record<Category, string[]> = {
     "bitcoin",
     "btc",
     "crypto",
+    "mua coin",
   ],
 
   // Chỉ để chặn các từ khóa nhóm khác khớp nhầm (vd "mượn tiền" không phải trả nợ).
