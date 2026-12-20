@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from "react-router";
+import { Navigate, NavLink, Outlet } from "react-router";
+import { useLiveQuery } from "dexie-react-hooks";
 import {
   BookOpen,
   LayoutDashboard,
@@ -9,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { LogoMark } from "../components/ui/Logo.tsx";
+import { getSavedProfile } from "../services/tasteService.ts";
 
 /**
  * Khung giao diện chung (foundation) theo Stitch:
@@ -58,6 +60,26 @@ function Brand() {
 }
 
 export default function AppShell() {
+  // Cổng vào lần đầu: chưa có profile (chưa làm khảo sát và chưa bỏ qua)
+  // thì đẩy sang /survey. Sau khi xoá toàn bộ dữ liệu ở Cài đặt, profile
+  // cũng mất nên lần điều hướng kế tiếp sẽ quay lại khảo sát như lần đầu.
+  const profile = useLiveQuery(() => getSavedProfile());
+  if (profile === undefined) {
+    return (
+      <div className="bg-background text-on-surface grid min-h-screen place-items-center font-sans">
+        <div className="gap-gutter-sm flex flex-col items-center">
+          <LogoMark className="size-12" />
+          <span className="text-body-md text-on-surface-variant">
+            Đang tải...
+          </span>
+        </div>
+      </div>
+    );
+  }
+  if (profile === null) {
+    return <Navigate to="/survey" replace />;
+  }
+
   return (
     <div className="bg-background text-on-surface min-h-screen font-sans">
       <div className="flex">
