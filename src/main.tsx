@@ -4,6 +4,7 @@ import { RouterProvider } from "react-router/dom";
 import { z } from "zod";
 import "./index.css";
 import AppShell from "./layouts/AppShell.tsx";
+import { RouteHydrateFallback } from "./components/RouteHydrateFallback.tsx";
 
 // CSP khi build cấm eval nên bảo zod chạy chế độ jitless
 z.config({ jitless: true });
@@ -13,6 +14,7 @@ z.config({ jitless: true });
 const router = createBrowserRouter([
   {
     element: <AppShell />,
+    HydrateFallback: RouteHydrateFallback,
     children: [
       {
         index: true,
@@ -49,6 +51,7 @@ const router = createBrowserRouter([
   // Khảo sát khẩu vị là luồng onboarding độc lập, không nằm trong shell chính
   {
     path: "survey",
+    HydrateFallback: RouteHydrateFallback,
     lazy: async () => ({
       Component: (await import("./pages/TasteSurveyPage.tsx")).default,
     }),
