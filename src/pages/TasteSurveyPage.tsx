@@ -1,9 +1,18 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { Compass, RotateCcw } from "lucide-react";
+import {
+  ArrowLeft,
+  Compass,
+  PartyPopper,
+  PiggyBank,
+  RotateCcw,
+  Scale,
+  type LucideIcon,
+} from "lucide-react";
 import {
   LIKERT_OPTIONS,
   SURVEY_QUESTIONS,
+  TASTE_PROFILES,
   getSavedProfile,
   saveTasteSurvey,
   skipTasteSurvey,
@@ -15,6 +24,13 @@ import { LogoHorizontal } from "../components/ui/Logo.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { Body, Display, Label, Title } from "../components/ui/Typography.tsx";
 import { cn } from "../components/ui/cn.ts";
+import type { SpendingType } from "../utils/db.ts";
+
+const TASTE_ICONS: Record<SpendingType, LucideIcon> = {
+  saving: PiggyBank,
+  balanced: Scale,
+  relaxed: PartyPopper,
+};
 
 export default function TasteSurveyPage() {
   const navigate = useNavigate();
@@ -23,6 +39,9 @@ export default function TasteSurveyPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Wizard theo Stitch: màn Mở đầu -> từng câu một -> kết quả
+  const [stage, setStage] = useState<"intro" | "questions">("intro");
+  const [stepIndex, setStepIndex] = useState(0);
 
   // Đã khảo sát trước đó thì hiển thị thẳng kết quả đã lưu
   useEffect(() => {
@@ -48,6 +67,21 @@ export default function TasteSurveyPage() {
     (question) => answers[question.id] !== undefined,
   ).length;
   const allAnswered = answeredCount === SURVEY_QUESTIONS.length;
+  const currentQuestion = SURVEY_QUESTIONS[stepIndex];
+  const currentAnswered =
+    currentQuestion !== undefined && answers[currentQuestion.id] !== undefined;
+  const isLastStep = stepIndex === SURVEY_QUESTIONS.length - 1;
+
+  function handleNext() {
+    if (!currentAnswered || isLastStep) return;
+    setStepIndex((prev) => prev + 1);
+    window.scrollTo({ top: 0 });
+  }
+
+  function handleBack() {
+    setStepIndex((prev) => Math.max(0, prev - 1));
+    window.scrollTo({ top: 0 });
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -82,6 +116,8 @@ export default function TasteSurveyPage() {
     setAnswers({});
     setResult(null);
     setError(null);
+    setStage("intro");
+    setStepIndex(0);
   }
 
   if (loading) {
@@ -98,7 +134,7 @@ export default function TasteSurveyPage() {
         <LogoHorizontal className="mb-gutter-lg w-44 sm:w-52" />
       </header>
 
-      {!result && (
+      {!result && stage === "intro" && (
         <section className="gap-gutter-sm flex flex-col items-center text-center">
           <div
             className="bg-primary-soft text-on-primary-soft mb-gutter-xs flex size-16 items-center justify-center rounded-full"
@@ -108,10 +144,26 @@ export default function TasteSurveyPage() {
           </div>
           <Display accent="kiểu nào?">Bạn chi tiêu</Display>
           <Body className="text-pretty">
-            Trả lời {SURVEY_QUESTIONS.length} câu hỏi theo thang 1 (Không bao
-            giờ) đến 5 (Luôn luôn) để Xu Xinh gợi ý mức tiết kiệm, ngưỡng cảnh
-            báo và bài học phù hợp với thói quen chi tiêu của bạn.
+            Trả lời vài câu để Xu Xinh gợi ý phù hợp với bạn
           </Body>
+          <div className="mt-gutter-md gap-gutter-sm flex flex-col items-center sm:flex-row sm:justify-center">
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => setStage("questions")}
+            >
+              Bắt đầu khảo sát
+            </Button>
+            <Button
+              type="button"
+              variant="soft"
+              onClick={handleSkip}
+              disabled={submitting}
+            >
+              Bỏ qua
+            </Button>
+          </div>
+          <Body>Bỏ qua sẽ dùng mức Cân bằng.</Body>
         </section>
       )}
 
@@ -120,6 +172,7 @@ export default function TasteSurveyPage() {
           <div className="gap-gutter-xs flex flex-col items-center text-center">
             <Label size="md">Khẩu vị chi tiêu của bạn</Label>
             <Display as="h2">{result.label}</Display>
+            <Body className="text-pretty">{result.description}</Body>
           </div>
 
           {result.score !== null ? (
@@ -183,6 +236,54 @@ export default function TasteSurveyPage() {
             </div>
           </dl>
 
+          <div className="gap-gutter-md flex flex-col">
+            <Title as="h3" size="lg">
+              3 mức khẩu vị trong Xu Xinh
+            </Title>
+            <div className="gap-gutter-md grid sm:grid-cols-3">
+              {(
+                Object.entries(TASTE_PROFILES) as [
+                  SpendingType,
+                  (typeof TASTE_PROFILES)[SpendingType],
+                ][]
+              ).map(([type, profile]) => {
+                const Icon = TASTE_ICONS[type];
+                const isCurrent = result.type === type;
+                return (
+                  <div
+                    key={type}
+                    className={cn(
+                      "gap-gutter-sm border-outline-variant bg-surface-container-lowest p-gutter-md flex flex-col rounded-2xl border shadow-sm",
+                      isCurrent && "border-primary ring-primary ring-2",
+                    )}
+                  >
+                    <div className="gap-gutter-sm flex items-center justify-between">
+                      <span className="gap-gutter-xs flex items-center">
+                        <Icon
+                          className="text-primary size-5"
+                          aria-hidden="true"
+                        />
+                        <Title as="h4" size="md">
+                          {profile.label}
+                        </Title>
+                      </span>
+                      {isCurrent && (
+                        <span className="bg-primary text-on-primary text-label-md px-gutter-sm py-gutter-xs rounded-full font-medium">
+                          Của bạn
+                        </span>
+                      )}
+                    </div>
+                    <Body>
+                      Tiết kiệm {profile.savingRatePercent}% • Cảnh báo{" "}
+                      {profile.warningThresholdPercent}% •{" "}
+                      {profile.priorityLesson}
+                    </Body>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="mt-section gap-gutter-sm flex flex-col items-center sm:flex-row sm:justify-center">
             <Button
               type="button"
@@ -205,11 +306,24 @@ export default function TasteSurveyPage() {
             </Button>
           </div>
         </section>
-      ) : (
+      ) : stage === "questions" ? (
         <form
           onSubmit={handleSubmit}
           className="mt-section gap-gutter-lg flex flex-col"
         >
+          <div className="gap-gutter-sm flex items-center justify-between">
+            <Label size="lg" tone="muted">
+              Câu {stepIndex + 1}/{SURVEY_QUESTIONS.length}
+            </Label>
+            <Button
+              type="button"
+              variant="tertiary"
+              onClick={handleSkip}
+              disabled={submitting}
+            >
+              Bỏ qua
+            </Button>
+          </div>
           <div className="gap-gutter-xs flex flex-col">
             <div className="gap-gutter-sm flex items-center justify-between">
               <Label
@@ -239,56 +353,59 @@ export default function TasteSurveyPage() {
             </div>
           </div>
 
-          {SURVEY_QUESTIONS.map((question, index) => (
-            <fieldset
-              key={question.id}
-              className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
-            >
-              <legend className="sr-only">
-                Câu {index + 1}: {question.text}
-              </legend>
-              <Title as="h3" size="lg" className="text-balance">
-                <span className="text-primary">Câu {index + 1}:</span>{" "}
-                {question.text}
-              </Title>
-              <div
-                role="radiogroup"
-                aria-label={`Câu ${index + 1}: ${question.text}`}
-                className="gap-gutter-xs sm:gap-gutter-sm grid grid-cols-5"
+          {/* Wizard: chỉ hiện câu hỏi của bước hiện tại */}
+          {SURVEY_QUESTIONS.filter((_, index) => index === stepIndex).map(
+            (question, index) => (
+              <fieldset
+                key={question.id}
+                className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
               >
-                {LIKERT_OPTIONS.map((option) => {
-                  const selected = answers[question.id] === option.value;
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() =>
-                        setAnswers((prev) => ({
-                          ...prev,
-                          [question.id]: option.value,
-                        }))
-                      }
-                      className={cn(
-                        "focus-visible:ring-primary gap-gutter-xs p-gutter-xs sm:p-gutter-sm flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-xl border text-center transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-                        selected
-                          ? "border-primary bg-primary-soft text-on-primary-soft font-medium shadow-sm"
-                          : "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-secondary-container",
-                      )}
-                    >
-                      <span className="text-title-md leading-none font-medium tabular-nums">
-                        {option.value}
-                      </span>
-                      <span className="text-label-md leading-tight">
-                        {option.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-          ))}
+                <legend className="sr-only">
+                  Câu {index + 1}: {question.text}
+                </legend>
+                <Title as="h3" size="lg" className="text-balance">
+                  <span className="text-primary">Câu {index + 1}:</span>{" "}
+                  {question.text}
+                </Title>
+                <div
+                  role="radiogroup"
+                  aria-label={`Câu ${index + 1}: ${question.text}`}
+                  className="gap-gutter-xs sm:gap-gutter-sm grid grid-cols-5"
+                >
+                  {LIKERT_OPTIONS.map((option) => {
+                    const selected = answers[question.id] === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() =>
+                          setAnswers((prev) => ({
+                            ...prev,
+                            [question.id]: option.value,
+                          }))
+                        }
+                        className={cn(
+                          "focus-visible:ring-primary gap-gutter-xs p-gutter-xs sm:p-gutter-sm flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-xl border text-center transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+                          selected
+                            ? "border-primary bg-primary-soft text-on-primary-soft font-medium shadow-sm"
+                            : "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-secondary-container",
+                        )}
+                      >
+                        <span className="text-title-md leading-none font-medium tabular-nums">
+                          {option.value}
+                        </span>
+                        <span className="text-label-md leading-tight">
+                          {option.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ),
+          )}
 
           {error && (
             <p
@@ -301,30 +418,41 @@ export default function TasteSurveyPage() {
 
           <div className="border-outline-variant gap-gutter-sm pt-gutter-md flex flex-col border-t sm:flex-row sm:items-center">
             <Button
-              type="submit"
-              variant="primary"
-              disabled={!allAnswered || submitting}
-              fullWidth
-              className="sm:w-auto sm:flex-1"
-            >
-              Xem kết quả
-            </Button>
-            <Button
               type="button"
-              variant="soft"
-              onClick={handleSkip}
-              disabled={submitting}
+              variant="secondary"
+              onClick={handleBack}
+              disabled={stepIndex === 0 || submitting}
+              iconLeft={ArrowLeft}
               fullWidth
               className="sm:w-auto"
             >
-              Bỏ qua
+              Quay lại
             </Button>
+            {isLastStep ? (
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={!allAnswered || submitting}
+                fullWidth
+                className="sm:w-auto sm:flex-1"
+              >
+                Xem kết quả
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="primary"
+                onClick={handleNext}
+                disabled={!currentAnswered || submitting}
+                fullWidth
+                className="sm:w-auto sm:flex-1"
+              >
+                Tiếp tục
+              </Button>
+            )}
           </div>
-          <Body className="text-center sm:text-left">
-            Bỏ qua sẽ dùng mức Cân bằng.
-          </Body>
         </form>
-      )}
+      ) : null}
     </main>
   );
 }
