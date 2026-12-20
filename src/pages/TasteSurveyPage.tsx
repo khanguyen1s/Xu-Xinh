@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
 import { Compass, RotateCcw } from "lucide-react";
 import {
   LIKERT_OPTIONS,
@@ -16,6 +17,7 @@ import { Body, Display, Label, Title } from "../components/ui/Typography.tsx";
 import { cn } from "../components/ui/cn.ts";
 
 export default function TasteSurveyPage() {
+  const navigate = useNavigate();
   const [answers, setAnswers] = useState<TasteAnswers>({});
   const [result, setResult] = useState<TasteResult | null>(null);
   const [loading, setLoading] = useState(true);
@@ -181,7 +183,16 @@ export default function TasteSurveyPage() {
             </div>
           </dl>
 
-          <div className="flex justify-center">
+          <div className="mt-section gap-gutter-sm flex flex-col items-center sm:flex-row sm:justify-center">
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => navigate("/")}
+              fullWidth
+              className="sm:w-auto"
+            >
+              Bắt đầu dùng Xu Xinh
+            </Button>
             <Button
               type="button"
               variant="secondary"
