@@ -1,78 +1,71 @@
-# React + TypeScript + Vite
+<img src="public/logo/logo-ngang.png" alt="Xu Xinh" width="280" />
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Xu Xinh — Chi tiêu thông minh
 
-Currently, two official plugins are available:
+Xu Xinh là web quản lý chi tiêu kèm giáo dục tài chính cho sinh viên: khảo sát khẩu vị chi tiêu, ghi khoản chi, phân loại tự động, đặt ngân sách, xem tổng quan và đọc bài học gợi ý theo thói quen. Dữ liệu nằm ngay trong trình duyệt (IndexedDB), không backend, không đăng nhập, không đồng bộ lên máy chủ. AI chỉ hỗ trợ phân loại khoản chi; khi không có API key hoặc mất mạng, web vẫn chạy bằng quy tắc từ khóa.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tính năng
 
-## React Compiler
+| Phần               | Trạng thái                                    | Ghi chú                                                                                           |
+| ------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Khảo sát khẩu vị   | Đã có                                         | 8 câu Likert 1–5, ra 3 kiểu Tiết kiệm / Cân bằng / Thoải mái; bỏ qua được, mặc định Cân bằng      |
+| Quản lý khoản chi  | Đã có                                         | Thêm/sửa/xoá, phân loại 3 tầng: sửa của người dùng → Gemini → từ điển từ khóa (Groq đã bỏ)        |
+| Ngân sách          | Đã có                                         | Hạn mức theo tháng và theo từng nhóm cấp 2, đánh dấu khoản cố định                                |
+| Tổng quan          | Đã có                                         | Tổng chi, biểu đồ theo nhóm (Recharts), dự báo cuối tháng, cảnh báo ngưỡng                        |
+| Bài học            | Giao diện và gợi ý đã có, nội dung chờ D điền | Hiện có 1 bài mẫu "Quy tắc 50/30/20"; 10–15 bài còn lại chờ thành viên D bổ sung vào seam bài học |
+| Cài đặt và sao lưu | Đã có                                         | Nhập/xoá API key, xuất và nhập file sao lưu JSON, xoá toàn bộ dữ liệu                             |
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Chạy thử
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+Cần Node.js (khuyến nghị bản LTS) và npm.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+| Lệnh              | Việc làm                                     |
+| ----------------- | -------------------------------------------- |
+| `npm run dev`     | Chạy dev server của Vite kèm hot reload      |
+| `npm run build`   | Kiểm tra TypeScript rồi build bản production |
+| `npm run preview` | Xem thử bản đã build                         |
+| `npm test`        | Chạy toàn bộ test bằng Vitest                |
+| `npm run lint`    | Chạy ESLint cho toàn repo                    |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Dữ liệu và AI
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **Lưu trữ cục bộ:** IndexedDB qua Dexie, schema v2 gồm `expenses`, `budgets`, `corrections`, `profile`, `lessonProgress`. Mỗi trình duyệt một bộ dữ liệu riêng — không backend, không đăng nhập, không đồng bộ giữa thiết bị.
+- **API key:** người dùng tự nhập Gemini key ở trang Cài đặt. Mặc định chỉ lưu trong `sessionStorage`; chỉ ghi vào `localStorage` khi chọn "Ghi nhớ". Luôn có nút xoá key.
+- **Khi không có AI:** không có key, mất mạng, timeout hay kết quả sai định dạng thì web tự chuyển sang quy tắc từ khóa; không khớp gì thì xếp vào "Khác". Khoản chi do người dùng sửa nhóm được ưu tiên trước cả AI.
+- **Sao lưu:** file JSON chỉ chứa 4 bảng dữ liệu, **không chứa API key**. File nhập được kiểm tra định dạng và giới hạn 2 MiB trước khi ghi đè dữ liệu hiện có.
 
-```
+## Cấu trúc `src/`
+
+| Thư mục         | Nội dung                                                                        |
+| --------------- | ------------------------------------------------------------------------------- |
+| `components/ui` | Component trình bày dùng lại: Button, Card, InputField, ExpenseRow, Logo…       |
+| `data`          | Dữ liệu tĩnh: từ điển từ khóa, dữ liệu gán nhãn, câu hỏi khảo sát, bài học      |
+| `layouts`       | Khung trang dùng chung (`AppShell`: điều hướng và bố cục)                       |
+| `pages`         | Mỗi trang một file: Tổng quan, Khoản chi, Ngân sách, Bài học, Khảo sát, Cài đặt |
+| `schema`        | Schema zod cho dữ liệu, form và file sao lưu                                    |
+| `services`      | Nghiệp vụ: phân loại, ngân sách, dự báo, khảo sát, bài học, API key, sao lưu    |
+| `styles`        | Token thiết kế và font: `palette.css`, `theme.css`, `fonts.css`                 |
+| `utils`         | Tiện ích nền: `db.ts` (Dexie, danh mục), chuẩn hoá mô tả khoản chi              |
+
+## Thiết kế
+
+- Bộ thiết kế lấy từ Stitch, hiện thực bằng token trong `src/styles/palette.css`, `src/styles/theme.css` và `src/styles/fonts.css`.
+- Font **Be Vietnam Pro** tự host dạng woff2 trong `public/fonts/` (subset latin + vietnamese, weight 300–700, `font-display: swap`).
+- Icon dùng `lucide-react`.
+- Logo và favicon trong `public/logo/` (`logo-ngang.png`, `logo-doc.png`, `coin-*.png`).
+
+## Seam cho thành viên
+
+| Nội dung cần điền                    | File                                                             | Phụ trách |
+| ------------------------------------ | ---------------------------------------------------------------- | --------- |
+| Câu hỏi khảo sát khẩu vị             | `src/data/surveyQuestions.ts`                                    | D         |
+| Từ điển từ khóa và dữ liệu gán nhãn  | `src/data/keywordDictionary.ts`, `src/data/labeledExpenses.json` | C         |
+| Nội dung bài học                     | `src/data/lessons.ts`                                            | D         |
+| Danh mục nguồn trích dẫn cho báo cáo | `docs/sources.md`                                                | C + D     |
+
+`docs/sources.md` hiện là khung trống: chỉ thêm nguồn **sau khi** đã mở tài liệu kiểm chứng, không điền trước link hay số trang.
