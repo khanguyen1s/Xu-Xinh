@@ -74,11 +74,19 @@ export interface Profile {
   updatedAt: string; // ngày làm khảo sát (ISO)
 }
 
+// Tiến độ học bài (Plan.md §6): chỉ lưu bài đã đánh dấu hoàn thành. Dữ liệu
+// nằm trong từng trình duyệt, không gắn tài khoản — đúng phạm vi Plan (local).
+export interface LessonProgress {
+  lessonId: string; // khóa chính, trùng Lesson.id
+  completedAt: string; // thời điểm đánh dấu đã học (ISO)
+}
+
 const db = new Dexie("XuXinhDatabase") as Dexie & {
   expenses: EntityTable<Expense, "id">;
   budgets: EntityTable<Budget, "month">;
   corrections: EntityTable<Correction, "key">;
   profile: EntityTable<Profile, "id">;
+  lessonProgress: EntityTable<LessonProgress, "lessonId">;
 };
 
 // Schema declaration:
@@ -88,6 +96,13 @@ db.version(1).stores({
   budgets: "month",
   corrections: "key",
   profile: "id",
+});
+
+// v2: thêm bảng tiến độ học bài. Dữ liệu chỉ nằm trong trình duyệt hiện tại,
+// không có tài khoản/đồng bộ (phạm vi Plan). Khóa chính là lessonId nên mỗi
+// bài chỉ có tối đa một bản ghi hoàn thành.
+db.version(2).stores({
+  lessonProgress: "lessonId",
 });
 
 export { db };
