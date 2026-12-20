@@ -1307,7 +1307,7 @@
     "id": "E164",
     "description": "mua đồ",
     "amount": 100000,
-    "category": "Khác",
+    "category": "Mua sắm & Phát sinh",
     "split": "test",
     "note": "mh"
   },
