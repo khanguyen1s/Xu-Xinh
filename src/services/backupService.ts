@@ -1,7 +1,7 @@
 import { backupSchema, type BackupData } from "../schema/backup.ts";
 import { db } from "../utils/db.ts";
 
-// Sao lưu chỉ gồm dữ liệu trong 4 bảng, không chứa API key (Plan.md §6).
+// Sao lưu gồm dữ liệu trong 5 bảng (kể cả tiến độ học), không chứa API key (Plan.md §6).
 // File nhập được kiểm tra bằng zod và giới hạn kích thước trước khi ghi DB.
 
 export const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
@@ -11,16 +11,25 @@ export interface BackupCounts {
   budgets: number;
   corrections: number;
   profile: boolean;
+  lessonProgress: number;
 }
 
 export async function buildBackup(): Promise<BackupData> {
-  const [expenses, budgets, corrections, profile] = await Promise.all([
-    db.expenses.toArray(),
-    db.budgets.toArray(),
-    db.corrections.toArray(),
-    db.profile.get("me"),
-  ]);
-  return { expenses, budgets, corrections, profile: profile ?? null };
+  const [expenses, budgets, corrections, profile, lessonProgress] =
+    await Promise.all([
+      db.expenses.toArray(),
+      db.budgets.toArray(),
+      db.corrections.toArray(),
+      db.profile.get("me"),
+      db.lessonProgress.toArray(),
+    ]);
+  return {
+    expenses,
+    budgets,
+    corrections,
+    profile: profile ?? null,
+    lessonProgress,
+  };
 }
 
 // Validate bằng zod; ném ZodError nếu sai định dạng, chưa ghi gì vào DB
@@ -34,15 +43,17 @@ export async function importBackup(data: unknown): Promise<BackupCounts> {
 
   await db.transaction(
     "rw",
-    [db.expenses, db.budgets, db.corrections, db.profile],
+    [db.expenses, db.budgets, db.corrections, db.profile, db.lessonProgress],
     async () => {
       await db.expenses.clear();
       await db.budgets.clear();
       await db.corrections.clear();
       await db.profile.clear();
+      await db.lessonProgress.clear();
       await db.expenses.bulkAdd(parsed.expenses);
       await db.budgets.bulkPut(parsed.budgets);
       await db.corrections.bulkPut(parsed.corrections);
+      await db.lessonProgress.bulkPut(parsed.lessonProgress);
       if (parsed.profile) {
         await db.profile.put(parsed.profile);
       }
@@ -54,6 +65,7 @@ export async function importBackup(data: unknown): Promise<BackupCounts> {
     budgets: parsed.budgets.length,
     corrections: parsed.corrections.length,
     profile: parsed.profile !== null,
+    lessonProgress: parsed.lessonProgress.length,
   };
 }
 
