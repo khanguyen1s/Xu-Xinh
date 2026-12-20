@@ -75,7 +75,10 @@ export interface LessonCardProps extends Omit<
   iconClassName?: string;
   statusLabel?: string;
   actionLabel?: string;
-  /** Liên kết mở bài học; mặc định `#chi-tiet`. */
+  /**
+   * Liên kết mở bài học. Không truyền `href` thì nút hành động là `<button>`
+   * gọi `onAction` (không nhảy hash như `<a href="#chi-tiet">` cũ).
+   */
   href?: string;
   onAction?: () => void;
 }
@@ -93,7 +96,7 @@ export function LessonCard({
   iconClassName,
   statusLabel,
   actionLabel,
-  href = "#chi-tiet",
+  href,
   onAction,
   className,
   ...rest
@@ -107,6 +110,12 @@ export function LessonCard({
   const Icon = icon ?? config.defaultIcon;
   const StatusIcon = config.statusIcon;
   const isCompleted = status === "completed";
+  const actionClassName = cn(
+    "gap-gutter-xs px-gutter-md py-gutter-sm text-label-lg focus-visible:ring-primary inline-flex min-h-[44px] w-full items-center justify-center rounded-full font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+    isCompleted
+      ? "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low border transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)]"
+      : "bg-primary from-primary-start to-primary-end text-on-primary bg-linear-to-r shadow-sm transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:opacity-95",
+  );
 
   return (
     <article
@@ -151,19 +160,17 @@ export function LessonCard({
         </h3>
       </div>
       <div className="pt-gutter-xs">
-        <a
-          href={href}
-          onClick={onAction}
-          className={cn(
-            "gap-gutter-xs px-gutter-md py-gutter-sm text-label-lg focus-visible:ring-primary inline-flex min-h-[44px] w-full items-center justify-center rounded-full font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-            isCompleted
-              ? "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low border transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)]"
-              : "bg-primary from-primary-start to-primary-end text-on-primary bg-linear-to-r shadow-sm transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:opacity-95",
-          )}
-        >
-          <span>{resolvedActionLabel}</span>
-          <ArrowRight className="size-[18px] shrink-0" aria-hidden="true" />
-        </a>
+        {href ? (
+          <a href={href} onClick={onAction} className={actionClassName}>
+            <span>{resolvedActionLabel}</span>
+            <ArrowRight className="size-[18px] shrink-0" aria-hidden="true" />
+          </a>
+        ) : (
+          <button type="button" onClick={onAction} className={actionClassName}>
+            <span>{resolvedActionLabel}</span>
+            <ArrowRight className="size-[18px] shrink-0" aria-hidden="true" />
+          </button>
+        )}
       </div>
     </article>
   );
