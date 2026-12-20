@@ -9,7 +9,7 @@ import {
 // Node không có IndexedDB nên mọi ca ở đây đều dừng trước bước ghi DB:
 // validateBackup là hàm thuần, còn importBackupText/importBackup phải ném lỗi
 // ngay khi validate (trước db.transaction). Luồng nhập thành công — xoá rồi
-// ghi lại 4 bảng trong transaction — cố ý KHÔNG kiểm thử ở đây vì cần
+// ghi lại các bảng trong transaction — cố ý KHÔNG kiểm thử ở đây vì cần
 // IndexedDB thật (trình duyệt hoặc fake-indexeddb); repo chưa có hạ tầng đó.
 
 const MINIMAL_BACKUP = {
@@ -17,6 +17,7 @@ const MINIMAL_BACKUP = {
   budgets: [],
   corrections: [],
   profile: null,
+  lessonProgress: [],
 };
 
 const VALID_EXPENSE = {
@@ -46,11 +47,17 @@ const VALID_PROFILE = {
   updatedAt: "2026-12-01T00:00:00.000Z",
 };
 
+const VALID_PROGRESS = {
+  lessonId: "quy-tac-50-30-20",
+  completedAt: "2026-12-01T00:00:00.000Z",
+};
+
 const FULL_BACKUP = {
   expenses: [VALID_EXPENSE],
   budgets: [VALID_BUDGET],
   corrections: [VALID_CORRECTION],
   profile: VALID_PROFILE,
+  lessonProgress: [VALID_PROGRESS],
 };
 
 // Kỳ vọng sau khi parse: chỉ key của correction bị đưa về chữ thường
@@ -60,6 +67,7 @@ const PARSED_FULL_BACKUP = {
   budgets: [VALID_BUDGET],
   corrections: [{ ...VALID_CORRECTION, key: "bún bò" }],
   profile: VALID_PROFILE,
+  lessonProgress: [VALID_PROGRESS],
 };
 
 const BACKUP_KEYS = ["expenses", "budgets", "corrections", "profile"];
@@ -80,8 +88,15 @@ function expectZodError(data: unknown, pattern?: RegExp): void {
 }
 
 describe("validateBackup — dữ liệu hợp lệ", () => {
-  it("nhận bản tối thiểu: 4 mảng rỗng và profile null", () => {
+  it("nhận bản tối thiểu: các bảng rỗng và profile null", () => {
     expect(validateBackup(MINIMAL_BACKUP)).toEqual(MINIMAL_BACKUP);
+  });
+
+  it("nhận file sao lưu cũ chưa có lessonProgress (mặc định [])", () => {
+    const legacy = { ...MINIMAL_BACKUP };
+    delete (legacy as Record<string, unknown>).lessonProgress;
+
+    expect(validateBackup(legacy)).toEqual(MINIMAL_BACKUP);
   });
 
   it("nhận bản đầy đủ và chuẩn hoá key correction về chữ thường", () => {
@@ -152,6 +167,23 @@ describe("validateBackup — từ chối dữ liệu sai", () => {
     expectZodError({
       ...MINIMAL_BACKUP,
       profile: { ...VALID_PROFILE, type: "rich" },
+    });
+  });
+
+  it("tiến độ học thiếu mã bài -> ZodError Thiếu mã bài học", () => {
+    expectZodError(
+      {
+        ...MINIMAL_BACKUP,
+        lessonProgress: [{ ...VALID_PROGRESS, lessonId: "  " }],
+      },
+      /Thiếu mã bài học/,
+    );
+  });
+
+  it("tiến độ học sai định dạng thời gian -> ZodError", () => {
+    expectZodError({
+      ...MINIMAL_BACKUP,
+      lessonProgress: [{ ...VALID_PROGRESS, completedAt: "2026-12-01" }],
     });
   });
 

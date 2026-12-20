@@ -87,7 +87,7 @@ export default function SettingsPage() {
     try {
       const counts = await importBackupText(await file.text());
       setMessage(
-        `Đã nhập sao lưu: ${counts.expenses} khoản chi, ${counts.budgets} ngân sách, ${counts.corrections} mục sửa nhóm${counts.profile ? ", có khẩu vị" : ""}.`,
+        `Đã nhập sao lưu: ${counts.expenses} khoản chi, ${counts.budgets} ngân sách, ${counts.corrections} mục sửa nhóm, ${counts.lessonProgress} tiến độ học${counts.profile ? ", có khẩu vị" : ""}.`,
       );
     } catch (err) {
       setError(
