@@ -1,19 +1,4 @@
-/**
- * Thư viện bài học tài chính cá nhân — SEAM NỘI DUNG (thành viên D/Kha điền cuối).
- *
- * TODO(D/Kha): điền 10–15 bài cuối. Hiện chỉ có 1 bài mẫu draft "Quy tắc
- * 50/30/20" để UI và logic gợi ý chạy được. Cấu trúc mỗi bài:
- * { id, title, summary, sections, tasteTags, categoryTags, minutes } —
- * khớp type Lesson trong src/services/lessonService.ts.
- *
- * Lưu ý khi thêm bài:
- * - `title` của 3 bài ưu tiên phải trùng đúng tiêu đề trong
- *   TASTE_PROFILES[type].priorityLesson (src/services/tasteService.ts).
- * - `tasteTags` dùng SpendingType: "saving" | "balanced" | "relaxed".
- * - `categoryTags` dùng tên nhóm cấp 2 trong CATEGORIES (src/utils/db.ts).
- * - Logic chấm điểm/tìm kiếm nằm ở src/services/lessonService.ts — file này
- *   chỉ chứa dữ liệu bài học.
- */
+import { driveLessons } from "./driveLessons.ts";
 import type { Lesson } from "../services/lessonService.ts";
 
 export const LESSONS: Lesson[] = [
@@ -33,11 +18,12 @@ export const LESSONS: Lesson[] = [
       },
       {
         heading: "20% cho tiết kiệm và trả nợ",
-        body: "Ngay khi có tiền sinh hoạt hoặc lương làm thêm, hãy tách riêng 20% vào quỹ khẩn cấp, mục tiêu cá nhân (mua laptop, đóng học phí) hoặc trả bớt nợ. Trong Xu Xinh, nhóm Nợ & Tích lũy gồm Tiết kiệm & Đầu tư và Thanh toán nợ / Trả sau; các khoản này được theo dõi riêng, không cộng vào tổng chi tiêu tháng. Tách tiền trước khi tiêu luôn dễ giữ hơn là đợi cuối tháng mới để dành.",
+        body: "Ngay khi có tiền sinh hoạt hoặc lương làm thêm, hãy tách riêng 20% vào quỹ khẩn cấp, mục tiêu cá nhân (mua laptop, đóng học phí) hoặc trả bớt nợ. Trong Xu Xinh, nhóm Nợ & Tích lũy gồm Tiết kiệm & Đầu tư và Thanh toán nợ / Trả sau; tiền tiết kiệm đã ghi nhận được tính vào ngân sách đã dùng và hiển thị riêng với chi tiêu sinh hoạt. Tách tiền trước khi tiêu luôn dễ giữ hơn là đợi cuối tháng mới để dành.",
       },
     ],
     tasteTags: ["balanced"],
     categoryTags: [],
     minutes: 5,
   },
+  ...driveLessons,
 ];

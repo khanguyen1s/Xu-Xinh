@@ -7,6 +7,7 @@ import {
 
 export const budgetSchema = z.object({
   month: monthSchema,
+  method: z.enum(["50-30-20", "jars"]).optional(),
   total: nonNegativeAmountSchema,
   categoryLimits: z.partialRecord(categorySchema, nonNegativeAmountSchema),
 });

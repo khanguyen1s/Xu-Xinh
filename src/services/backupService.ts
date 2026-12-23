@@ -1,3 +1,4 @@
+import { clearAllKeys } from "./apiKey.ts";
 import { backupSchema, type BackupData } from "../schema/backup.ts";
 import { db } from "../utils/db.ts";
 
@@ -83,7 +84,7 @@ export async function importBackupText(text: string): Promise<BackupCounts> {
   return importBackup(data);
 }
 
-export async function clearAllData(): Promise<void> {
+export async function clearAllData(): Promise<{ keysCleared: boolean }> {
   await db.transaction(
     "rw",
     [db.expenses, db.budgets, db.corrections, db.profile, db.lessonProgress],
@@ -95,4 +96,5 @@ export async function clearAllData(): Promise<void> {
       await db.lessonProgress.clear();
     },
   );
+  return { keysCleared: clearAllKeys() };
 }

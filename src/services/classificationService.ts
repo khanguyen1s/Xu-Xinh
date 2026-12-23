@@ -93,6 +93,10 @@ async function requestAiClassification(
   const request = (async (): Promise<AiClassificationOutcome | null> => {
     const response = await fetchFn(GEMINI_ENDPOINT, {
       method: "POST",
+      redirect: "error",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      cache: "no-store",
       headers: {
         "content-type": "application/json",
         "x-goog-api-key": apiKey,

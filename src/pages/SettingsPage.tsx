@@ -1,11 +1,6 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { Download, Trash2, Upload } from "lucide-react";
-import {
-  clearKey,
-  hasKey,
-  isKeyRemembered,
-  saveKey,
-} from "../services/apiKey.ts";
+import { clearKey, hasKey, hasLegacyKey, saveKey } from "../services/apiKey.ts";
 import {
   buildBackup,
   clearAllData,
@@ -14,7 +9,6 @@ import {
 import { LogoMark } from "../components/ui/Logo.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { InputField } from "../components/ui/InputField.tsx";
-import { SettingsCard } from "../components/ui/SettingsCard.tsx";
 import { Body, Display, Title } from "../components/ui/Typography.tsx";
 
 // Trang Cài đặt theo Stitch (project 6161199684367079146): bố cục thẻ bento
@@ -26,7 +20,7 @@ import { Body, Display, Title } from "../components/ui/Typography.tsx";
 
 export default function SettingsPage() {
   const [geminiInput, setGeminiInput] = useState("");
-  const [remember, setRemember] = useState(() => isKeyRemembered());
+  const [legacy, setLegacy] = useState(() => hasLegacyKey());
   const [hasGemini, setHasGemini] = useState(() => hasKey());
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -34,24 +28,38 @@ export default function SettingsPage() {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const canMaskKey =
+    typeof CSS !== "undefined" && CSS.supports("-webkit-text-security", "disc");
+
   function handleSaveGemini() {
     if (!geminiInput.trim()) {
       setError("Chưa nhập Gemini API key.");
       setMessage(null);
       return;
     }
-    saveKey(geminiInput, remember);
-    setGeminiInput("");
-    setHasGemini(hasKey());
-    setError(null);
-    setMessage("Đã lưu Gemini API key.");
+    const key = geminiInput.trim();
+    if (!/^[!-~]+$/.test(key) || key.includes("://")) {
+      setError("Chỉ nhập API key, không kèm đường dẫn hay khoảng trắng.");
+      setMessage(null);
+      return;
+    }
+    updateGemini(saveKey(key));
   }
 
   function handleClearGemini() {
-    clearKey();
+    updateGemini(clearKey());
+  }
+
+  function updateGemini(cleared: boolean) {
+    setLegacy(hasLegacyKey());
+    setGeminiInput("");
     setHasGemini(hasKey());
-    setError(null);
-    setMessage("Đã xóa Gemini API key.");
+    setError(
+      cleared ? null : "Không thể xóa hết bản lưu cũ trong trình duyệt.",
+    );
+    setMessage(
+      hasKey() ? "Đã bật Gemini cho lần mở trang này." : "Đã tắt Gemini.",
+    );
   }
 
   async function handleExport() {
@@ -106,11 +114,23 @@ export default function SettingsPage() {
   // xoá toàn bộ dữ liệu" — thay cho window.confirm.
   async function handleClearAllData() {
     setConfirmingDelete(false);
+    setMessage(null);
     setBusy(true);
     setError(null);
     try {
-      await clearAllData();
-      setMessage("Đã xóa toàn bộ dữ liệu trên trình duyệt.");
+      const { keysCleared } = await clearAllData();
+      setGeminiInput("");
+      setHasGemini(false);
+      setLegacy(hasLegacyKey());
+      if (keysCleared) {
+        setMessage(
+          "Đã xóa dữ liệu Xu Xinh và API key trên trình duyệt này. Gemini đã tắt.",
+        );
+      } else {
+        setError(
+          "Đã xóa dữ liệu và tắt Gemini, nhưng trình duyệt chặn xóa khóa cũ. Hãy kiểm tra quyền lưu trữ và thử lại.",
+        );
+      }
     } catch {
       setError("Xóa dữ liệu thất bại.");
     } finally {
@@ -148,44 +168,70 @@ export default function SettingsPage() {
 
       <div className="mt-gutter-lg gap-gutter-lg flex flex-col">
         {/* Thẻ 1 — API key cho AI phân loại (chỉ Gemini) */}
-        <SettingsCard
-          title="API key cho AI phân loại"
-          description="Key chỉ lưu trong trình duyệt này: mặc định ở bộ nhớ phiên (tắt tab là mất), chỉ lưu lâu dài khi chọn ghi nhớ. Không có key thì app vẫn phân loại bằng quy tắc từ khóa. Không dùng máy dùng chung cho key quan trọng."
-          label="Ghi nhớ trên thiết bị này"
-          checked={remember}
-          onChange={setRemember}
+        <section
+          aria-labelledby="gemini-title"
+          className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
         >
+          <Title as="h3" id="gemini-title">
+            Gemini API key
+          </Title>
           <Body>
-            {hasGemini
-              ? `Đã lưu${isKeyRemembered() ? " (ghi nhớ trên thiết bị)" : ""}. Nhập key mới để thay thế.`
-              : "Chưa lưu key nào."}
+            {hasGemini ? "Gemini đang bật. " : "Gemini chưa bật. "}
+            Khóa chỉ nằm trong bộ nhớ đến khi bạn tải lại hoặc đóng trang. Khi
+            bật Gemini, ứng dụng gửi mô tả khoản chi cho Google để phân loại.
           </Body>
+          {legacy && (
+            <Body>
+              Trình duyệt còn lưu khóa cũ. Ứng dụng không dùng khóa này. Chọn
+              Xoá key hoặc bật khóa mới để xóa bản cũ.
+            </Body>
+          )}
           <InputField
             label="Gemini API key"
-            type="password"
+            disabled={busy}
+            type={canMaskKey ? "text" : "password"}
+            className={canMaskKey ? "[-webkit-text-security:disc]" : undefined}
             autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={geminiInput}
-            onChange={(event) => setGeminiInput(event.target.value)}
-            placeholder="Dán Gemini API key"
-            hint={null}
+            onChange={(event) => {
+              setGeminiInput(event.currentTarget.value);
+              setError(null);
+              setMessage(null);
+            }}
+            onCopy={(event) => event.preventDefault()}
+            onCut={(event) => event.preventDefault()}
+            onDragStart={(event) => event.preventDefault()}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setGeminiInput("");
+            }}
+            placeholder="Nhập hoặc dán Gemini API key"
+            hint={
+              geminiInput.trim()
+                ? "Đã nhận khóa. Nhấn Bật Gemini để sử dụng."
+                : "Nhập hoặc dán khóa bằng Ctrl+V."
+            }
           />
           <div className="gap-gutter-sm flex flex-wrap items-center">
             <Button
               variant="primary"
               showArrow={false}
               onClick={handleSaveGemini}
+              disabled={busy}
             >
-              Lưu key
+              Bật Gemini
             </Button>
             <Button
               variant="secondary"
               onClick={handleClearGemini}
-              disabled={!hasGemini}
+              disabled={busy || (!hasGemini && !legacy && !geminiInput)}
             >
               Xoá key
             </Button>
           </div>
-        </SettingsCard>
+        </section>
 
         {/* Thẻ 2 — Sao lưu dữ liệu */}
         <section
@@ -240,8 +286,8 @@ export default function SettingsPage() {
               Xóa toàn bộ dữ liệu
             </Title>
             <Body tone="on-error-container">
-              Xóa hết dữ liệu đã lưu trên trình duyệt này. API key không bị xóa
-              theo.
+              Xóa dữ liệu Xu Xinh, gỡ API key khỏi trình duyệt này và tắt
+              Gemini. Khóa vẫn có hiệu lực tại Google.
             </Body>
           </div>
           <div>
@@ -271,10 +317,13 @@ export default function SettingsPage() {
                   <Trash2 className="size-[22px]" aria-hidden="true" />
                 </span>
                 <div className="gap-gutter-xs flex flex-col">
-                  <Title id="xoa-xac-nhan-title">Xoá toàn bộ dữ liệu?</Title>
+                  <Title id="xoa-xac-nhan-title">
+                    Xóa toàn bộ dữ liệu và API key?
+                  </Title>
                   <Body id="xoa-xac-nhan-desc">
-                    Toàn bộ khoản chi và ngân sách sẽ bị xoá và không thể hoàn
-                    tác.
+                    Xu Xinh sẽ xóa khoản chi, ngân sách, các chỉnh sửa phân
+                    loại, hồ sơ, tiến độ học và API key đã lưu trong ứng dụng.
+                    Thao tác này không thể hoàn tác.
                   </Body>
                 </div>
               </div>

@@ -2,11 +2,20 @@ import type { Category, SpendingType } from "../utils/db.ts";
 import { TASTE_PROFILES } from "./tasteService.ts";
 
 // Bài học tài chính cá nhân (nội dung sẽ nằm ở src/data/lessons.ts).
+export type LessonBlock =
+  | { kind: "text" | "sub" | "bullet"; text: string }
+  | { kind: "table"; rows: string[][] };
+
 export interface Lesson {
+  topic?: string;
+  sourceTitle?: string;
+  source?: string;
+  audio?: string;
+  audioSeconds?: number;
   id: string;
   title: string;
   summary: string;
-  sections: { heading: string; body: string }[];
+  sections: { heading: string; body: string; blocks?: LessonBlock[] }[];
   tasteTags: SpendingType[];
   categoryTags: Category[];
   minutes: number;
@@ -160,6 +169,8 @@ export function searchLessons(
       [
         lesson.title,
         lesson.summary,
+        lesson.sourceTitle ?? "",
+        lesson.topic ?? "",
         ...lesson.sections.flatMap((section) => [
           section.heading,
           section.body,

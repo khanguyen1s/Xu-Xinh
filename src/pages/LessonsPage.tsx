@@ -1,3 +1,15 @@
+import { useSearchParams } from "react-router";
+import {
+  Headphones,
+  BookOpen,
+  Wallet,
+  ChartColumn,
+  Landmark,
+  Layers,
+  CreditCard,
+  Coins,
+} from "lucide-react";
+import type { LessonBlock } from "../services/lessonService.ts";
 import { useEffect, useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowLeft, CircleCheck, Clock, School, Sparkles } from "lucide-react";
@@ -60,6 +72,7 @@ function currentMonth(): string {
 // Chủ đề hiển thị trên thẻ bài học: ưu tiên nhóm chi tiêu thật (categoryTags),
 // chưa có thì lấy theo khẩu vị đầu tiên của bài.
 function lessonTopic(lesson: Lesson): string {
+  if (lesson.topic) return lesson.topic;
   const firstCategory = lesson.categoryTags[0];
   if (firstCategory) return firstCategory;
   const firstTaste = lesson.tasteTags[0];
@@ -85,6 +98,72 @@ function ReasonList({ reasons }: { reasons: readonly string[] }) {
   );
 }
 
+const icons: Record<string, typeof BookOpen> = {
+  "Đầu tư": ChartColumn,
+  "Kiến thức nền": BookOpen,
+  OECD: Landmark,
+  "Thanh toán": CreditCard,
+  "Ngân sách": Wallet,
+  "Tiết kiệm": Coins,
+  "Phân bổ tiền": Layers,
+};
+
+function ReadingBlock({ block }: { block: LessonBlock }) {
+  if (block.kind === "sub")
+    return <h4 className="text-title-md mt-4 font-semibold">{block.text}</h4>;
+  if (block.kind === "table") {
+    if (block.rows[0]?.length === 1)
+      return (
+        <aside className="bg-primary-soft text-on-primary-soft rounded-xl p-4 whitespace-pre-line">
+          {block.rows.flat().join("\n")}
+        </aside>
+      );
+    return (
+      <div
+        className="border-outline-variant overflow-x-auto rounded-xl border"
+        tabIndex={0}
+      >
+        <table className="w-full text-left text-sm leading-relaxed">
+          <tbody>
+            {block.rows.map((row, i) => (
+              <tr
+                key={i}
+                className={
+                  i === 0
+                    ? "bg-primary-soft text-on-primary-soft"
+                    : "even:bg-surface-container-low"
+                }
+              >
+                {row.map((cell, j) => {
+                  const Cell = i === 0 ? "th" : "td";
+                  return (
+                    <Cell
+                      key={j}
+                      className="min-w-32 p-3 align-top whitespace-pre-line"
+                    >
+                      {cell}
+                    </Cell>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+  return (
+    <p className="flex gap-3 leading-7 whitespace-pre-line">
+      {block.kind === "bullet" && (
+        <span className="text-primary" aria-hidden="true">
+          •
+        </span>
+      )}
+      <span>{block.text}</span>
+    </p>
+  );
+}
+
 interface LessonDetailProps {
   recommendation: LessonRecommendation;
   completed: boolean;
@@ -103,6 +182,12 @@ function LessonDetail({
   onUnmarkCompleted,
 }: LessonDetailProps) {
   const lesson = recommendation.lesson;
+  useEffect(() => {
+    document
+      .getElementById("lesson-detail-title")
+      ?.closest("section")
+      ?.scrollIntoView({ block: "start" });
+  }, [lesson.id]);
 
   return (
     <section aria-labelledby="lesson-detail-title" className={PANEL_CLASSES}>
@@ -141,19 +226,75 @@ function LessonDetail({
         <Body size="lg">{lesson.summary}</Body>
       </header>
 
-      <div className="gap-gutter-md flex flex-col">
-        {lesson.sections.map((section, index) => (
-          <div
-            key={`${index}-${section.heading}`}
-            className="gap-gutter-xs flex flex-col"
-          >
-            <Title
-              as="h3"
-              size="md"
-            >{`${index + 1}. ${section.heading}`}</Title>
-            <Body>{section.body}</Body>
+      {lesson.audio && (
+        <div className="bg-primary-soft text-on-primary-soft rounded-2xl p-4">
+          <div className="mb-3 flex items-center gap-2 font-medium">
+            <Headphones size={20} /> Nghe bài học
+            <a
+              className="ml-auto text-sm underline"
+              href={lesson.audio}
+              download
+            >
+              Tải bản thu
+            </a>
           </div>
+          <audio
+            controls
+            preload="metadata"
+            className="w-full"
+            aria-label={lesson.title}
+            src={lesson.audio}
+          />
+        </div>
+      )}
+      {lesson.audio && (
+        <nav aria-label="Mục lục" className="flex flex-wrap gap-2">
+          {lesson.sections.map((part, i) => (
+            <button
+              key={i}
+              type="button"
+              className="bg-surface-container-low hover:bg-primary-soft cursor-pointer rounded-xl px-3 py-2 text-sm"
+              onClick={() =>
+                document
+                  .getElementById("part-" + i)
+                  ?.scrollIntoView({ block: "start" })
+              }
+            >
+              {part.heading}
+            </button>
+          ))}
+        </nav>
+      )}
+      <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-8 [overflow-wrap:anywhere]">
+        {lesson.sections.map((section, index) => (
+          <section
+            key={index}
+            id={"part-" + index}
+            className="flex min-w-0 scroll-mt-20 flex-col gap-3"
+          >
+            <Title as="h3" size="lg">
+              {section.blocks
+                ? section.heading
+                : index + 1 + ". " + section.heading}
+            </Title>
+            {section.blocks ? (
+              section.blocks.map((block, i) => (
+                <ReadingBlock key={i} block={block} />
+              ))
+            ) : (
+              <Body>{section.body}</Body>
+            )}
+          </section>
         ))}
+        {lesson.source && (
+          <details className="bg-surface-container-low rounded-xl p-4 text-sm leading-6">
+            <summary className="cursor-pointer font-medium">
+              Tài liệu nguồn
+            </summary>
+            <p className="my-2 font-medium">{lesson.sourceTitle}</p>
+            {lesson.source}
+          </details>
+        )}
       </div>
 
       <div className="gap-gutter-xs flex flex-wrap items-center">
@@ -212,7 +353,8 @@ export default function LessonsPage() {
   const [month] = useState<string>(() => currentMonth());
   const [tasteType, setTasteType] = useState<SpendingType>(DEFAULT_TASTE_TYPE);
   const [query, setQuery] = useState("");
-  const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const selectedLessonId = params.get("bai");
   const [busyLessonId, setBusyLessonId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -249,7 +391,7 @@ export default function LessonsPage() {
     if (data === undefined) return [];
     const { budget, expenses } = data;
     if (budget === null) return [];
-    return categoryBudgetStatus(expenses, budget, tasteType)
+    return categoryBudgetStatus(expenses, budget, tasteType, "alerts")
       .filter(
         (item) =>
           item.status.status === "warning" || item.status.status === "exceeded",
@@ -284,7 +426,11 @@ export default function LessonsPage() {
     return recommendations.filter((item) => matchedIds.has(item.lesson.id));
   }, [hasQuery, recommendations, trimmedQuery]);
 
-  const priorityLesson = priorityLessonForTaste(LESSONS, tasteType);
+  const priorityLesson =
+    priorityLessonForTaste(LESSONS, tasteType) ??
+    recommendations.find((item) => item.lesson.tasteTags.includes(tasteType))
+      ?.lesson ??
+    null;
   const priorityRecommendation =
     priorityLesson === null
       ? null
@@ -306,7 +452,7 @@ export default function LessonsPage() {
       : Math.round((completedCount / LESSONS.length) * 100);
 
   function selectLesson(lessonId: string) {
-    setSelectedLessonId(lessonId);
+    setParams({ bai: lessonId });
     setErrorMessage(null);
   }
 
@@ -344,8 +490,32 @@ export default function LessonsPage() {
     }
   }
 
+  if (selectedRecommendation)
+    return (
+      <div className="mx-auto w-full max-w-5xl min-w-0">
+        {errorMessage && <p role="alert">{errorMessage}</p>}
+        <LessonDetail
+          recommendation={selectedRecommendation}
+          completed={completedSet.has(selectedRecommendation.lesson.id)}
+          busy={busyLessonId === selectedRecommendation.lesson.id}
+          onBack={() => {
+            setParams({}, { replace: true });
+            requestAnimationFrame(() =>
+              document.getElementById("lesson-list")?.scrollIntoView(),
+            );
+          }}
+          onMarkCompleted={() =>
+            void handleMarkCompleted(selectedRecommendation.lesson.id)
+          }
+          onUnmarkCompleted={() =>
+            void handleUnmarkCompleted(selectedRecommendation.lesson.id)
+          }
+        />
+      </div>
+    );
   return (
     <section
+      id="lesson-list"
       aria-label="Bài học"
       className="gap-gutter-lg mx-auto flex max-w-5xl flex-col"
     >
@@ -452,21 +622,6 @@ export default function LessonsPage() {
             </section>
           )}
 
-          {selectedRecommendation !== null && (
-            <LessonDetail
-              recommendation={selectedRecommendation}
-              completed={completedSet.has(selectedRecommendation.lesson.id)}
-              busy={busyLessonId === selectedRecommendation.lesson.id}
-              onBack={() => setSelectedLessonId(null)}
-              onMarkCompleted={() =>
-                void handleMarkCompleted(selectedRecommendation.lesson.id)
-              }
-              onUnmarkCompleted={() =>
-                void handleUnmarkCompleted(selectedRecommendation.lesson.id)
-              }
-            />
-          )}
-
           {visibleRecommendations.length > 0 ? (
             <ul
               aria-label="Danh sách bài học"
@@ -474,7 +629,7 @@ export default function LessonsPage() {
             >
               {visibleRecommendations.map((item) => {
                 const completed = completedSet.has(item.lesson.id);
-                const selected = item.lesson.id === selectedLessonId;
+
                 return (
                   <li
                     key={item.lesson.id}
@@ -484,13 +639,22 @@ export default function LessonsPage() {
                       status={completed ? "completed" : "not-started"}
                       title={item.lesson.title}
                       category={lessonTopic(item.lesson)}
-                      duration={`${item.lesson.minutes} phút`}
+                      duration={
+                        item.lesson.minutes +
+                        " phút đọc" +
+                        (item.lesson.audioSeconds
+                          ? " · " +
+                            Math.round(item.lesson.audioSeconds / 60) +
+                            " phút nghe"
+                          : "")
+                      }
                       onAction={() => selectLesson(item.lesson.id)}
                       aria-label={`Mở bài học ${item.lesson.title}`}
-                      className={selected ? "ring-primary ring-2" : undefined}
+                      className="flex-1"
+                      icon={icons[lessonTopic(item.lesson)]}
                     />
                     {item.reasons.length > 0 && (
-                      <ReasonList reasons={item.reasons} />
+                      <ReasonList reasons={item.reasons.slice(0, 1)} />
                     )}
                   </li>
                 );
