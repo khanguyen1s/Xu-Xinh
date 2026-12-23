@@ -12,7 +12,7 @@ Xu Xinh là web quản lý chi tiêu kèm giáo dục tài chính cho sinh viên
 | Quản lý khoản chi  | Đã có                                         | Thêm/sửa/xoá, phân loại 3 tầng: sửa của người dùng → Gemini → từ điển từ khóa (Groq đã bỏ)        |
 | Ngân sách          | Đã có                                         | Hạn mức theo tháng và theo từng nhóm cấp 2, đánh dấu khoản cố định                                |
 | Tổng quan          | Đã có                                         | Tổng chi, biểu đồ theo nhóm (Recharts), dự báo cuối tháng, cảnh báo ngưỡng                        |
-| Bài học            | Giao diện và gợi ý đã có, nội dung chờ D điền | Hiện có 1 bài mẫu "Quy tắc 50/30/20"; 10–15 bài còn lại chờ thành viên D bổ sung vào seam bài học |
+| Bài học            | Đã có                                         | Hiện có 1 bài mẫu "Quy tắc 50/30/20"; 10–15 bài còn lại chờ thành viên D bổ sung vào seam bài học |
 | Cài đặt và sao lưu | Đã có                                         | Nhập/xoá API key, xuất và nhập file sao lưu JSON, xoá toàn bộ dữ liệu                             |
 
 ## Chạy thử
