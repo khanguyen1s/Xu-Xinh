@@ -55,6 +55,7 @@ export interface Expense {
 }
 
 export interface Budget {
+  method?: "50-30-20" | "jars";
   month: string; // khóa chính, YYYY-MM
   total: number; // tổng ngân sách tháng
   categoryLimits: Partial<Record<Category, number>>; // hạn mức từng nhóm cấp 2
