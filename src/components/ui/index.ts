@@ -2,6 +2,7 @@ export * from "./BudgetRow";
 export * from "./Button";
 export * from "./Card";
 export * from "./ExpenseRow";
+export * from "./Feedback";
 export * from "./InputField";
 export * from "./LessonCard";
 export * from "./Logo";
