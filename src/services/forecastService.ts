@@ -58,15 +58,18 @@ function emptyCategoryTotals(): Record<Category, number> {
   return totals;
 }
 
-// Cộng tiền theo từng nhóm cấp 2 trong đúng tháng `month`, chỉ tính các nhóm
-// được cộng vào tổng. Nhóm nào cũng có mặt trong kết quả (mặc định 0).
+// Cộng tiền theo từng nhóm cấp 2 trong đúng tháng `month`, mặc định chỉ tính các nhóm
+// được cộng vào tổng. Thẻ ngân sách theo dõi thêm tiền tiết kiệm.
 export function sumByCategory(
   expenses: readonly ExpenseLike[],
   month: string,
+  scope: "spending" | "budget" = "spending",
 ): Record<Category, number> {
   const totals = emptyCategoryTotals();
   for (const expense of expenses) {
-    if (!isCountedInTotals(expense.category)) continue;
+    const trackSavings =
+      scope === "budget" && expense.category === "Tiết kiệm & Đầu tư";
+    if (!trackSavings && !isCountedInTotals(expense.category)) continue;
     if (monthOf(expense.date) !== month) continue;
     totals[expense.category] += expense.amount;
   }

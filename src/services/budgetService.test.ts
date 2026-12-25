@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, type Budget, type SpendingType } from "../utils/db.ts";
 import {
+  monthlyUsage,
   categoryBudgetStatus,
   getBudgetStatus,
   savingSuggestion,
   type BudgetStatus,
 } from "./budgetService.ts";
-import type { ExpenseLike } from "./forecastService.ts";
+import { totalSpending, type ExpenseLike } from "./forecastService.ts";
 
 const LIMIT = 1_000_000;
 
@@ -64,7 +65,7 @@ describe("getBudgetStatus", () => {
   it.each(THRESHOLD_CASES)(
     "$tasteType: $atThreshold / 1.000.000 (đúng $thresholdPercent%) -> warning",
     ({ tasteType, thresholdPercent, atThreshold }) => {
-      const result = getBudgetStatus(atThreshold, LIMIT, tasteType);
+      const result = getBudgetStatus(atThreshold, LIMIT, tasteType, "alerts");
 
       expect(result.status).toBe("warning");
       expect(result.label).toBe("Sắp vượt");
@@ -75,12 +76,12 @@ describe("getBudgetStatus", () => {
   );
 
   it.each(THRESHOLD_CASES)(
-    "$tasteType: đúng 100% ($atLimit) -> exceeded",
+    "$tasteType: đúng 100% ($atLimit) -> safe",
     ({ tasteType, atLimit }) => {
       const result = getBudgetStatus(atLimit, LIMIT, tasteType);
 
-      expect(result.status).toBe("exceeded");
-      expect(result.label).toBe("Đã vượt");
+      expect(result.status).toBe("safe");
+      expect(result.label).toBe("An toàn");
       expect(result.ratio).toBe(1);
       expect(result.spentPercent).toBe(100);
     },
@@ -220,7 +221,7 @@ describe("categoryBudgetStatus", () => {
       category: "Giải trí & Giao lưu",
       isFixed: false,
     },
-    // Hai nhóm bị loại: vẫn không xuất hiện trong "spent"
+    // Tiết kiệm và trả nợ không cộng vào tổng chi tháng.
     {
       amount: 5_000_000,
       date: "2026-12-02",
@@ -258,17 +259,21 @@ describe("categoryBudgetStatus", () => {
     expect(entries.map((entry) => entry.category)).toEqual([...CATEGORIES]);
   });
 
-  it("nhóm vượt hạn mức -> exceeded", () => {
+  it("nhóm vừa đủ hạn mức vẫn an toàn", () => {
     const entries = categoryBudgetStatus(EXPENSES, BUDGET, "balanced");
     const housing = findCategory(entries, "Nhà ở & Tiện ích");
-
     expect(housing.spent).toBe(3_000_000);
     expect(housing.limit).toBe(3_000_000);
-    expect(housing.status.status).toBe("exceeded");
-    expect(housing.status.label).toBe("Đã vượt");
-    expect(entries.some((entry) => entry.status.status === "exceeded")).toBe(
-      true,
-    );
+    expect(housing.status.status).toBe("safe");
+    expect(housing.status.label).toBe("An toàn");
+  });
+
+  it.each([
+    [4_999_999, "An toàn"],
+    [5_000_000, "An toàn"],
+    [5_000_001, "Đã vượt"],
+  ] as const)("hạn mức 5 triệu, chi %i -> %s", (spent, label) => {
+    expect(getBudgetStatus(spent, 5_000_000, "balanced").label).toBe(label);
   });
 
   it("nhóm chưa đặt hạn mức -> limit null, no-budget", () => {
@@ -286,19 +291,25 @@ describe("categoryBudgetStatus", () => {
     });
   });
 
-  it("nhóm bị loại không được cộng vào spent", () => {
-    const entries = categoryBudgetStatus(EXPENSES, BUDGET, "balanced");
-
-    expect(findCategory(entries, "Tiết kiệm & Đầu tư").spent).toBe(0);
-    expect(findCategory(entries, "Thanh toán nợ / Trả sau").spent).toBe(0);
+  it("cộng các khoản tiết kiệm đúng tháng trên thẻ ngân sách", () => {
+    const category = "Tiết kiệm & Đầu tư";
+    const budget = { ...BUDGET, categoryLimits: { [category]: 6_000_000 } };
+    const expenses: ExpenseLike[] = [
+      ...EXPENSES,
+      { category, amount: 400_000, date: "2026-12-10", isFixed: false },
+      { category, amount: 900_000, date: "2026-11-30", isFixed: false },
+    ];
+    const entries = categoryBudgetStatus(expenses, budget, "balanced");
+    const savings = findCategory(entries, category);
+    expect(savings.spent).toBe(5_400_000);
+    expect(savings.status.spentPercent).toBeCloseTo(90);
+    expect(savings.status.label).toBe("An toàn");
+    expect(totalSpending(expenses, budget.month)).toBe(5_100_000);
   });
 
-  it("tổng spent bằng tổng chi thực tế của các nhóm được tính", () => {
+  it("giữ nguyên cách loại khoản thanh toán nợ", () => {
     const entries = categoryBudgetStatus(EXPENSES, BUDGET, "balanced");
-    const total = entries.reduce((sum, entry) => sum + entry.spent, 0);
-
-    // 3.000.000 + 1.600.000 + 100.000 + 400.000
-    expect(total).toBe(5_100_000);
+    expect(findCategory(entries, "Thanh toán nợ / Trả sau").spent).toBe(0);
   });
 
   it.each([
@@ -308,10 +319,52 @@ describe("categoryBudgetStatus", () => {
   ] satisfies Array<{ tasteType: SpendingType; expected: BudgetStatus }>)(
     "$tasteType: Ăn uống 1.600.000 / 2.000.000 (80%) -> $expected",
     ({ tasteType, expected }) => {
-      const entries = categoryBudgetStatus(EXPENSES, BUDGET, tasteType);
+      const entries = categoryBudgetStatus(
+        EXPENSES,
+        BUDGET,
+        tasteType,
+        "alerts",
+      );
       const food = findCategory(entries, "Ăn uống & Nhu yếu phẩm");
 
       expect(food.status.status).toBe(expected);
     },
   );
+});
+
+describe("monthlyUsage", () => {
+  const budget: Budget = {
+    month: "2026-12",
+    total: 10_000_000,
+    categoryLimits: { "Tiết kiệm & Đầu tư": 3_000_000 },
+  };
+  it.each([
+    [0, 0],
+    [2_700_000, 0],
+    [2_700_001, 1],
+    [3_000_000, 300_000],
+  ])("tiết kiệm %i, vượt %i", (amount, excess) => {
+    const base = { date: "2026-12-01", isFixed: false };
+    const usage = monthlyUsage(
+      [
+        { ...base, category: "Nhà ở & Tiện ích", amount: 5_000_000 },
+        { ...base, category: "Ăn uống & Nhu yếu phẩm", amount: 1_300_000 },
+        { ...base, category: "Gói đăng ký & Dịch vụ số", amount: 1_000_000 },
+        { ...base, category: "Tiết kiệm & Đầu tư", amount },
+        {
+          ...base,
+          category: "Tiết kiệm & Đầu tư",
+          amount: 500_000,
+          date: "2026-11-30",
+        },
+      ],
+      budget,
+    );
+    expect(usage).toEqual({
+      spending: 7_300_000,
+      savings: amount,
+      used: 7_300_000 + amount,
+      excess,
+    });
+  });
 });
