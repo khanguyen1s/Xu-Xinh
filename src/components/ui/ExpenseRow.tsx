@@ -94,7 +94,7 @@ export function ExpenseRow({
         <span
           className={cn(BADGE_BASE, "bg-primary-soft text-on-primary-soft")}
         >
-          <RefreshCw className="size-[14px] shrink-0" aria-hidden="true" />
+          <RefreshCw className="size-3.5 shrink-0" aria-hidden="true" />
           <span>Cố định</span>
         </span>
       )}
@@ -105,7 +105,7 @@ export function ExpenseRow({
             "bg-surface-container-low text-on-surface-variant",
           )}
         >
-          <Sparkles className="size-[14px] shrink-0" aria-hidden="true" />
+          <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
           <span>AI</span>
         </span>
       )}
@@ -116,7 +116,7 @@ export function ExpenseRow({
             "bg-warning-container text-on-warning-container",
           )}
         >
-          <ListChecks className="size-[14px] shrink-0" aria-hidden="true" />
+          <ListChecks className="size-3.5 shrink-0" aria-hidden="true" />
           <span>Quy tắc</span>
         </span>
       )}
@@ -124,7 +124,7 @@ export function ExpenseRow({
         <span
           className={cn(BADGE_BASE, "bg-surface-container text-on-surface")}
         >
-          <NotebookPen className="size-[14px] shrink-0" aria-hidden="true" />
+          <NotebookPen className="size-3.5 shrink-0" aria-hidden="true" />
           <span>Bạn sửa</span>
         </span>
       )}
@@ -142,7 +142,7 @@ export function ExpenseRow({
       <div className="gap-gutter-md flex min-w-0 items-center">
         <span
           className={cn(
-            "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
+            "inline-flex size-11 shrink-0 items-center justify-center rounded-full",
             resolvedIconClassName,
           )}
           style={iconChipStyle}
@@ -180,17 +180,17 @@ export function ExpenseRow({
               type="button"
               aria-label="Sửa khoản chi"
               onClick={onEdit}
-              className="bg-surface-container-low text-on-surface-variant hover:bg-surface-container focus-visible:ring-primary inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:outline-none"
+              className="bg-surface-container-low text-on-surface-variant hover:bg-surface-container focus-visible:ring-primary inline-flex size-10 items-center justify-center rounded-full transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:outline-none"
             >
-              <Pencil className="size-[18px] shrink-0" aria-hidden="true" />
+              <Pencil className="size-4.5 shrink-0" aria-hidden="true" />
             </button>
             <button
               type="button"
               aria-label="Xoá khoản chi"
               onClick={onDelete}
-              className="bg-error-container text-on-error-container focus-visible:ring-error inline-flex h-10 w-10 items-center justify-center rounded-full transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
+              className="bg-error-container text-on-error-container focus-visible:ring-error inline-flex size-10 items-center justify-center rounded-full transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
             >
-              <Trash2 className="size-[18px] shrink-0" aria-hidden="true" />
+              <Trash2 className="size-4.5 shrink-0" aria-hidden="true" />
             </button>
           </div>
         )}

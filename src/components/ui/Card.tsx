@@ -149,7 +149,7 @@ export function Card({
             {resolvedTitle}
           </h3>
           <Icon
-            className="text-on-primary size-[22px] shrink-0"
+            className="text-on-primary size-5.5 shrink-0"
             aria-hidden="true"
           />
         </header>
@@ -179,7 +179,7 @@ export function Card({
       );
 
     const primaryLinkClasses =
-      "inline-flex min-h-[44px] items-center justify-center gap-gutter-sm rounded-full bg-primary from-primary-start to-primary-end bg-linear-to-r px-gutter-lg py-gutter-sm text-label-lg font-medium text-on-primary shadow-sm transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none";
+      "inline-flex min-h-11 items-center justify-center gap-gutter-sm rounded-full bg-primary from-primary-start to-primary-end bg-linear-to-r px-gutter-lg py-gutter-sm text-label-lg font-medium text-on-primary shadow-sm transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none";
 
     return (
       <article
@@ -206,7 +206,7 @@ export function Card({
           {href ? (
             <a href={href} onClick={onAction} className={primaryLinkClasses}>
               <span>{resolvedActionLabel}</span>
-              <ArrowRight className="size-[18px] shrink-0" aria-hidden="true" />
+              <ArrowRight className="size-4.5 shrink-0" aria-hidden="true" />
             </a>
           ) : (
             <Button variant="primary" onClick={onAction} showArrow>
@@ -226,13 +226,13 @@ export function Card({
         {...rest}
         href={href ?? "#bai-hoc"}
         className={cn(
-          "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg hover:bg-surface-container-low focus-visible:ring-primary flex flex-col justify-between rounded-xl border shadow-sm transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:outline-none",
+          "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg hover:bg-surface-container-low focus-visible:ring-primary flex flex-col justify-between rounded-xl border shadow-sm transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:outline-none",
           className,
         )}
       >
         <header className="gap-gutter-md flex items-center">
-          <div className="bg-primary-soft text-on-primary-soft flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full">
-            <Icon className="size-[22px] shrink-0" aria-hidden="true" />
+          <div className="bg-primary-soft text-on-primary-soft flex size-11 shrink-0 items-center justify-center rounded-full">
+            <Icon className="size-5.5 shrink-0" aria-hidden="true" />
           </div>
           <div>
             <h3 className="text-title-lg text-on-surface font-medium">

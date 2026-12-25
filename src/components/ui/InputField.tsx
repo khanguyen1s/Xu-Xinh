@@ -106,7 +106,7 @@ export function InputField({
     ? "cursor-not-allowed border border-outline-variant bg-surface-container-low text-on-surface-variant"
     : isError
       ? "border border-error bg-error-container text-on-error-container tabular-nums placeholder:text-on-error-container/70 focus:border-error focus:ring-2 focus:ring-error-container focus:outline-none"
-      : "border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none";
+      : "border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none";
 
   const inputElement = (
     <input
@@ -119,7 +119,7 @@ export function InputField({
       aria-invalid={ariaInvalid ?? (isError ? true : undefined)}
       aria-describedby={describedBy}
       className={cn(
-        "py-gutter-sm text-body-md min-h-[44px] w-full rounded-lg font-normal",
+        "py-gutter-sm text-body-md min-h-11 w-full rounded-lg font-normal",
         LeadingIcon ? "pr-gutter-md pl-11" : "px-gutter-md",
         stateClasses,
         variant === "amount" && !isError && "tabular-nums",

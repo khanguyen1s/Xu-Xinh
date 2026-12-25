@@ -167,7 +167,7 @@ export function BudgetRow({
         <div className="gap-gutter-sm flex min-w-0 items-center">
           <span
             className={cn(
-              "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+              "inline-flex size-10 shrink-0 items-center justify-center rounded-full",
               resolvedIconClassName,
             )}
             style={iconChipStyle}

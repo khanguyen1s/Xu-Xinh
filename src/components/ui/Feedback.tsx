@@ -116,13 +116,13 @@ export function Toast({
     >
       <span
         className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
+          "flex size-9 shrink-0 items-center justify-center rounded-full",
           iconClasses,
         )}
       >
         <Icon className="size-5 shrink-0" aria-hidden="true" />
       </span>
-      <div className="text-body-md min-w-0 flex-1 py-1.5 font-normal break-words">
+      <div className="text-body-md min-w-0 flex-1 py-1.5 font-normal wrap-break-word">
         {message}
       </div>
       {onClose && (
@@ -130,9 +130,9 @@ export function Toast({
           type="button"
           onClick={onClose}
           aria-label="Đóng thông báo"
-          className="text-on-surface-variant hover:bg-surface-container-low focus-visible:ring-primary -my-2 -mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="text-on-surface-variant hover:bg-surface-container-low focus-visible:ring-primary -my-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
-          <X className="size-[18px] shrink-0" aria-hidden="true" />
+          <X className="size-4.5 shrink-0" aria-hidden="true" />
         </button>
       )}
     </div>
@@ -200,7 +200,7 @@ export function SkeletonOverview({ className }: SkeletonProps) {
       className={cn("gap-gutter-md flex flex-col", className)}
     >
       <div className="gap-gutter-md grid grid-cols-1 md:grid-cols-2">
-        <div className="gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex min-h-[168px] flex-col justify-between rounded-2xl border shadow-sm">
+        <div className="gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex min-h-42 flex-col justify-between rounded-2xl border shadow-sm">
           <div className="gap-gutter-sm flex items-center justify-between">
             <Skeleton className="h-5 w-40 max-w-full" />
             <Skeleton className="size-6 shrink-0 rounded-full" />
@@ -211,7 +211,7 @@ export function SkeletonOverview({ className }: SkeletonProps) {
           </div>
         </div>
 
-        <div className="gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex min-h-[240px] flex-col rounded-2xl border shadow-sm">
+        <div className="gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex min-h-60 flex-col rounded-2xl border shadow-sm">
           <div className="gap-gutter-sm flex items-center justify-between">
             <Skeleton className="h-5 w-36 max-w-full" />
             <Skeleton className="h-6 w-20 shrink-0 rounded-full" />
@@ -288,7 +288,7 @@ export function ChartTooltip({
   return (
     <div
       role="tooltip"
-      className="bg-on-surface text-surface-container-lowest gap-gutter-xs px-gutter-md py-gutter-sm flex min-w-[140px] flex-col rounded-xl shadow-md"
+      className="bg-on-surface text-surface-container-lowest gap-gutter-xs px-gutter-md py-gutter-sm flex min-w-35 flex-col rounded-xl shadow-md"
     >
       {payload.map((entry, index) => {
         const name = entry.name ?? label;

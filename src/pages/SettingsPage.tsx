@@ -314,7 +314,7 @@ export default function SettingsPage() {
                   className="bg-error-container text-error inline-flex size-11 shrink-0 items-center justify-center rounded-full"
                   aria-hidden="true"
                 >
-                  <Trash2 className="size-[22px]" aria-hidden="true" />
+                  <Trash2 className="size-5.5" aria-hidden="true" />
                 </span>
                 <div className="gap-gutter-xs flex flex-col">
                   <Title id="xoa-xac-nhan-title">

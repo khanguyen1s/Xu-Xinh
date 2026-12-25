@@ -87,7 +87,7 @@ export function ReferenceRow({
       <div className="gap-gutter-sm flex min-w-0 items-center">
         <span
           className={cn(
-            "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+            "inline-flex size-10 shrink-0 items-center justify-center rounded-xl",
             iconClassName ?? config.iconClassName,
           )}
           aria-hidden="true"
@@ -106,7 +106,7 @@ export function ReferenceRow({
       <a
         href={href}
         onClick={onOpen}
-        className="gap-gutter-xs border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-xs text-label-md text-on-surface hover:bg-surface-container-low focus-visible:ring-primary inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-full border font-medium transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="gap-gutter-xs border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-xs text-label-md text-on-surface hover:bg-surface-container-low focus-visible:ring-primary inline-flex min-h-9 shrink-0 items-center justify-center rounded-full border font-medium transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
         <span>{actionLabel}</span>
         <ExternalLink className="size-4 shrink-0" aria-hidden="true" />

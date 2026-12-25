@@ -41,7 +41,7 @@ export function Toggle({
         }
       }}
       className={cn(
-        "focus-visible:ring-primary relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+        "focus-visible:ring-primary relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
         checked
           ? "bg-primary from-primary-start to-primary-end bg-linear-to-r"
           : "bg-surface-container-high",
@@ -52,7 +52,7 @@ export function Toggle({
       <span
         aria-hidden="true"
         className={cn(
-          "bg-surface-container-lowest h-5 w-5 rounded-full shadow-sm transition-transform duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)]",
+          "bg-surface-container-lowest size-5 rounded-full shadow-sm transition-transform duration-(--motion-state-change-duration) ease-(--motion-state-change-timing)",
           checked ? "translate-x-5" : "translate-x-0",
         )}
       />

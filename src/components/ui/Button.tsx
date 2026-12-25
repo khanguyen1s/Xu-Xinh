@@ -16,18 +16,18 @@ const BASE_CLASSES =
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "min-h-[44px] bg-primary from-primary-start to-primary-end bg-linear-to-r px-gutter-lg py-gutter-sm text-on-primary shadow-sm transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:opacity-90 focus-visible:ring-primary",
+    "min-h-11 bg-primary from-primary-start to-primary-end bg-linear-to-r px-gutter-lg py-gutter-sm text-on-primary shadow-sm transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-90 focus-visible:ring-primary",
   "primary-disabled":
-    "min-h-[44px] cursor-not-allowed bg-surface-container px-gutter-lg py-gutter-sm text-on-surface-variant",
+    "min-h-11 cursor-not-allowed bg-surface-container px-gutter-lg py-gutter-sm text-on-surface-variant",
   secondary:
-    "min-h-[44px] border border-outline-variant bg-surface-container-lowest px-gutter-lg py-gutter-sm text-on-surface shadow-sm transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:bg-surface-container-low focus-visible:ring-primary",
-  soft: "min-h-[44px] bg-primary-soft px-gutter-lg py-gutter-sm text-on-primary-soft transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:opacity-90 focus-visible:ring-primary",
+    "min-h-11 border border-outline-variant bg-surface-container-lowest px-gutter-lg py-gutter-sm text-on-surface shadow-sm transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:bg-surface-container-low focus-visible:ring-primary",
+  soft: "min-h-11 bg-primary-soft px-gutter-lg py-gutter-sm text-on-primary-soft transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-90 focus-visible:ring-primary",
   tertiary:
-    "min-h-[44px] bg-transparent px-gutter-md py-gutter-sm text-primary transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:bg-primary-soft focus-visible:ring-primary",
+    "min-h-11 bg-transparent px-gutter-md py-gutter-sm text-primary transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:bg-primary-soft focus-visible:ring-primary",
   destructive:
-    "min-h-[44px] bg-error px-gutter-lg py-gutter-sm text-on-error transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:opacity-90 focus-visible:ring-error",
+    "min-h-11 bg-error px-gutter-lg py-gutter-sm text-on-error transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-90 focus-visible:ring-error",
   "with-icon":
-    "min-h-[44px] bg-primary from-primary-start to-primary-end bg-linear-to-r px-gutter-lg py-gutter-sm text-on-primary shadow-sm transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:opacity-90 focus-visible:ring-primary",
+    "min-h-11 bg-primary from-primary-start to-primary-end bg-linear-to-r px-gutter-lg py-gutter-sm text-on-primary shadow-sm transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-90 focus-visible:ring-primary",
 };
 
 export interface ButtonProps extends Omit<
@@ -93,14 +93,14 @@ export function Button({
         <LeftIcon
           className={cn(
             "shrink-0",
-            variant === "with-icon" ? "size-5" : "size-[18px]",
+            variant === "with-icon" ? "size-5" : "size-4.5",
           )}
           aria-hidden="true"
         />
       )}
       {children != null && <span>{children}</span>}
       {ArrowIcon && (
-        <ArrowIcon className="size-[18px] shrink-0" aria-hidden="true" />
+        <ArrowIcon className="size-4.5 shrink-0" aria-hidden="true" />
       )}
     </button>
   );
@@ -131,12 +131,12 @@ export function IconButton({
       aria-label={label}
       disabled={disabled}
       className={cn(
-        "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low focus-visible:ring-primary inline-flex h-[44px] w-[44px] items-center justify-center rounded-full border shadow-sm transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+        "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low focus-visible:ring-primary inline-flex size-11 items-center justify-center rounded-full border shadow-sm transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
         disabled && "cursor-not-allowed opacity-50",
         className,
       )}
     >
-      <Icon className="size-[22px] shrink-0" aria-hidden="true" />
+      <Icon className="size-5.5 shrink-0" aria-hidden="true" />
     </button>
   );
 }
@@ -167,7 +167,7 @@ export function Fab({
       aria-label={label}
       disabled={disabled}
       className={cn(
-        "bg-primary from-primary-start to-primary-end text-on-primary focus-visible:ring-primary inline-flex h-[56px] w-[56px] items-center justify-center rounded-full bg-linear-to-br shadow-md transition-transform duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+        "bg-primary from-primary-start to-primary-end text-on-primary focus-visible:ring-primary inline-flex size-14 items-center justify-center rounded-full bg-linear-to-br shadow-md transition-transform duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
         disabled && "cursor-not-allowed opacity-50 hover:scale-100",
         className,
       )}

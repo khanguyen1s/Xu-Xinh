@@ -26,7 +26,7 @@
  *   - Toast: `animate-toast-in` (250ms ease-out, trượt từ phải vào)
  *   - Overlay nền mờ: `animate-fade-in` (chỉ mờ dần opacity)
  *   Các biến thời gian `--motion-*-duration` dùng khi cần tự viết transition,
- *   ví dụ `duration-[var(--motion-hover-duration)]`.
+ *   ví dụ `duration-(--motion-hover-duration)`.
  */
 
 @theme {
@@ -178,7 +178,7 @@
   "shadow-elevation-1 shadow-elevation-2 shadow-elevation-3 shadow-elevation-3-orange gap-gutter-12 p-gutter-12 animate-modal-in animate-sheet-up animate-toast-in animate-fade-in"
 );
 
-/* Motion — dùng qua `duration-[var(--motion-...)]` hoặc transition mặc định */
+/* Motion — dùng qua `duration-(--motion-...)` hoặc transition mặc định */
 :root {
   --motion-state-change-duration: 120ms;
   --motion-state-change-timing: ease-out;

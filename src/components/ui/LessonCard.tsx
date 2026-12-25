@@ -111,10 +111,10 @@ export function LessonCard({
   const StatusIcon = config.statusIcon;
   const isCompleted = status === "completed";
   const actionClassName = cn(
-    "gap-gutter-xs px-gutter-md py-gutter-sm text-label-lg focus-visible:ring-primary inline-flex min-h-[44px] w-full items-center justify-center rounded-full font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+    "gap-gutter-xs px-gutter-md py-gutter-sm text-label-lg focus-visible:ring-primary inline-flex min-h-11 w-full items-center justify-center rounded-full font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
     isCompleted
-      ? "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low border transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)]"
-      : "bg-primary from-primary-start to-primary-end text-on-primary bg-linear-to-r shadow-sm transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] hover:opacity-95",
+      ? "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low border transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing)"
+      : "bg-primary from-primary-start to-primary-end text-on-primary bg-linear-to-r shadow-sm transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-95",
   );
 
   return (
@@ -129,12 +129,12 @@ export function LessonCard({
         <div className="gap-gutter-sm flex items-center justify-between">
           <span
             className={cn(
-              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+              "inline-flex size-11 shrink-0 items-center justify-center rounded-xl",
               iconClassName ?? config.iconClassName,
             )}
             aria-hidden="true"
           >
-            <Icon className="size-[22px] shrink-0" />
+            <Icon className="size-5.5 shrink-0" />
           </span>
           <span
             className={cn(
@@ -163,12 +163,12 @@ export function LessonCard({
         {href ? (
           <a href={href} onClick={onAction} className={actionClassName}>
             <span>{resolvedActionLabel}</span>
-            <ArrowRight className="size-[18px] shrink-0" aria-hidden="true" />
+            <ArrowRight className="size-4.5 shrink-0" aria-hidden="true" />
           </a>
         ) : (
           <button type="button" onClick={onAction} className={actionClassName}>
             <span>{resolvedActionLabel}</span>
-            <ArrowRight className="size-[18px] shrink-0" aria-hidden="true" />
+            <ArrowRight className="size-4.5 shrink-0" aria-hidden="true" />
           </button>
         )}
       </div>
