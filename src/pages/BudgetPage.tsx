@@ -1,3 +1,9 @@
+import {
+  allocateBudget,
+  methodNames,
+  type Method,
+} from "../services/budgetPlans.ts";
+import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
@@ -31,6 +37,7 @@ import {
 } from "../components/ui/index.ts";
 import { budgetSchema } from "../schema/budget.ts";
 import {
+  monthlyUsage,
   categoryBudgetStatus,
   getBudgetStatus,
   savingSuggestion,
@@ -41,7 +48,7 @@ import {
   listFixedExpenses,
   saveBudget,
 } from "../services/budgetStorage.ts";
-import { totalSpending } from "../services/forecastService.ts";
+
 import {
   DEFAULT_TASTE_TYPE,
   getSavedProfile,
@@ -120,7 +127,11 @@ function emptyLimitInputs(): Record<Category, string> {
 // nguyên báo cùng câu với nonNegativeAmountSchema để tránh thông báo mặc định
 // tiếng Anh của zod.
 function parseOptionalAmount(raw: string): ParsedAmountField {
-  const trimmed = raw.trim();
+  const trimmed = raw
+    .trim()
+    .replace(/^([0-9]{1,3})(?:\.[0-9]{3})+$/, (value) =>
+      value.replaceAll(".", ""),
+    );
   if (trimmed === "") return { value: null };
   if (!INTEGER_PATTERN.test(trimmed)) {
     return { value: null, error: "Số tiền phải là số nguyên (đơn vị đồng)" };
@@ -130,6 +141,60 @@ function parseOptionalAmount(raw: string): ParsedAmountField {
     return { value: null, error: "Số tiền phải là số nguyên (đơn vị đồng)" };
   }
   return { value };
+}
+
+function PlanPreview({ method, total }: { method: Method; total: number }) {
+  const { buckets } = allocateBudget(method, total);
+  const colors = [
+    "#f45370",
+    "#ff8b49",
+    "#159477",
+    "#6882ce",
+    "#9564bd",
+    "#bf7735",
+  ];
+  return (
+    <section
+      aria-label="Phân bổ theo mẫu"
+      className="bg-surface-container-low flex flex-col gap-4 rounded-2xl p-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <strong>{methodNames[method]}</strong>
+        <span className="tabular-nums">
+          {total ? formatVnd(total) : "Nhập tổng ngân sách để xem số tiền"}
+        </span>
+      </div>
+      <div className="flex h-3 overflow-hidden rounded-full" aria-hidden="true">
+        {buckets.map((b, i) => (
+          <span
+            key={b.label}
+            style={{ width: b.percent + "%", backgroundColor: colors[i] }}
+          />
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {buckets.map((b, i) => (
+          <div key={b.label} className="flex flex-col gap-1">
+            <div className="flex items-center gap-2 text-sm">
+              <span
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: colors[i] }}
+              />
+              {b.label} · {b.percent}%
+            </div>
+            <strong className="pl-4 tabular-nums">
+              {total ? formatVnd(b.amount) : "—"}
+            </strong>
+          </div>
+        ))}
+      </div>
+      <p className="text-on-surface-variant text-sm">
+        {method === "jars"
+          ? "Tiết kiệm dài hạn và đầu tư được theo dõi chung trong Tiết kiệm & Đầu tư. Khoản cho đi thuộc nhóm Khác."
+          : "Mặc định dành 20% cho Tiết kiệm & Đầu tư. Bạn có thể chuyển một phần sang Thanh toán nợ / Trả sau khi tự chia."}
+      </p>
+    </section>
+  );
 }
 
 interface BudgetOverviewProps {
@@ -146,14 +211,15 @@ function BudgetOverview({
   tasteType,
 }: BudgetOverviewProps) {
   const monthLabel = formatMonthLabel(budget.month);
-  const spentTotal = totalSpending(expenses, budget.month);
+  const usage = monthlyUsage(expenses, budget);
+  const spentTotal = usage.used;
   const totalStatus = getBudgetStatus(spentTotal, budget.total, tasteType);
   const spentPercent =
     totalStatus.spentPercent === null
       ? null
       : Math.round(totalStatus.spentPercent);
   const remaining = budget.total - spentTotal;
-  const spentSummary = `Đã chi ${formatVnd(spentTotal)}${
+  const spentSummary = `Đã dùng ${formatVnd(spentTotal)}${
     spentPercent !== null ? ` (${spentPercent}%)` : ""
   }`;
 
@@ -197,8 +263,13 @@ function BudgetOverview({
         />
       </div>
 
+      <MonthlyBudgetAlert usage={usage} />
       <BudgetRow
-        title="Tiến độ chi tiêu tháng"
+        title={
+          usage.savings
+            ? "Ngân sách đã dùng (gồm tiết kiệm & đầu tư)"
+            : "Tiến độ chi tiêu tháng"
+        }
         status={totalStatus.status}
         label={totalStatus.label}
         spentText={formatVnd(spentTotal)}
@@ -207,17 +278,20 @@ function BudgetOverview({
         icon={Wallet}
       />
 
-      <div className="bg-surface-container-low px-gutter-md py-gutter-sm gap-gutter-sm flex items-center rounded-xl">
-        <PiggyBank
-          className="text-primary size-5 shrink-0"
-          aria-hidden="true"
-        />
-        <Label size="lg" tone="default" className="font-normal">
-          Gợi ý trích tiết kiệm: {formatVnd(suggestion.amount)} (
-          {suggestion.ratePercent}% theo khẩu vị {tasteLabel})
-        </Label>
-      </div>
-
+      {budget.method ? (
+        <PlanPreview method={budget.method} total={budget.total} />
+      ) : (
+        <div className="bg-surface-container-low px-gutter-md py-gutter-sm gap-gutter-sm flex items-center rounded-xl">
+          <PiggyBank
+            className="text-primary size-5 shrink-0"
+            aria-hidden="true"
+          />
+          <Label size="lg" tone="default" className="font-normal">
+            Gợi ý trích tiết kiệm: {formatVnd(suggestion.amount)} (
+            {suggestion.ratePercent}% theo khẩu vị {tasteLabel})
+          </Label>
+        </div>
+      )}
       <section aria-label="Ngân sách theo nhóm" className={PANEL_CLASSES}>
         <header className="gap-gutter-xs flex flex-col">
           <Title as="h2" size="lg">
@@ -295,9 +369,19 @@ export default function BudgetPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [totalInput, setTotalInput] = useState("");
-  const [limitInputs, setLimitInputs] = useState<Record<Category, string>>(() =>
-    emptyLimitInputs(),
+  const [method, setMethod] = useState<Method | null>(null);
+  const [manualInputs, setLimitInputs] = useState<Record<Category, string>>(
+    () => emptyLimitInputs(),
   );
+  const amount = Math.max(0, parseOptionalAmount(totalInput).value ?? 0);
+  const limitInputs = { ...manualInputs };
+  if (method) {
+    const plan = allocateBudget(method, amount);
+    for (const category of CATEGORIES) {
+      const limit = plan.limits[category];
+      limitInputs[category] = limit && amount ? String(limit) : "";
+    }
+  }
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -363,6 +447,7 @@ export default function BudgetPage() {
 
   function openForm(existing: Budget | null) {
     if (submitting || deleting) return;
+    setMethod(existing?.method ?? null);
     if (existing) {
       setTotalInput(String(existing.total));
       const nextLimits = emptyLimitInputs();
@@ -417,6 +502,8 @@ export default function BudgetPage() {
       nextErrors.total = "Vui lòng nhập hạn mức tổng tháng";
     }
 
+    if (method && totalField.value === 0)
+      nextErrors.total = "Nhập ngân sách lớn hơn 0đ để chia theo mẫu.";
     const categoryLimits: Partial<Record<Category, number>> = {};
     for (const category of CATEGORIES) {
       const field = parseOptionalAmount(limitInputs[category]);
@@ -435,6 +522,7 @@ export default function BudgetPage() {
     const parsed = budgetSchema.safeParse({
       month,
       total: totalField.value,
+      ...(method ? { method } : {}),
       categoryLimits,
     });
     if (!parsed.success) {
@@ -638,11 +726,56 @@ export default function BudgetPage() {
               autoComplete="off"
             />
 
+            <fieldset
+              disabled={submitting}
+              className="flex min-w-0 flex-col gap-3"
+            >
+              <legend className="mb-3 font-medium">Cách chia ngân sách</legend>
+              <div className="grid grid-cols-3 gap-2">
+                {([null, "50-30-20", "jars"] as const).map((option) => (
+                  <button
+                    type="button"
+                    key={option ?? "manual"}
+                    aria-pressed={method === option}
+                    onClick={() => {
+                      setMethod(option);
+                      setFieldErrors({});
+                    }}
+                    className={`min-h-12 cursor-pointer rounded-xl border px-1 py-3 text-sm font-medium transition-colors sm:text-base ${method === option ? "border-primary bg-primary-soft text-on-primary-soft" : "border-outline-variant hover:bg-surface-container-low"}`}
+                  >
+                    {option ? methodNames[option] : "Tự chia"}
+                  </button>
+                ))}
+              </div>
+              {method && (
+                <>
+                  <PlanPreview method={method} total={amount} />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-on-surface-variant text-sm">
+                      Hạn mức từng nhóm bên dưới là gợi ý. Mẫu chỉ áp dụng khi
+                      lưu.
+                    </p>
+                    <button
+                      type="button"
+                      className="text-primary cursor-pointer font-medium underline underline-offset-4 disabled:opacity-50"
+                      disabled={!amount || submitting}
+                      onClick={() => {
+                        setLimitInputs(limitInputs);
+                        setMethod(null);
+                        setFieldErrors({});
+                      }}
+                    >
+                      Tùy chỉnh từ mẫu
+                    </button>
+                  </div>
+                </>
+              )}
+            </fieldset>
             <div className="gap-gutter-xs flex flex-col">
               <Label size="lg" tone="default">
                 Ngân sách từng nhóm{" "}
                 <span className="text-body-md text-on-surface-variant font-normal">
-                  (không bắt buộc)
+                  {method ? "(theo mẫu)" : "(không bắt buộc)"}
                 </span>
               </Label>
               <div className="gap-gutter-sm grid grid-cols-1 sm:grid-cols-2">
@@ -652,7 +785,12 @@ export default function BudgetPage() {
                     label={category}
                     type="text"
                     inputMode="numeric"
-                    value={limitInputs[category]}
+                    readOnly={!!method}
+                    value={
+                      method && limitInputs[category]
+                        ? VND_FORMATTER.format(Number(limitInputs[category]))
+                        : limitInputs[category]
+                    }
                     onChange={(event) => {
                       const value = event.target.value;
                       setLimitInputs((prev) => ({
@@ -661,7 +799,7 @@ export default function BudgetPage() {
                       }));
                       clearFieldError(category);
                     }}
-                    placeholder="Không bắt buộc"
+                    placeholder={method ? "Chưa phân bổ" : "Không bắt buộc"}
                     hint={null}
                     error={fieldErrors[category] ?? null}
                     disabled={submitting}
