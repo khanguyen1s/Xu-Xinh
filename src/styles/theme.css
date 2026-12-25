@@ -2,14 +2,31 @@
  * Xu Xinh — Design tokens nền (ngoài màu sắc ở palette.css)
  *
  * Nguồn: DESIGN.md của design system "Xu Xinh - Hệ thống thiết kế" trên Stitch
- * (project 6161199684367079146): Typography / Layout & Spacing / Shapes / Motion.
+ * (project 6161199684367079146): Typography / Layout & Spacing / Shapes / Motion,
+ * cùng các màn "Hệ thống thiết kế — Khoảng cách và Bóng" và
+ * "Hệ thống thiết kế — Chuyển động" cho elevation shadow, spacing 12px,
+ * animation keyframes và prefers-reduced-motion.
+ *
+ * Chốt: GIỮ NGUYÊN palette hiện tại (palette.css) — chỉ bổ sung chuẩn bóng /
+ * chuyển động của Stitch bằng chính các màu token hiện có. Không đổi giá trị
+ * màu hay thang radius cũ để không vỡ giao diện đang dùng.
  *
  * Tailwind v4: mỗi `--text-*` sinh utility `text-*` kèm line-height và
  * letter-spacing tương ứng; `--spacing-*` sinh các utility spacing
  * (vd `gap-gutter-md`, `p-page-margin`, `w-sidebar`); `--radius-*` ghi đè
- * thang bo góc mặc định. Độ đậm chữ không nằm trong token text — dùng utility
+ * thang bo góc mặc định; `--shadow-*` sinh utility `shadow-*` (vd
+ * `shadow-elevation-2`); `--animate-*` sinh utility `animate-*` (vd
+ * `animate-modal-in`). Độ đậm chữ không nằm trong token text — dùng utility
  * riêng: tiêu đề lớn `font-light` (300), title/label `font-medium` (500),
  * thân bài `font-normal` (400).
+ *
+ * Cách dùng nhanh (chuyển động):
+ *   - Modal/dialog: `animate-modal-in` (200ms ease-standard, opacity + scale 0.96 -> 1)
+ *   - Bottom sheet: `animate-sheet-up` (300ms ease-out, trượt từ dưới lên)
+ *   - Toast: `animate-toast-in` (250ms ease-out, trượt từ phải vào)
+ *   - Overlay nền mờ: `animate-fade-in` (chỉ mờ dần opacity)
+ *   Các biến thời gian `--motion-*-duration` dùng khi cần tự viết transition,
+ *   ví dụ `duration-[var(--motion-hover-duration)]`.
  */
 
 @theme {
@@ -52,6 +69,7 @@
   /* Spacing — lưới 8px + gutter của Stitch */
   --spacing-gutter-xs: 4px;
   --spacing-gutter-sm: 8px;
+  --spacing-gutter-12: 12px;
   --spacing-gutter-md: 16px;
   --spacing-gutter-lg: 24px;
   --spacing-gutter-xl: 32px;
@@ -59,14 +77,106 @@
   --spacing-page-margin: 24px;
   --spacing-sidebar: 256px;
 
-  /* Shapes — thẻ bento 16–24px, nút viên thuốc */
+  /*
+   * Shapes — thẻ bento 16–24px, nút viên thuốc.
+   * Quy ước ưu tiên khi tạo mới: bo 12px (thẻ/input/nút nhỏ), 24px (thẻ lớn,
+   * bottom sheet) hoặc full (nút viên thuốc, pill, avatar). Giữ nguyên thang
+   * cũ (sm 8 / md 12 / lg 16 / xl 20 / 2xl 24 / full) để component hiện hữu
+   * dùng `rounded-lg` 16px... không bị đổi ngoài ý muốn.
+   */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-2xl: 24px;
   --radius-full: 9999px;
+
+  /*
+   * Elevation — bóng đổ trung tính (rgba 26,26,26) + bản cam cho thẻ nổi bật,
+   * theo màn "Hệ thống thiết kế — Khoảng cách và Bóng" của Stitch.
+   * Dùng: `shadow-elevation-1` (nút phụ/pill/input), `shadow-elevation-2`
+   * (thẻ bento chuẩn, 3 lớp kèm viền sáng inset), `shadow-elevation-3`
+   * (modal/toast nổi xa), `shadow-elevation-3-orange` (thẻ cam nổi bật).
+   */
+  --shadow-elevation-1: 0 1px 2px rgba(26, 26, 26, 0.05);
+  --shadow-elevation-2:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(26, 26, 26, 0.04),
+    0 6px 16px -4px rgba(26, 26, 26, 0.06),
+    0 18px 36px -12px rgba(26, 26, 26, 0.08);
+  --shadow-elevation-3:
+    0 4px 8px rgba(26, 26, 26, 0.06),
+    0 16px 32px -8px rgba(26, 26, 26, 0.12),
+    0 32px 64px -16px rgba(26, 26, 26, 0.16);
+  --shadow-elevation-3-orange:
+    0 2px 6px rgba(201, 59, 0, 0.16),
+    0 12px 28px -6px rgba(255, 77, 0, 0.26),
+    0 24px 48px -12px rgba(255, 77, 0, 0.2);
+
+  /*
+   * Motion utilities — keyframes chuyển động theo màn "Hệ thống thiết kế —
+   * Chuyển động" của Stitch. Thời gian/easing lấy từ biến --motion-* bên dưới.
+   */
+  --animate-modal-in: modal-in var(--motion-modal-duration)
+    var(--motion-ease-standard);
+  --animate-sheet-up: sheet-up var(--motion-sheet-enter-duration)
+    var(--motion-ease-out);
+  --animate-toast-in: toast-in var(--motion-toast-duration) var(--motion-ease-out);
+  --animate-fade-in: fade-in var(--motion-modal-duration)
+    var(--motion-ease-standard);
+
+  /* modal/dialog: mờ dần + phóng nhẹ từ scale(0.96) lên 1 */
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* bottom sheet: trượt từ dưới màn hình lên */
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  /* toast: trượt từ mép phải vào */
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* overlay nền mờ: chỉ fade opacity */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
+
+/*
+ * Đảm bảo các utility mới (chưa dùng ở component nào tại thời điểm F1) vẫn
+ * được sinh vào CSS build để các phần sau dùng ngay không cần khai báo lại.
+ */
+@source inline(
+  "shadow-elevation-1 shadow-elevation-2 shadow-elevation-3 shadow-elevation-3-orange gap-gutter-12 p-gutter-12 animate-modal-in animate-sheet-up animate-toast-in animate-fade-in"
+);
 
 /* Motion — dùng qua `duration-[var(--motion-...)]` hoặc transition mặc định */
 :root {
@@ -76,4 +186,33 @@
   --motion-surface-enter-timing: cubic-bezier(0.2, 0, 0, 1);
   --motion-surface-exit-duration: 150ms;
   --motion-surface-exit-timing: cubic-bezier(0.3, 0, 1, 1);
+
+  /* Bổ sung theo spec Stitch "Hệ thống thiết kế — Chuyển động" */
+  --motion-count-duration: 600ms;
+  --motion-chart-duration: 800ms;
+  --motion-hover-duration: 150ms;
+  --motion-toast-duration: 250ms;
+  --motion-toast-hold: 3000ms;
+  --motion-modal-duration: 200ms;
+  --motion-sheet-enter-duration: 300ms;
+  --motion-sheet-exit-duration: 220ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * Giảm chuyển động — theo đúng spec Stitch: tắt toàn bộ animation/transition
+ * khi người dùng bật prefers-reduced-motion, và tắt cuộn mượt.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
 }
