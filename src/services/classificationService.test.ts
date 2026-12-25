@@ -104,6 +104,12 @@ describe("classifyDescription", () => {
       expect(headers.get("x-goog-api-key")).toBe(API_KEY);
       expect(headers.get("content-type")).toBe("application/json");
       expect(init?.method).toBe("POST");
+      expect(init).toMatchObject({
+        redirect: "error",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        cache: "no-store",
+      });
       expect(init?.signal).toBeInstanceOf(AbortSignal);
 
       const rawBody = String(init?.body);
