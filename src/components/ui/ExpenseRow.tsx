@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "./cn";
+import { getCategoryChipColors } from "./categoryColors";
 
 export type ExpenseSource = "fixed" | "rule" | "edited";
 
@@ -42,7 +43,10 @@ export interface ExpenseRowProps extends Omit<
   /** Thay toàn bộ cụm badge nguồn bằng node tùy biến. */
   badges?: ReactNode;
   icon?: LucideIcon;
-  /** Lớp màu cho chip icon (chỉ dùng token); mặc định `bg-primary-soft text-on-primary-soft`. */
+  /**
+   * Lớp màu cho chip icon (chỉ dùng token); mặc định theo màu nhóm chi tiêu
+   * nếu nhận diện được, còn lại `bg-primary-soft text-on-primary-soft`.
+   */
   iconClassName?: string;
   showActions?: boolean;
   onEdit?: () => void;
@@ -72,8 +76,16 @@ export function ExpenseRow({
   const defaults = SOURCE_DEFAULTS[source];
   const resolvedCategory = category ?? defaults.category;
   const Icon = icon ?? defaults.icon;
+  // Ưu tiên: iconClassName tường minh > màu chip theo nhóm > mặc định cũ.
+  const chipColors = iconClassName
+    ? undefined
+    : getCategoryChipColors(resolvedCategory);
   const resolvedIconClassName =
-    iconClassName ?? "bg-primary-soft text-on-primary-soft";
+    iconClassName ??
+    (chipColors ? undefined : "bg-primary-soft text-on-primary-soft");
+  const iconChipStyle = chipColors
+    ? { backgroundColor: chipColors.background, color: chipColors.color }
+    : undefined;
   const showAi = aiSuggested ?? source === "fixed";
 
   const defaultBadges = (
@@ -133,6 +145,7 @@ export function ExpenseRow({
             "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
             resolvedIconClassName,
           )}
+          style={iconChipStyle}
           aria-hidden="true"
         >
           <Icon className="size-5 shrink-0" />

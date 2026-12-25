@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "./cn";
+import { getCategoryChipColors } from "./categoryColors";
 
 export type BudgetRowStatus = "safe" | "warning" | "exceeded" | "no-budget";
 
@@ -93,7 +94,10 @@ export interface BudgetRowProps extends Omit<
   label?: string;
   /** Icon nhóm chi tiêu; mặc định theo trạng thái mẫu của sheet. */
   icon?: LucideIcon;
-  /** Lớp màu cho chip icon (chỉ dùng token); mặc định `bg-secondary-container text-on-secondary-container`. */
+  /**
+   * Lớp màu cho chip icon (chỉ dùng token); mặc định theo màu nhóm chi tiêu
+   * nếu nhận diện được, còn lại `bg-secondary-container text-on-secondary-container`.
+   */
   iconClassName?: string;
   /** Lớp màu cho thanh tiến độ; mặc định `bg-success`/`bg-warning`/`bg-error`/`bg-outline` theo trạng thái. */
   accentClassName?: string;
@@ -127,8 +131,18 @@ export function BudgetRow({
   const resolvedLabel = label ?? config.label;
   const Icon = icon ?? config.defaultIcon;
   const BadgeIcon = config.badgeIcon;
+  // Ưu tiên: iconClassName tường minh > màu chip theo nhóm > mặc định cũ.
+  const chipColors = iconClassName
+    ? undefined
+    : getCategoryChipColors(resolvedTitle);
   const resolvedIconClassName =
-    iconClassName ?? "bg-secondary-container text-on-secondary-container";
+    iconClassName ??
+    (chipColors
+      ? undefined
+      : "bg-secondary-container text-on-secondary-container");
+  const iconChipStyle = chipColors
+    ? { backgroundColor: chipColors.background, color: chipColors.color }
+    : undefined;
   const resolvedAccentClassName = accentClassName ?? config.barClassName;
 
   const clampedPercent =
@@ -156,6 +170,7 @@ export function BudgetRow({
               "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
               resolvedIconClassName,
             )}
+            style={iconChipStyle}
             aria-hidden="true"
           >
             <Icon className="size-5 shrink-0" />
