@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import {
   ArrowLeft,
-  Compass,
+  CircleCheck,
   PartyPopper,
   PiggyBank,
   RotateCcw,
@@ -22,6 +22,8 @@ import {
 } from "../services/tasteService.ts";
 import { LogoHorizontal } from "../components/ui/Logo.tsx";
 import { Button } from "../components/ui/Button.tsx";
+import { SkeletonCard } from "../components/ui/Feedback.tsx";
+import { MascotXu } from "../components/ui/MascotXu.tsx";
 import { Body, Display, Label, Title } from "../components/ui/Typography.tsx";
 import { cn } from "../components/ui/cn.ts";
 import type { SpendingType } from "../utils/db.ts";
@@ -122,8 +124,12 @@ export default function TasteSurveyPage() {
 
   if (loading) {
     return (
-      <main className="px-gutter-md sm:px-gutter-lg py-section mx-auto flex min-h-screen w-full max-w-2xl items-center justify-center">
-        <Body>Đang tải...</Body>
+      <main className="px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-section gap-gutter-md mx-auto flex min-h-screen w-full max-w-2xl flex-col justify-center">
+        <span role="status" className="sr-only">
+          Đang tải...
+        </span>
+        <SkeletonCard />
+        <SkeletonCard />
       </main>
     );
   }
@@ -135,13 +141,8 @@ export default function TasteSurveyPage() {
       </header>
 
       {!result && stage === "intro" && (
-        <section className="gap-gutter-sm flex flex-col items-center text-center">
-          <div
-            className="bg-primary-soft text-on-primary-soft mb-gutter-xs flex size-16 items-center justify-center rounded-full"
-            aria-hidden="true"
-          >
-            <Compass className="size-8" />
-          </div>
+        <section className="gap-gutter-12 animate-fade-in flex flex-col items-center text-center">
+          <MascotXu variant="vui" className="size-24" />
           <Display accent="kiểu nào?">Bạn chi tiêu</Display>
           <Body className="text-pretty">
             Trả lời vài câu để Xu Xinh gợi ý phù hợp với bạn
@@ -168,7 +169,7 @@ export default function TasteSurveyPage() {
       )}
 
       {result ? (
-        <section className="border-outline-variant bg-surface-container-lowest mt-section gap-gutter-lg p-gutter-lg sm:p-gutter-xl flex flex-col rounded-2xl border shadow-sm">
+        <section className="border-outline-variant bg-surface-container-lowest mt-section gap-gutter-lg p-gutter-lg sm:p-gutter-xl animate-fade-in flex flex-col rounded-2xl border shadow-elevation-2">
           <div className="gap-gutter-xs flex flex-col items-center text-center">
             <Label size="md">Khẩu vị chi tiêu của bạn</Label>
             <Display as="h2">{result.label}</Display>
@@ -210,7 +211,7 @@ export default function TasteSurveyPage() {
           )}
 
           <dl className="gap-gutter-md grid sm:grid-cols-3">
-            <div className="bg-surface-container-low gap-gutter-xs p-gutter-md flex flex-col rounded-xl">
+            <div className="border-outline-variant bg-surface-container-lowest gap-gutter-xs p-gutter-md flex flex-col rounded-2xl border shadow-elevation-2">
               <dt className="text-label-md text-on-surface-variant font-medium">
                 Gợi ý tiết kiệm
               </dt>
@@ -218,7 +219,7 @@ export default function TasteSurveyPage() {
                 {result.savingRatePercent}%
               </dd>
             </div>
-            <div className="bg-surface-container-low gap-gutter-xs p-gutter-md flex flex-col rounded-xl">
+            <div className="border-outline-variant bg-surface-container-lowest gap-gutter-xs p-gutter-md flex flex-col rounded-2xl border shadow-elevation-2">
               <dt className="text-label-md text-on-surface-variant font-medium">
                 Cảnh báo khi đã dùng
               </dt>
@@ -226,7 +227,7 @@ export default function TasteSurveyPage() {
                 {result.warningThresholdPercent}% ngân sách
               </dd>
             </div>
-            <div className="bg-surface-container-low gap-gutter-xs p-gutter-md flex flex-col rounded-xl">
+            <div className="border-outline-variant bg-surface-container-lowest gap-gutter-xs p-gutter-md flex flex-col rounded-2xl border shadow-elevation-2">
               <dt className="text-label-md text-on-surface-variant font-medium">
                 Bài học ưu tiên
               </dt>
@@ -253,7 +254,7 @@ export default function TasteSurveyPage() {
                   <div
                     key={type}
                     className={cn(
-                      "gap-gutter-sm border-outline-variant bg-surface-container-lowest p-gutter-md flex flex-col rounded-2xl border shadow-sm",
+                      "gap-gutter-sm border-outline-variant bg-surface-container-lowest p-gutter-md flex flex-col rounded-2xl border shadow-elevation-2",
                       isCurrent && "border-primary ring-primary ring-2",
                     )}
                   >
@@ -309,10 +310,10 @@ export default function TasteSurveyPage() {
       ) : stage === "questions" ? (
         <form
           onSubmit={handleSubmit}
-          className="mt-section gap-gutter-lg flex flex-col"
+          className="mt-section gap-gutter-lg animate-fade-in flex flex-col"
         >
           <div className="gap-gutter-sm flex items-center justify-between">
-            <Label size="lg" tone="muted">
+            <Label size="lg" tone="muted" className="tabular-nums">
               Câu {stepIndex + 1}/{SURVEY_QUESTIONS.length}
             </Label>
             <Button
@@ -358,7 +359,7 @@ export default function TasteSurveyPage() {
             (question, index) => (
               <fieldset
                 key={question.id}
-                className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
+                className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg animate-fade-in flex flex-col rounded-2xl border shadow-elevation-2"
               >
                 <legend className="sr-only">
                   Câu {index + 1}: {question.text}
@@ -370,7 +371,7 @@ export default function TasteSurveyPage() {
                 <div
                   role="radiogroup"
                   aria-label={`Câu ${index + 1}: ${question.text}`}
-                  className="gap-gutter-xs sm:gap-gutter-sm grid grid-cols-5"
+                  className="gap-gutter-sm flex flex-col"
                 >
                   {LIKERT_OPTIONS.map((option) => {
                     const selected = answers[question.id] === option.value;
@@ -387,18 +388,32 @@ export default function TasteSurveyPage() {
                           }))
                         }
                         className={cn(
-                          "focus-visible:ring-primary gap-gutter-xs p-gutter-xs sm:p-gutter-sm flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-xl border text-center transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+                          "focus-visible:ring-primary gap-gutter-12 px-gutter-md py-gutter-sm flex min-h-[44px] w-full cursor-pointer items-center rounded-xl border text-left transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
                           selected
-                            ? "border-primary bg-primary-soft text-on-primary-soft font-medium shadow-sm"
+                            ? "border-primary bg-primary-soft text-on-primary-soft font-medium"
                             : "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-secondary-container",
                         )}
                       >
-                        <span className="text-title-md leading-none font-medium tabular-nums">
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "text-label-lg flex size-8 shrink-0 items-center justify-center rounded-full border font-medium tabular-nums",
+                            selected
+                              ? "border-primary bg-primary text-on-primary"
+                              : "border-outline-variant bg-surface-container-low text-on-surface-variant",
+                          )}
+                        >
                           {option.value}
                         </span>
-                        <span className="text-label-md leading-tight">
+                        <span className="text-body-lg min-w-0 flex-1">
                           {option.label}
                         </span>
+                        {selected && (
+                          <CircleCheck
+                            className="text-primary size-5 shrink-0"
+                            aria-hidden="true"
+                          />
+                        )}
                       </button>
                     );
                   })}
