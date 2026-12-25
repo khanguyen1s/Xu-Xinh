@@ -102,6 +102,20 @@ describe("Khoản chi theo ngân sách tháng", () => {
     expect(list).not.toHaveBeenCalled();
   });
 
+  it("đọc khoản chi cho gợi ý Gemini ngay cả khi chưa đặt ngân sách", async () => {
+    vi.spyOn(db.budgets, "get").mockResolvedValue(undefined);
+    const list = vi
+      .spyOn(expenseStorage, "listExpenses")
+      .mockResolvedValue([fixed]);
+    await expect(
+      getBudgetWithExpenses("2026-12", { includeWithoutBudget: true }),
+    ).resolves.toEqual({
+      budget: null,
+      expenses: [fixed],
+    });
+    expect(list).toHaveBeenCalledExactlyOnceWith("2026-12");
+  });
+
   it("chỉ đọc một lần đúng tháng khi đã có ngân sách", async () => {
     vi.spyOn(db.budgets, "get").mockResolvedValue(VALID_BUDGET);
     const list = vi

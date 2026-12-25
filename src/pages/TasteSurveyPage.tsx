@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { ArrowLeft, Compass, RotateCcw } from "lucide-react";
 import { hasKey } from "../services/apiKey.ts";
@@ -22,6 +22,10 @@ import { Body, Display, Label, Title } from "../components/ui/Typography.tsx";
 import { cn } from "../components/ui/cn.ts";
 import type { SpendingType } from "../utils/db.ts";
 
+const SurveyLessonSuggestion = lazy(
+  () => import("../components/SurveyLessonSuggestion.tsx"),
+);
+
 export default function TasteSurveyPage() {
   const navigate = useNavigate();
   const [answers, setAnswers] = useState<TasteAnswers>({});
@@ -31,9 +35,8 @@ export default function TasteSurveyPage() {
   const [error, setError] = useState<string | null>(null);
   const [stage, setStage] = useState<"intro" | "questions">("intro");
   // Giữ lại bước khảo sát và câu trả lời khi mở rồi quay lại từ màn tự chọn.
-  const [choiceStage, setChoiceStage] = useState<"taste" | "gemini" | null>(
-    null,
-  );
+  const [choosingTaste, setChoosingTaste] = useState(false);
+  const [showGeminiDialog, setShowGeminiDialog] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
 
   // Đã khảo sát trước đó thì hiển thị thẳng kết quả đã lưu
@@ -78,11 +81,13 @@ export default function TasteSurveyPage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (submitting || !isLastStep || !allAnswered) return;
     setSubmitting(true);
     setError(null);
     try {
       const tasteResult = await saveTasteSurvey(answers);
       setResult(tasteResult);
+      setShowGeminiDialog(!hasKey());
       window.scrollTo({ top: 0 });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Có lỗi xảy ra");
@@ -93,7 +98,7 @@ export default function TasteSurveyPage() {
 
   function handleSkip() {
     setError(null);
-    setChoiceStage("taste");
+    setChoosingTaste(true);
     window.scrollTo({ top: 0 });
   }
 
@@ -108,7 +113,7 @@ export default function TasteSurveyPage() {
     try {
       await skipTasteSurvey(type);
       if (hasKey()) enterApp();
-      else setChoiceStage("gemini");
+      else setShowGeminiDialog(true);
     } catch {
       setError("Không lưu được khẩu vị. Vui lòng thử lại.");
     } finally {
@@ -138,7 +143,7 @@ export default function TasteSurveyPage() {
         <LogoHorizontal className="mb-gutter-lg w-44 sm:w-52" />
       </header>
 
-      {choiceStage && (
+      {choosingTaste && (
         <section
           aria-labelledby="choose-taste"
           className="mx-auto flex max-w-xl flex-col gap-5"
@@ -153,7 +158,7 @@ export default function TasteSurveyPage() {
           </div>
           <TasteOptions
             onChoose={chooseTaste}
-            disabled={submitting || choiceStage === "gemini"}
+            disabled={submitting || showGeminiDialog}
           />
           {error && (
             <Body role="alert" tone="error">
@@ -164,21 +169,18 @@ export default function TasteSurveyPage() {
             variant="secondary"
             className="self-center"
             iconLeft={ArrowLeft}
-            disabled={submitting || choiceStage === "gemini"}
+            disabled={submitting || showGeminiDialog}
             onClick={() => {
-              setChoiceStage(null);
+              setChoosingTaste(false);
               setError(null);
             }}
           >
             Quay lại
           </Button>
-          {choiceStage === "gemini" && (
-            <GeminiKeyDialog onContinue={enterApp} />
-          )}
         </section>
       )}
 
-      {!result && !choiceStage && stage === "intro" && (
+      {!result && !choosingTaste && stage === "intro" && (
         <section className="gap-gutter-sm flex flex-col items-center text-center">
           <div
             className="bg-primary-soft text-on-primary-soft mb-gutter-xs flex size-16 items-center justify-center rounded-full"
@@ -253,7 +255,7 @@ export default function TasteSurveyPage() {
             </Body>
           )}
 
-          <dl className="gap-gutter-md grid sm:grid-cols-3">
+          <dl className="gap-gutter-md grid sm:grid-cols-2">
             <div className="bg-surface-container-low gap-gutter-xs p-gutter-md flex flex-col rounded-xl">
               <dt className="text-label-md text-on-surface-variant font-medium">
                 Gợi ý tiết kiệm
@@ -270,15 +272,13 @@ export default function TasteSurveyPage() {
                 {result.warningThresholdPercent}% ngân sách
               </dd>
             </div>
-            <div className="bg-surface-container-low gap-gutter-xs p-gutter-md flex flex-col rounded-xl">
-              <dt className="text-label-md text-on-surface-variant font-medium">
-                Bài học ưu tiên
-              </dt>
-              <dd className="text-title-lg text-on-surface font-medium">
-                {result.priorityLesson}
-              </dd>
-            </div>
           </dl>
+
+          {!showGeminiDialog && (
+            <Suspense fallback={<Body>Đang tải bài học ưu tiên…</Body>}>
+              <SurveyLessonSuggestion fallbackTitle={result.priorityLesson} />
+            </Suspense>
+          )}
 
           <div className="gap-gutter-md flex flex-col">
             <Title as="h3" size="lg">
@@ -350,7 +350,7 @@ export default function TasteSurveyPage() {
             </Button>
           </div>
         </section>
-      ) : !choiceStage && stage === "questions" ? (
+      ) : !choosingTaste && stage === "questions" ? (
         <form
           onSubmit={handleSubmit}
           className="mt-section gap-gutter-lg flex flex-col"
@@ -494,6 +494,14 @@ export default function TasteSurveyPage() {
           </div>
         </form>
       ) : null}
+
+      {showGeminiDialog && (
+        <GeminiKeyDialog
+          onContinue={
+            choosingTaste ? enterApp : () => setShowGeminiDialog(false)
+          }
+        />
+      )}
     </main>
   );
 }

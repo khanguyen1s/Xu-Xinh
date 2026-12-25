@@ -9,6 +9,7 @@ import {
 } from "../utils/db.ts";
 import { normalizeDescriptionKey } from "../utils/normalizeDescription.ts";
 import { getKey } from "./apiKey.ts";
+import { requestGeminiJson } from "./geminiClient.ts";
 
 // Điều phối phân loại khoản chi (Plan.md §5):
 // 1. Người dùng đã sửa mô tả này -> dùng luôn nhóm đã sửa (source "user").
@@ -26,9 +27,7 @@ export interface ClassificationResult {
   matchedKeyword?: string | null;
 }
 
-export const DEFAULT_TIMEOUT_MS = 4000;
-export const GEMINI_ENDPOINT =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+export { DEFAULT_TIMEOUT_MS, GEMINI_ENDPOINT } from "./geminiClient.ts";
 
 // Chỉ gửi mô tả khoản chi, cắt tối đa 200 ký tự; không gửi số tiền, ngày hay
 // bất kỳ trường thông tin cá nhân nào khác (Plan.md §6).
@@ -51,98 +50,6 @@ function buildClassificationPrompt(description: string): string {
     "Nếu mô tả có nhắc tới số tiền hay thời gian, chỉ dùng để hiểu ngữ cảnh phân loại; không đưa các giá trị đó vào kết quả.",
     'Chỉ trả về đúng JSON theo dạng {"category": "...", "isFixed": false}, không giải thích, không markdown.',
   ].join("\n");
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-// Lấy text từ candidates[0].content.parts[].text (ghép mọi part text).
-function extractGeminiText(payload: unknown): string | null {
-  if (!isRecord(payload) || !Array.isArray(payload.candidates)) return null;
-  const first: unknown = payload.candidates[0];
-  if (!isRecord(first) || !isRecord(first.content)) return null;
-  const parts: unknown = first.content.parts;
-  if (!Array.isArray(parts)) return null;
-
-  const texts: string[] = [];
-  for (const part of parts) {
-    if (isRecord(part) && typeof part.text === "string") {
-      texts.push(part.text);
-    }
-  }
-  return texts.length > 0 ? texts.join("") : null;
-}
-
-interface AiClassificationOutcome {
-  category: Category;
-  isFixed: boolean;
-}
-
-// Gọi Gemini đúng một lần. Mọi thất bại đều trả về null để lớp gọi fallback;
-// không bao giờ ném lỗi và không bao giờ đưa API key vào URL/log.
-async function requestAiClassification(
-  description: string,
-  apiKey: string,
-  fetchFn: typeof fetch,
-  timeoutMs: number,
-): Promise<AiClassificationOutcome | null> {
-  const controller = new AbortController();
-  let timeoutId: ReturnType<typeof setTimeout> | undefined;
-
-  const request = (async (): Promise<AiClassificationOutcome | null> => {
-    const response = await fetchFn(GEMINI_ENDPOINT, {
-      method: "POST",
-      redirect: "error",
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      cache: "no-store",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: buildClassificationPrompt(description) }],
-          },
-        ],
-        generationConfig: {
-          temperature: 0,
-          responseMimeType: "application/json",
-        },
-      }),
-      signal: controller.signal,
-    });
-    if (!response.ok) return null;
-
-    const payload: unknown = await response.json();
-    const text = extractGeminiText(payload);
-    if (text === null) return null;
-
-    const parsed: unknown = JSON.parse(text);
-    const result = aiClassificationSchema.parse(parsed);
-    return { category: result.category, isFixed: result.isFixed };
-  })();
-
-  // Đua với đồng hồ để chắc chắn không treo quá timeoutMs kể cả khi fetchFn
-  // không phản hồi tín hiệu abort.
-  const timeout = new Promise<null>((resolve) => {
-    timeoutId = setTimeout(() => {
-      controller.abort();
-      resolve(null);
-    }, timeoutMs);
-  });
-
-  try {
-    return await Promise.race([request, timeout]);
-  } catch {
-    // Lỗi mạng, abort, JSON hỏng, schema sai... đều coi như AI thất bại.
-    return null;
-  } finally {
-    clearTimeout(timeoutId);
-  }
 }
 
 // Hàm thuần (không đụng Dexie/IndexedDB): dễ kiểm thử và tách khỏi tầng lưu trữ.
@@ -169,14 +76,17 @@ export async function classifyDescription(
   // 3. Có API key -> thử Gemini một lần.
   const apiKey = deps.apiKey?.trim();
   if (apiKey) {
-    const ai = await requestAiClassification(
-      parsedDescription,
-      apiKey,
-      deps.fetchFn ?? fetch,
-      deps.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    const payload = await requestGeminiJson(
+      buildClassificationPrompt(parsedDescription),
+      {
+        apiKey,
+        fetchFn: deps.fetchFn,
+        timeoutMs: deps.timeoutMs,
+      },
     );
-    if (ai !== null) {
-      return { category: ai.category, source: "ai", isFixed: ai.isFixed };
+    const ai = aiClassificationSchema.safeParse(payload);
+    if (ai.success) {
+      return { ...ai.data, source: "ai" };
     }
   }
 

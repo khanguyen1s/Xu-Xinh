@@ -2,7 +2,7 @@
 
 # Xu Xinh — Chi tiêu thông minh
 
-Xu Xinh là web quản lý chi tiêu kèm giáo dục tài chính cho sinh viên: khảo sát khẩu vị chi tiêu, ghi khoản chi, phân loại tự động, đặt ngân sách, xem tổng quan và đọc bài học gợi ý theo thói quen. Dữ liệu nằm ngay trong trình duyệt (IndexedDB), không backend, không đăng nhập, không đồng bộ lên máy chủ. AI chỉ hỗ trợ phân loại khoản chi; khi không có API key hoặc mất mạng, web vẫn chạy bằng quy tắc từ khóa.
+Xu Xinh là web quản lý chi tiêu kèm giáo dục tài chính cho sinh viên: khảo sát khẩu vị chi tiêu, ghi khoản chi, phân loại tự động, đặt ngân sách, xem tổng quan và đọc bài học gợi ý theo thói quen. Dữ liệu nằm ngay trong trình duyệt (IndexedDB), không backend, không đăng nhập, không đồng bộ lên máy chủ. Gemini hỗ trợ phân loại khoản chi và gợi ý bài học. Khi chưa có khóa hoặc mất mạng, Xu Xinh vẫn hoạt động bằng các quy tắc trên thiết bị.
 
 ## Tính năng
 
@@ -12,7 +12,7 @@ Xu Xinh là web quản lý chi tiêu kèm giáo dục tài chính cho sinh viên
 | Quản lý khoản chi  | Đã có                                         | Thêm/sửa/xoá, phân loại 3 tầng: sửa của người dùng → Gemini → từ điển từ khóa (Groq đã bỏ)        |
 | Ngân sách          | Đã có                                         | Hạn mức theo tháng và theo từng nhóm cấp 2, đánh dấu khoản cố định                                |
 | Tổng quan          | Đã có                                         | Tổng chi, biểu đồ theo nhóm (Recharts), dự báo cuối tháng, cảnh báo ngưỡng                        |
-| Bài học            | Đã có                                         | Hiện có 1 bài mẫu "Quy tắc 50/30/20"; 10–15 bài còn lại chờ thành viên D bổ sung vào seam bài học |
+| Bài học            | Đã có                                         | Gợi ý bài học theo khảo sát, khẩu vị và ngân sách bằng Gemini hoặc thuật toán trên thiết bị. |
 | Cài đặt và sao lưu | Đã có                                         | Đổi khẩu vị, bật hoặc tắt Gemini, xuất và nhập bản sao lưu JSON, xoá toàn bộ dữ liệu.           |
 
 ## Chạy thử
@@ -36,8 +36,11 @@ npm run dev
 
 - **Lưu trữ cục bộ:** IndexedDB qua Dexie, schema v2 gồm `expenses`, `budgets`, `corrections`, `profile`, `lessonProgress`. Mỗi trình duyệt một bộ dữ liệu riêng — không backend, không đăng nhập, không đồng bộ giữa thiết bị.
 - **Khẩu vị chi tiêu** — Chọn **Bỏ qua** ở đầu hoặc giữa khảo sát để tự chọn một trong ba mức. Bạn có thể đổi mức ở **Cài đặt → Khẩu vị chi tiêu**. Xu Xinh giữ lại câu trả lời khi đổi mức trong Cài đặt và cập nhật gợi ý tiết kiệm, ngưỡng cảnh báo cùng bài học.
-- **Gemini API key** — Sau khi tự chọn khẩu vị, bạn có thể nhập khóa hoặc chọn **Bỏ qua** để tiếp tục. Bạn cũng có thể bật hoặc tắt Gemini trong **Cài đặt**. Mặc định, khóa được giữ tạm trong `sessionStorage` của thẻ hiện tại và vẫn dùng được khi tải lại trang. Chỉ khi bật **Ghi nhớ trên thiết bị này**, Xu Xinh mới lưu khóa vào `localStorage`. Tắt ghi nhớ trong **Cài đặt** để chuyển khóa đang dùng về bộ nhớ tạm. Xu Xinh không mã hóa khóa, nên hãy khóa màn hình điện thoại và tránh ghi nhớ khóa trên thiết bị dùng chung. Khi bật Gemini, Xu Xinh gửi mô tả khoản chi cho Google để phân loại.
-- **Khi không có AI:** không có key, mất mạng, timeout hay kết quả sai định dạng thì web tự chuyển sang quy tắc từ khóa; không khớp gì thì xếp vào "Khác". Khoản chi do người dùng sửa nhóm được ưu tiên trước cả AI.
+- **Gemini API key** — Khi chưa có khóa, Xu Xinh sẽ hỏi bạn có muốn bật Gemini sau khi nhấn **Xem kết quả** hoặc tự chọn khẩu vị. Bạn có thể chọn **Bỏ qua** để xem điểm khảo sát hoặc tiếp tục vào ứng dụng. Bạn cũng có thể bật hoặc tắt Gemini trong **Cài đặt**. Mặc định, khóa được giữ tạm trong `sessionStorage` của thẻ hiện tại và vẫn dùng được khi tải lại trang. Chỉ khi bật **Ghi nhớ trên thiết bị này**, Xu Xinh mới lưu khóa vào `localStorage`. Tắt ghi nhớ trong **Cài đặt** để chuyển khóa đang dùng về bộ nhớ tạm. Xu Xinh không mã hóa khóa, nên hãy khóa màn hình điện thoại và tránh ghi nhớ khóa trên thiết bị dùng chung. Khi bật Gemini, Xu Xinh gửi mô tả khoản chi cho Google để phân loại.
+- **Kiểm tra lại bài** — 7 bài có 24 câu trắc nghiệm và 11 câu tự luận. Xu Xinh chấm trắc nghiệm trên thiết bị theo đáp án trong bài. Bạn tự đối chiếu phần tự luận với gợi ý sau khi nộp. Phần kiểm tra không dùng AI. Câu trả lời và kết quả được xóa khi làm lại hoặc rời bài.
+- **Gợi ý bài học** — Sau khảo sát và trên trang Bài học, Gemini chọn tối đa ba bài trong thư viện, ưu tiên bài chưa học. Mỗi lý do gắn với một câu trả lời cụ thể nếu đã làm đủ khảo sát. Khi bỏ qua, Gemini dùng khẩu vị đã chọn và dữ liệu hiện có. Bạn có thể xem lý do và câu trả lời liên quan trong chi tiết bài học.
+- **Dữ liệu gợi ý** — Khi có khóa, Xu Xinh gửi cho Google các lựa chọn trong khảo sát, khẩu vị hiện tại, tần suất và tỷ trọng chi theo nhóm, tỷ lệ chi cố định, tỷ lệ tiết kiệm và mức sử dụng ngân sách tháng này, cùng danh sách bài có thể chọn. Yêu cầu này không chứa số tiền cụ thể, ngày hay mô tả từng khoản. Ứng dụng dùng lại gợi ý trong bộ nhớ tối đa 5 phút nếu dữ liệu và phiên khóa không đổi.
+- **Khi không có AI** — Nếu thiếu khóa, lỗi kết nối, quá 10 giây hoặc phản hồi không hợp lệ, Xu Xinh dùng cách chấm điểm bài học theo khẩu vị và các nhóm sắp vượt hoặc đã vượt ngân sách. Khoản chi được phân loại theo từ khóa nếu AI không dùng được. Nhóm do người dùng sửa luôn được ưu tiên.
 - **Sao lưu:** file JSON chỉ chứa 5 bảng dữ liệu, **không chứa API key**. File nhập được kiểm tra định dạng và giới hạn 2 MiB trước khi ghi đè dữ liệu hiện có.
 
 ## Cấu trúc `src/`

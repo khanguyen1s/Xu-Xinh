@@ -1,3 +1,4 @@
+import type { QuizQuestion } from "./lessonQuiz.ts";
 import type { Category, SpendingType } from "../utils/db.ts";
 import { TASTE_PROFILES } from "./tasteService.ts";
 
@@ -15,7 +16,12 @@ export interface Lesson {
   id: string;
   title: string;
   summary: string;
-  sections: { heading: string; body: string; blocks?: LessonBlock[] }[];
+  sections: {
+    heading: string;
+    body: string;
+    blocks?: LessonBlock[];
+    quiz?: QuizQuestion[];
+  }[];
   tasteTags: SpendingType[];
   categoryTags: Category[];
   minutes: number;
@@ -26,6 +32,7 @@ export interface LessonRecommendation {
   score: number;
   reasons: string[];
   isPriorityForTaste: boolean;
+  ai?: { reason: string; evidence?: string };
 }
 
 export interface RecommendLessonsOptions {

@@ -3,7 +3,7 @@ import { Sparkles, X } from "lucide-react";
 import { geminiKeyError, saveKey } from "../services/apiKey.ts";
 import { Button, IconButton } from "./ui/Button.tsx";
 import { Body, Headline } from "./ui/Typography.tsx";
-import { GeminiKeyField } from "./GeminiKeyField.tsx";
+import { GeminiDataNotice, GeminiKeyField } from "./GeminiKeyField.tsx";
 
 export function GeminiKeyDialog({ onContinue }: { onContinue: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -54,10 +54,10 @@ export function GeminiKeyDialog({ onContinue }: { onContinue: () => void }) {
         </div>
         <div className="flex flex-col gap-2">
           <Headline size="md" id="gemini-dialog-title">
-            Bật phân loại bằng Gemini?
+            Bật Gemini?
           </Headline>
           <Body id="gemini-dialog-description">
-            Khi bật Gemini, Xu Xinh gửi mô tả khoản chi cho Google để phân loại.
+            <GeminiDataNotice />
           </Body>
         </div>
         <form

@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Link, useOutletContext } from "react-router";
 import { TasteOptions } from "../components/TasteOptions.tsx";
-import { GeminiKeyField } from "../components/GeminiKeyField.tsx";
+import {
+  GeminiDataNotice,
+  GeminiKeyField,
+} from "../components/GeminiKeyField.tsx";
 import {
   TASTE_PROFILES,
   updateTastePreference,
@@ -264,19 +267,29 @@ export default function SettingsPage() {
           />
         </section>
 
-        {/* API key cho AI phân loại (chỉ Gemini) */}
+        {/* Gemini phân loại khoản chi và gợi ý bài học */}
         <section
           aria-labelledby="gemini-title"
           className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
         >
-          <Title as="h3" id="gemini-title">
-            Gemini API key
-          </Title>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Title as="h3" id="gemini-title">
+              Gemini API key
+            </Title>
+            <span
+              role="status"
+              className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ${hasGemini ? "bg-success-container text-on-success-container" : "bg-error-container text-on-error-container"}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`size-2.5 shrink-0 rounded-full ${hasGemini ? "bg-success" : "bg-error"}`}
+              />
+              {hasGemini ? "Gemini đang bật" : "Gemini đang tắt"}
+            </span>
+          </div>
           <Body>
-            {hasGemini
-              ? "Gemini đang bật. Nhập khóa mới để thay thế. "
-              : "Gemini chưa bật. "}
-            Khi bật Gemini, Xu Xinh gửi mô tả khoản chi cho Google để phân loại.
+            {hasGemini && "Nhập khóa mới để thay thế. "}
+            <GeminiDataNotice />
           </Body>
           {legacy && (
             <Body>

@@ -1,6 +1,7 @@
-import { useOutletContext, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import {
   Headphones,
+  ListChecks,
   BookOpen,
   Wallet,
   ChartColumn,
@@ -11,7 +12,9 @@ import {
 } from "lucide-react";
 import type { LessonBlock } from "../services/lessonService.ts";
 import { useEffect, useMemo, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
+import { useLessonRecommendations } from "../components/useLessonRecommendations.ts";
+import { LessonQuiz } from "../components/LessonQuiz.tsx";
+import { LessonAiStatus } from "../components/LessonAiStatus.tsx";
 import { ArrowLeft, CircleCheck, Clock, School, Sparkles } from "lucide-react";
 import {
   Body,
@@ -25,23 +28,17 @@ import {
   Title,
 } from "../components/ui/index.ts";
 import { LESSONS } from "../data/lessons.ts";
-import { categoryBudgetStatus } from "../services/budgetService.ts";
-import { getBudgetWithExpenses } from "../services/budgetStorage.ts";
 import {
-  getCompletedLessonIds,
   markLessonCompleted,
   unmarkLessonCompleted,
 } from "../services/lessonProgressStorage.ts";
 import {
-  priorityLessonForTaste,
-  recommendLessons,
   createLessonSearch,
   type Lesson,
   type LessonRecommendation,
 } from "../services/lessonService.ts";
 import { TASTE_PROFILES } from "../services/tasteService.ts";
-import type { Category, SpendingType } from "../utils/db.ts";
-import { currentMonth } from "../utils/format.ts";
+import type { SpendingType } from "../utils/db.ts";
 
 const searchLessons = createLessonSearch(LESSONS);
 
@@ -80,7 +77,7 @@ function ReasonList({ reasons }: { reasons: readonly string[] }) {
             className="text-primary mt-0.5 size-3.5 shrink-0"
             aria-hidden="true"
           />
-          <span>{reason}</span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{reason}</span>
         </li>
       ))}
     </ul>
@@ -215,6 +212,18 @@ function LessonDetail({
         <Body size="lg">{lesson.summary}</Body>
       </header>
 
+      {recommendation.ai && (
+        <div className="bg-primary-soft p-gutter-md gap-gutter-sm flex flex-col rounded-xl [overflow-wrap:anywhere]">
+          <Label size="lg" tone="on-primary-soft">
+            Vì sao Gemini gợi ý bài này
+          </Label>
+          <Body tone="default">{recommendation.ai.reason}</Body>
+          {recommendation.ai.evidence && (
+            <Body>Câu trả lời của bạn · {recommendation.ai.evidence}</Body>
+          )}
+        </div>
+      )}
+
       {lesson.audio && (
         <div className="bg-primary-soft text-on-primary-soft rounded-2xl p-4">
           <div className="mb-3 flex items-center gap-2 font-medium">
@@ -236,20 +245,31 @@ function LessonDetail({
           />
         </div>
       )}
-      {lesson.audio && (
+      {(lesson.audio || lesson.sections.some((section) => section.quiz)) && (
         <nav aria-label="Mục lục" className="flex flex-wrap gap-2">
           {lesson.sections.map((part, i) => (
             <button
               key={i}
               type="button"
-              className="bg-surface-container-low hover:bg-primary-soft cursor-pointer rounded-xl px-3 py-2 text-sm"
+              className={
+                part.quiz
+                  ? "bg-primary-soft text-on-primary-soft inline-flex items-center gap-2 cursor-pointer rounded-xl px-3 py-2 text-sm font-medium"
+                  : "bg-surface-container-low hover:bg-primary-soft cursor-pointer rounded-xl px-3 py-2 text-sm"
+              }
               onClick={() =>
                 document
                   .getElementById("part-" + i)
                   ?.scrollIntoView({ block: "start" })
               }
             >
-              {part.heading}
+              {part.quiz ? (
+                <>
+                  <ListChecks className="size-4" aria-hidden="true" />
+                  Kiểm tra lại bài
+                </>
+              ) : (
+                part.heading
+              )}
             </button>
           ))}
         </nav>
@@ -262,11 +282,15 @@ function LessonDetail({
             className="flex min-w-0 scroll-mt-20 flex-col gap-3"
           >
             <Title as="h3" size="lg">
-              {section.blocks
-                ? section.heading
-                : index + 1 + ". " + section.heading}
+              {section.quiz
+                ? "Kiểm tra lại bài"
+                : section.blocks
+                  ? section.heading
+                  : index + 1 + ". " + section.heading}
             </Title>
-            {section.blocks ? (
+            {section.quiz ? (
+              <LessonQuiz key={lesson.id} questions={section.quiz} />
+            ) : section.blocks ? (
               section.blocks.map((block, i) => (
                 <ReadingBlock key={i} block={block} />
               ))
@@ -305,7 +329,7 @@ function LessonDetail({
         ))}
       </div>
 
-      {recommendation.reasons.length > 0 && (
+      {!recommendation.ai && recommendation.reasons.length > 0 && (
         <div className="bg-surface-container-low p-gutter-md gap-gutter-xs flex flex-col rounded-xl">
           <Label size="md" tone="muted">
             Vì sao bài này phù hợp với bạn
@@ -339,43 +363,21 @@ function LessonDetail({
 }
 
 export default function LessonsPage() {
-  const [month] = useState<string>(() => currentMonth());
-  const tasteType = useOutletContext<SpendingType>();
-  const [query, setQuery] = useState("");
   const [params, setParams] = useSearchParams();
   const selectedLessonId = params.get("bai");
+  const inLesson = LESSONS.some((lesson) => lesson.id === selectedLessonId);
+  const {
+    ready,
+    completedSet,
+    featured,
+    recommendations,
+    pending,
+    failed,
+    retry,
+  } = useLessonRecommendations({ cacheOnly: inLesson });
+  const [query, setQuery] = useState("");
   const [busyLessonId, setBusyLessonId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Đánh dấu đã học chỉ cần cập nhật tiến độ, không đọc lại khoản chi.
-  const data = useLiveQuery(() => getBudgetWithExpenses(month), [month]);
-  const completedIds = useLiveQuery(() => getCompletedLessonIds());
-
-  const overBudgetCategories = useMemo<Category[]>(() => {
-    if (data === undefined) return [];
-    const { budget, expenses } = data;
-    if (budget === null) return [];
-    return categoryBudgetStatus(expenses, budget, tasteType, "alerts")
-      .filter(
-        (item) =>
-          item.status.status === "warning" || item.status.status === "exceeded",
-      )
-      .map((item) => item.category);
-  }, [data, tasteType]);
-
-  const completedSet = useMemo(
-    () => new Set<string>(completedIds ?? []),
-    [completedIds],
-  );
-
-  const recommendations = useMemo<LessonRecommendation[]>(() => {
-    if (data === undefined || completedIds === undefined) return [];
-    return recommendLessons(LESSONS, {
-      tasteType,
-      overBudgetCategories,
-      completedLessonIds: completedIds,
-    });
-  }, [data, tasteType, overBudgetCategories, completedIds]);
 
   const trimmedQuery = query.trim();
   const hasQuery = trimmedQuery !== "";
@@ -388,17 +390,6 @@ export default function LessonsPage() {
     );
     return recommendations.filter((item) => matchedIds.has(item.lesson.id));
   }, [hasQuery, recommendations, trimmedQuery]);
-
-  const priorityLesson =
-    priorityLessonForTaste(LESSONS, tasteType) ??
-    recommendations.find((item) => item.lesson.tasteTags.includes(tasteType))
-      ?.lesson ??
-    null;
-  const priorityRecommendation =
-    priorityLesson === null
-      ? null
-      : (recommendations.find((item) => item.lesson.id === priorityLesson.id) ??
-        null);
 
   const selectedRecommendation =
     selectedLessonId === null
@@ -509,7 +500,7 @@ export default function LessonsPage() {
         </div>
       )}
 
-      {data === undefined || completedIds === undefined ? (
+      {!ready ? (
         <p
           role="status"
           className="text-body-md text-on-surface-variant font-normal"
@@ -557,26 +548,33 @@ export default function LessonsPage() {
             </div>
           )}
 
-          {!hasQuery && priorityLesson !== null && (
+          {!hasQuery && featured && (
             <section
               aria-label="Bài học ưu tiên cho bạn"
               className="gap-gutter-sm flex flex-col"
             >
+              <LessonAiStatus pending={pending} failed={failed} retry={retry} />
               <Card
                 variant="featured-orange"
-                title="Bài học ưu tiên cho bạn"
-                value={priorityLesson.title}
-                description={priorityLesson.summary}
+                className="[overflow-wrap:anywhere]"
+                title={
+                  featured.ai
+                    ? "Gemini gợi ý cho bạn"
+                    : "Bài học ưu tiên cho bạn"
+                }
+                value={featured.lesson.title}
+                description={featured.ai?.reason ?? featured.lesson.summary}
                 icon={Sparkles}
               />
               <div className="gap-gutter-sm flex flex-wrap items-center justify-between">
-                <Body>
-                  {priorityRecommendation?.reasons[0] ??
-                    `Gợi ý theo khẩu vị ${TASTE_PROFILES[tasteType].label}`}{" "}
-                  • {priorityLesson.minutes} phút đọc
+                <Body className="min-w-0 flex-1">
+                  {featured.ai
+                    ? lessonTopic(featured.lesson)
+                    : (featured.reasons[0] ?? "Gợi ý theo khẩu vị")}{" "}
+                  • {featured.lesson.minutes} phút đọc
                 </Body>
                 <Button
-                  onClick={() => selectLesson(priorityLesson.id)}
+                  onClick={() => selectLesson(featured.lesson.id)}
                   showArrow
                 >
                   Học ngay
@@ -616,8 +614,17 @@ export default function LessonsPage() {
                       className="flex-1"
                       icon={icons[lessonTopic(item.lesson)]}
                     />
-                    {item.reasons.length > 0 && (
-                      <ReasonList reasons={item.reasons.slice(0, 1)} />
+                    {item.ai ? (
+                      <p className="text-label-md text-on-surface-variant [overflow-wrap:anywhere]">
+                        <span className="text-primary font-medium">
+                          Gemini ·{" "}
+                        </span>
+                        {item.ai.reason}
+                      </p>
+                    ) : (
+                      item.reasons.length > 0 && (
+                        <ReasonList reasons={item.reasons.slice(0, 1)} />
+                      )
                     )}
                   </li>
                 );

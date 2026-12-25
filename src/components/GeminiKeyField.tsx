@@ -3,6 +3,16 @@ import { ShieldAlert } from "lucide-react";
 import { Toggle } from "./ui/Toggle.tsx";
 import { InputField } from "./ui/InputField.tsx";
 
+export function GeminiDataNotice() {
+  return (
+    <>
+      Khi bật Gemini, Google nhận mô tả khoản chi để phân loại. Để gợi ý bài
+      học, Google nhận các lựa chọn trong khảo sát (nếu có), khẩu vị và số liệu
+      tổng hợp về chi tiêu, ngân sách tháng này.
+    </>
+  );
+}
+
 interface GeminiKeyFieldProps {
   value: string;
   onChange: (value: string) => void;
@@ -53,7 +63,7 @@ export function GeminiKeyField({
           Ghi nhớ trên thiết bị này
           <Toggle
             label="Ghi nhớ trên thiết bị này"
-            aria-describedby={noteId}
+            aria-describedby={`${noteId} ${warningId}`}
             disabled={disabled}
             checked={remember}
             onChange={onRememberChange}
@@ -65,7 +75,7 @@ export function GeminiKeyField({
           className="text-label-md text-on-surface-variant"
         >
           {remember
-            ? "Trình duyệt sẽ giữ khóa sau khi bạn đóng và mở lại. Xu Xinh không mã hóa khóa này."
+            ? "Khóa vẫn được lưu sau khi bạn đóng trình duyệt."
             : "Khóa chỉ được giữ tạm trong thẻ này. Đóng thẻ sẽ xóa khóa."}
         </p>
       </div>
@@ -74,10 +84,17 @@ export function GeminiKeyField({
         className="bg-warning-container text-on-warning-container text-label-md flex items-start gap-2 rounded-lg p-3"
       >
         <ShieldAlert className="size-5 shrink-0" aria-hidden="true" />
-        <p>
-          Bật khóa màn hình để bảo vệ điện thoại. Không ghi nhớ khóa API trên
-          thiết bị dùng chung.
-        </p>
+        <div className="space-y-1">
+          <p>
+            <strong>Khóa API không được mã hóa.</strong> Bạn chịu trách nhiệm
+            bảo mật khóa và thiết bị của mình. Hãy bật khóa màn hình và chỉ ghi
+            nhớ khóa trên thiết bị cá nhân.
+          </p>
+          <p>
+            Xu Xinh không chịu trách nhiệm về thiệt hại do bạn chia sẻ khóa API
+            hoặc để người khác truy cập thiết bị của mình.
+          </p>
+        </div>
       </div>
     </div>
   );

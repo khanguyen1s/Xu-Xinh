@@ -25,6 +25,30 @@ export const getKey = () => readKey()?.key ?? null;
 export const getKeyStorage = () => readKey()?.store ?? null;
 export const hasKey = () => readKey() !== null;
 
+// Dấu hiệu phiên để làm mới gợi ý khi đổi khóa, không giữ API key trong React.
+let session = { enabled: true };
+const subscribers = new Set<() => void>();
+
+function keyChanged() {
+  session = { enabled: true };
+  subscribers.forEach((notify) => notify());
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key === keyName || event.key === null) keyChanged();
+  });
+}
+
+export function subscribeToKeyChanges(notify: () => void) {
+  subscribers.add(notify);
+  return () => {
+    subscribers.delete(notify);
+  };
+}
+
+export const getKeySession = () => (hasKey() ? session : null);
+
 export function hasLegacyKey() {
   return stores.some((store) => readStoredKey(store, legacyName) !== null);
 }
@@ -44,6 +68,7 @@ export function clearKey() {
     if (!removeStoredKey(store, keyName)) cleared = false;
     if (!removeStoredKey(store, legacyName)) cleared = false;
   }
+  keyChanged();
   return cleared;
 }
 
@@ -82,8 +107,10 @@ export function saveKey(key: string, remember = false) {
     !removeStoredKey(other, keyName)
   ) {
     removeStoredKey(target, keyName);
+    keyChanged();
     return false;
   }
+  keyChanged();
   return true;
 }
 

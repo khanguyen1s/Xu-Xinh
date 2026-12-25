@@ -3,6 +3,8 @@ import {
   clearKey,
   getKey,
   getKeyStorage,
+  getKeySession,
+  subscribeToKeyChanges,
   hasKey,
   hasLegacyKey,
   saveKey,
@@ -46,6 +48,27 @@ afterEach(() => {
 });
 
 describe("Gemini key", () => {
+  it("làm mới phiên gợi ý khi thay hoặc xóa khóa mà không lộ giá trị", () => {
+    const listener = vi.fn();
+    const unsubscribe = subscribeToKeyChanges(listener);
+    try {
+      expect(getKeySession()).toBeNull();
+      saveKey("sample-first");
+      const session = getKeySession();
+      expect(session).not.toBeNull();
+      expect(getKeySession()).toBe(session);
+      expect(JSON.stringify(session)).not.toContain("sample-first");
+      saveKey("sample-second");
+      expect(getKeySession()).not.toBe(session);
+      clearKey();
+      expect(getKeySession()).toBeNull();
+      expect(listener.mock.calls).toEqual([[], [], []]);
+    } finally {
+      unsubscribe();
+    }
+    saveKey("sample-third");
+    expect(listener).toHaveBeenCalledTimes(3);
+  });
   it("mặc định chỉ lưu tạm trong thẻ hiện tại", () => {
     expect(saveKey("  fake-key  ")).toBe(true);
     expect(getKey()).toBe("fake-key");

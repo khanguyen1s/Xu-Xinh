@@ -24,10 +24,14 @@ export async function deleteBudget(month: string): Promise<void> {
   await db.budgets.delete(parsedMonth);
 }
 
-// Trang Ngân sách và Bài học chỉ cần khoản chi khi đã có ngân sách.
-export async function getBudgetWithExpenses(month: string) {
+// Gemini có thể gợi ý từ chi tiêu thực tế ngay cả khi chưa đặt ngân sách.
+export async function getBudgetWithExpenses(
+  month: string,
+  { includeWithoutBudget = false }: { includeWithoutBudget?: boolean } = {},
+) {
   const budget = await getBudget(month);
-  const expenses = budget ? await listExpenses(month) : [];
+  const expenses =
+    budget || includeWithoutBudget ? await listExpenses(month) : [];
   return { budget, expenses };
 }
 
