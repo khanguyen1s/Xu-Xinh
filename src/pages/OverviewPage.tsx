@@ -1,3 +1,4 @@
+import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link, useNavigate } from "react-router";
@@ -50,6 +51,7 @@ import {
   cn,
 } from "../components/ui/index.ts";
 import {
+  monthlyUsage,
   categoryBudgetStatus,
   getBudgetStatus,
   type BudgetStatus,
@@ -288,15 +290,17 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
   const total = totalSpending(expenses, month);
   const forecast = forecastMonth(expenses, month);
 
+  const usage = budget ? monthlyUsage(expenses, budget) : null;
+  const used = usage?.used ?? total;
   const budgetStatus = budget
-    ? getBudgetStatus(total, budget.total, tasteType)
+    ? getBudgetStatus(used, budget.total, tasteType)
     : null;
   const spentPercent = budgetStatus?.spentPercent ?? null;
   const displayPercent =
     spentPercent === null ? null : Math.round(spentPercent);
   const clampedPercent =
     displayPercent === null ? 0 : Math.min(100, Math.max(0, displayPercent));
-  const remaining = budget ? budget.total - total : 0;
+  const remaining = budget ? budget.total - used : 0;
   const remainingText =
     remaining >= 0
       ? `Còn lại ${formatVnd(remaining)}`
@@ -321,7 +325,7 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
   }));
 
   const warnings = budget
-    ? categoryBudgetStatus(expenses, budget, tasteType).filter(
+    ? categoryBudgetStatus(expenses, budget, tasteType, "alerts").filter(
         (item) =>
           item.status.status === "warning" || item.status.status === "exceeded",
       )
@@ -341,6 +345,7 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
 
   return (
     <div className="gap-gutter-lg grid grid-cols-12 items-stretch">
+      <MonthlyBudgetAlert usage={usage} />
       {/* 1. Thẻ tổng chi tháng này — nền gradient thương hiệu, chấm bi */}
       <article
         aria-labelledby="overview-total-title"
@@ -363,10 +368,12 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
               tone="on-primary"
               id="overview-total-title"
             >
-              Tổng chi tháng này
+              {usage?.savings
+                ? "Đã dùng gồm tiết kiệm & đầu tư"
+                : "Tổng chi tháng này"}
             </Label>
             <p className="text-headline-lg text-on-primary font-light tabular-nums">
-              {formatVnd(total)}
+              {formatVnd(used)}
               {budget ? (
                 <span className="text-title-lg opacity-85">
                   {" "}
@@ -485,7 +492,7 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
               </div>
               {budget && (
                 <Body>
-                  Đã chi {formatVnd(total)} trên ngân sách{" "}
+                  Đã dùng {formatVnd(used)} trên ngân sách{" "}
                   {formatVnd(budget.total)}
                 </Body>
               )}

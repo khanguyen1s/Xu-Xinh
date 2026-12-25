@@ -1,3 +1,6 @@
+import { getBudget } from "../services/budgetStorage.ts";
+import { monthlyUsage } from "../services/budgetService.ts";
+import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
@@ -167,7 +170,14 @@ export default function ExpensesPage() {
   const [deleteTarget, setDeleteTarget] = useState<Expense | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const expenses = useLiveQuery(() => listExpenses(month), [month]);
+  const data = useLiveQuery(async () => {
+    const [expenses, budget] = await Promise.all([
+      listExpenses(month),
+      getBudget(month),
+    ]);
+    return { expenses, usage: budget ? monthlyUsage(expenses, budget) : null };
+  }, [month]);
+  const expenses = data?.expenses;
 
   function clearFieldError(key: FieldKey) {
     setFieldErrors((prev) => {
@@ -271,6 +281,7 @@ export default function ExpensesPage() {
         setSuccessMessage(
           `Đã thêm khoản chi — phân loại: ${saved.category} (${SOURCE_LABELS[saved.source]})`,
         );
+        setMonth(saved.date.slice(0, 7));
         closeForm();
       } else {
         const original = formMode.expense;
@@ -286,6 +297,7 @@ export default function ExpensesPage() {
         setSuccessMessage(
           `Đã cập nhật khoản chi — phân loại: ${saved.category} (${SOURCE_LABELS[saved.source]})`,
         );
+        setMonth(saved.date.slice(0, 7));
         closeForm();
       }
     } catch (err) {
@@ -352,6 +364,7 @@ export default function ExpensesPage() {
         </div>
       </header>
 
+      <MonthlyBudgetAlert usage={data?.usage ?? null} />
       {successMessage && (
         <div
           role="status"
