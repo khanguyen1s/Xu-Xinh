@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router";
+import { useOutletContext, useSearchParams } from "react-router";
 import {
   Headphones,
   BookOpen,
@@ -26,7 +26,7 @@ import {
 } from "../components/ui/index.ts";
 import { LESSONS } from "../data/lessons.ts";
 import { categoryBudgetStatus } from "../services/budgetService.ts";
-import { getBudget } from "../services/budgetStorage.ts";
+import { getBudgetWithExpenses } from "../services/budgetStorage.ts";
 import {
   getCompletedLessonIds,
   markLessonCompleted,
@@ -35,16 +35,15 @@ import {
 import {
   priorityLessonForTaste,
   recommendLessons,
-  searchLessons,
+  createLessonSearch,
   type Lesson,
   type LessonRecommendation,
 } from "../services/lessonService.ts";
-import {
-  DEFAULT_TASTE_TYPE,
-  getSavedProfile,
-  TASTE_PROFILES,
-} from "../services/tasteService.ts";
-import { db, type Category, type SpendingType } from "../utils/db.ts";
+import { TASTE_PROFILES } from "../services/tasteService.ts";
+import type { Category, SpendingType } from "../utils/db.ts";
+import { currentMonth } from "../utils/format.ts";
+
+const searchLessons = createLessonSearch(LESSONS);
 
 const PANEL_CLASSES =
   "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-sm";
@@ -58,16 +57,6 @@ const TASTE_TOPIC_LABELS: Record<SpendingType, string> = {
   balanced: "Quản lý chi tiêu",
   relaxed: "Tiêu dùng thông minh",
 };
-
-function pad2(value: number): string {
-  return String(value).padStart(2, "0");
-}
-
-// Tháng hiện tại theo lịch địa phương, dạng YYYY-MM.
-function currentMonth(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
-}
 
 // Chủ đề hiển thị trên thẻ bài học: ưu tiên nhóm chi tiêu thật (categoryTags),
 // chưa có thì lấy theo khẩu vị đầu tiên của bài.
@@ -351,41 +340,16 @@ function LessonDetail({
 
 export default function LessonsPage() {
   const [month] = useState<string>(() => currentMonth());
-  const [tasteType, setTasteType] = useState<SpendingType>(DEFAULT_TASTE_TYPE);
+  const tasteType = useOutletContext<SpendingType>();
   const [query, setQuery] = useState("");
   const [params, setParams] = useSearchParams();
   const selectedLessonId = params.get("bai");
   const [busyLessonId, setBusyLessonId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Đọc khẩu vị đã lưu một lần lúc mở trang; chưa khảo sát thì dùng Cân bằng.
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const profile = await getSavedProfile();
-        if (active && profile) {
-          setTasteType(profile.type);
-        }
-      } catch {
-        // Không đọc được hồ sơ thì giữ khẩu vị mặc định
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Ngân sách + chi tiêu tháng này và tiến độ học bài. useLiveQuery tự cập
-  // nhật khi bảng lessonProgress đổi sau thao tác đánh dấu đã học.
-  const data = useLiveQuery(async () => {
-    const [budget, expenses, completedIds] = await Promise.all([
-      getBudget(month),
-      db.expenses.toArray(),
-      getCompletedLessonIds(),
-    ]);
-    return { budget, expenses, completedIds };
-  }, [month]);
+  // Đánh dấu đã học chỉ cần cập nhật tiến độ, không đọc lại khoản chi.
+  const data = useLiveQuery(() => getBudgetWithExpenses(month), [month]);
+  const completedIds = useLiveQuery(() => getCompletedLessonIds());
 
   const overBudgetCategories = useMemo<Category[]>(() => {
     if (data === undefined) return [];
@@ -399,20 +363,19 @@ export default function LessonsPage() {
       .map((item) => item.category);
   }, [data, tasteType]);
 
-  const completedIds = data?.completedIds;
   const completedSet = useMemo(
     () => new Set<string>(completedIds ?? []),
     [completedIds],
   );
 
   const recommendations = useMemo<LessonRecommendation[]>(() => {
-    if (completedIds === undefined) return [];
+    if (data === undefined || completedIds === undefined) return [];
     return recommendLessons(LESSONS, {
       tasteType,
       overBudgetCategories,
       completedLessonIds: completedIds,
     });
-  }, [tasteType, overBudgetCategories, completedIds]);
+  }, [data, tasteType, overBudgetCategories, completedIds]);
 
   const trimmedQuery = query.trim();
   const hasQuery = trimmedQuery !== "";
@@ -421,7 +384,7 @@ export default function LessonsPage() {
   const visibleRecommendations = useMemo<LessonRecommendation[]>(() => {
     if (!hasQuery) return recommendations;
     const matchedIds = new Set(
-      searchLessons(LESSONS, trimmedQuery).map((lesson) => lesson.id),
+      searchLessons(trimmedQuery).map((lesson) => lesson.id),
     );
     return recommendations.filter((item) => matchedIds.has(item.lesson.id));
   }, [hasQuery, recommendations, trimmedQuery]);
@@ -546,7 +509,7 @@ export default function LessonsPage() {
         </div>
       )}
 
-      {data === undefined ? (
+      {data === undefined || completedIds === undefined ? (
         <p
           role="status"
           className="text-body-md text-on-surface-variant font-normal"

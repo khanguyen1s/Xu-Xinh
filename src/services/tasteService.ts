@@ -98,7 +98,7 @@ export function classifyTaste(answers: TasteAnswers): TasteResult {
   return buildResult(type, score);
 }
 
-// Người bỏ qua khảo sát dùng mức Cân bằng (Plan.md §4)
+// Mức dự phòng cho các lời gọi cũ chưa truyền lựa chọn.
 export const DEFAULT_TASTE_TYPE: SpendingType = "balanced";
 
 // Lưu kết quả khảo sát vào bảng profile (id luôn là "me") và trả kết quả
@@ -115,30 +115,39 @@ export async function saveTasteSurvey(
   return result;
 }
 
-// Bỏ qua khảo sát: lưu khẩu vị mặc định Cân bằng với answers rỗng
-export async function skipTasteSurvey(): Promise<TasteResult> {
-  const result = buildResult(DEFAULT_TASTE_TYPE, null);
+// Khi bỏ qua khảo sát, chỉ lưu lựa chọn, không tự tạo điểm.
+export async function skipTasteSurvey(
+  type: SpendingType = DEFAULT_TASTE_TYPE,
+): Promise<TasteResult> {
+  const result = buildResult(type, null);
   await db.profile.put({
     id: "me",
     answers: {},
-    type: result.type,
+    type,
     updatedAt: new Date().toISOString(),
   });
   return result;
+}
+
+// Cài đặt chỉ thay khẩu vị, giữ nguyên các câu trả lời khảo sát đã có.
+export async function updateTastePreference(type: SpendingType): Promise<void> {
+  const updated = await db.profile.update("me", {
+    type,
+    updatedAt: new Date().toISOString(),
+  });
+  if (!updated) throw new Error("Không tìm thấy hồ sơ chi tiêu.");
 }
 
 export async function getSavedProfile(): Promise<Profile | null> {
   return (await db.profile.get("me")) ?? null;
 }
 
-// Dựng kết quả hiển thị từ profile đã lưu (type lấy từ DB, điểm chấm lại
-// từ answers; profile bỏ qua khảo sát thì score = null)
+// Chỉ hiển thị điểm khi nó phản ánh đúng khẩu vị hiện tại.
 export function tasteResultFromProfile(profile: Profile): TasteResult {
   try {
-    return buildResult(
-      profile.type,
-      classifyTaste(profile.answers as TasteAnswers).score,
-    );
+    const survey = classifyTaste(profile.answers as TasteAnswers);
+    if (survey.type === profile.type) return survey;
+    return buildResult(profile.type, null);
   } catch {
     return buildResult(profile.type, null);
   }

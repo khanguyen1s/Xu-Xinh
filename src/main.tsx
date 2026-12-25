@@ -10,7 +10,7 @@ import { RouteHydrateFallback } from "./components/RouteHydrateFallback.tsx";
 z.config({ jitless: true });
 
 // Lazy-load từng màn hình bằng thuộc tính `lazy` của data router:
-// chunk chỉ tải khi điều hướng tới route (recharts nằm riêng ở Tổng quan).
+// chunk chỉ tải khi điều hướng tới route (biểu đồ tải riêng khi cần).
 const router = createBrowserRouter([
   {
     element: <AppShell />,

@@ -1,8 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { db, type Profile } from "../utils/db.ts";
 import {
   LIKERT_OPTIONS,
   SURVEY_QUESTIONS,
   classifyTaste,
+  skipTasteSurvey,
+  updateTastePreference,
+  tasteResultFromProfile,
   type TasteAnswers,
 } from "./tasteService.ts";
 
@@ -103,5 +107,61 @@ describe("classifyTaste", () => {
     expect(() => classifyTaste(answers)).toThrow(
       "Đáp án không hợp lệ cho câu hỏi q1",
     );
+  });
+});
+
+describe("Tự chọn khẩu vị", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each(["saving", "balanced", "relaxed"] as const)(
+    "lưu %s khi bỏ qua và không tạo điểm khảo sát",
+    async (type) => {
+      const put = vi.spyOn(db.profile, "put").mockResolvedValue("me");
+      const result = await skipTasteSurvey(type);
+      expect(result).toMatchObject({ type, score: null });
+      expect(put).toHaveBeenCalledWith({
+        id: "me",
+        type,
+        answers: {},
+        updatedAt: expect.any(String),
+      });
+    },
+  );
+
+  it("Cài đặt chỉ cập nhật loại và thời gian, giữ lại câu trả lời", async () => {
+    const update = vi.spyOn(db.profile, "update").mockResolvedValue(1);
+    await updateTastePreference("relaxed");
+    expect(update).toHaveBeenCalledExactlyOnceWith("me", {
+      type: "relaxed",
+      updatedAt: expect.any(String),
+    });
+  });
+
+  it("không báo đã lưu nếu hồ sơ vừa bị xóa", async () => {
+    vi.spyOn(db.profile, "update").mockResolvedValue(0);
+    await expect(updateTastePreference("saving")).rejects.toThrow("hồ sơ");
+  });
+
+  it("không ghép điểm cũ với mức mới không tương ứng", () => {
+    const profile: Profile = {
+      id: "me",
+      type: "relaxed",
+      answers: cases[0].answers,
+      updatedAt: new Date().toISOString(),
+    };
+    expect(tasteResultFromProfile(profile)).toMatchObject({
+      type: "relaxed",
+      score: null,
+      savingRatePercent: 10,
+      warningThresholdPercent: 70,
+    });
+    expect(tasteResultFromProfile({ ...profile, type: "saving" }).score).toBe(
+      8,
+    );
+    expect(
+      tasteResultFromProfile({ ...profile, answers: {} }).score,
+    ).toBeNull();
   });
 });

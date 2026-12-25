@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Category, SpendingType } from "../utils/db.ts";
 import {
+  createLessonSearch,
   priorityLessonForTaste,
   recommendLessons,
   searchLessons,
@@ -379,5 +380,32 @@ describe("searchLessons", () => {
     expect(
       searchLessons(FIXTURES, "quy tac bo dong").map((lesson) => lesson.id),
     ).toEqual([LESSON_RELAXED.id]);
+  });
+});
+
+describe("createLessonSearch", () => {
+  it("tái sử dụng nội dung nhưng giữ thứ tự và kết quả riêng cho mỗi lần gõ", () => {
+    const lessons = [LESSON_RELAXED, LESSON_BALANCED, LESSON_FOOD];
+    const search = createLessonSearch(lessons);
+    expect(search("   ")).toEqual(lessons);
+    expect(search("quy")).toEqual([LESSON_RELAXED, LESSON_BALANCED]);
+    expect(search("QUY tắc 50")).toEqual([LESSON_BALANCED]);
+    expect(search("...")).toEqual([]);
+    expect(search("danh sach")).toEqual([LESSON_FOOD]);
+    expect(search("")).not.toBe(lessons);
+  });
+
+  it("tìm theo chủ đề và nguồn, không dùng nhầm dữ liệu giữa hai danh sách", () => {
+    const lesson = makeLesson({
+      id: "test",
+      title: "Tiền",
+      topic: "Đầu tư",
+      sourceTitle: "Tài liệu ABC",
+    });
+    const search = createLessonSearch([lesson]);
+    expect(search("abc dau tu")).toEqual([lesson]);
+    expect(createLessonSearch([{ ...lesson, topic: "Vay" }])("dau tu")).toEqual(
+      [],
+    );
   });
 });

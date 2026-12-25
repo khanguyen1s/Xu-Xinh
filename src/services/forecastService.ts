@@ -50,6 +50,8 @@ export function daysInMonth(month: string): number {
   return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
 }
 
+export type CategoryTotals = Readonly<Record<Category, number>>;
+
 function emptyCategoryTotals(): Record<Category, number> {
   const totals = {} as Record<Category, number>;
   for (const category of CATEGORIES) {
@@ -76,16 +78,20 @@ export function sumByCategory(
   return totals;
 }
 
-// Tổng chi tiêu tháng = tổng các nhóm được tính (bằng tổng các giá trị của
-// sumByCategory).
+// Dùng được cả với số liệu ngân sách có chứa khoản tiết kiệm.
+export function spendingFromTotals(totals: CategoryTotals): number {
+  return CATEGORIES.reduce(
+    (sum, category) =>
+      isCountedInTotals(category) ? sum + totals[category] : sum,
+    0,
+  );
+}
+
 export function totalSpending(
   expenses: readonly ExpenseLike[],
   month: string,
 ): number {
-  return Object.values(sumByCategory(expenses, month)).reduce(
-    (sum, amount) => sum + amount,
-    0,
-  );
+  return spendingFromTotals(sumByCategory(expenses, month));
 }
 
 export interface ForecastResult {

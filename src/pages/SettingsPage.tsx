@@ -1,6 +1,21 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Link, useOutletContext } from "react-router";
+import { TasteOptions } from "../components/TasteOptions.tsx";
+import { GeminiKeyField } from "../components/GeminiKeyField.tsx";
+import {
+  TASTE_PROFILES,
+  updateTastePreference,
+} from "../services/tasteService.ts";
+import type { SpendingType } from "../utils/db.ts";
 import { Download, Trash2, Upload } from "lucide-react";
-import { clearKey, hasKey, hasLegacyKey, saveKey } from "../services/apiKey.ts";
+import {
+  clearKey,
+  getKey,
+  getKeyStorage,
+  hasLegacyKey,
+  saveKey,
+  geminiKeyError,
+} from "../services/apiKey.ts";
 import {
   buildBackup,
   clearAllData,
@@ -8,7 +23,6 @@ import {
 } from "../services/backupService.ts";
 import { LogoMark } from "../components/ui/Logo.tsx";
 import { Button } from "../components/ui/Button.tsx";
-import { InputField } from "../components/ui/InputField.tsx";
 import { Body, Display, Title } from "../components/ui/Typography.tsx";
 
 // Trang Cài đặt theo Stitch (project 6161199684367079146): bố cục thẻ bento
@@ -19,46 +33,104 @@ import { Body, Display, Title } from "../components/ui/Typography.tsx";
 // (không đặt banner trong từng phần).
 
 export default function SettingsPage() {
+  const tasteType = useOutletContext<SpendingType>();
   const [geminiInput, setGeminiInput] = useState("");
+  const editingKey = geminiInput.length > 0;
   const [legacy, setLegacy] = useState(() => hasLegacyKey());
-  const [hasGemini, setHasGemini] = useState(() => hasKey());
+  const [keyStorage, setKeyStorage] = useState(getKeyStorage);
+  const hasGemini = keyStorage !== null;
+  const [remember, setRemember] = useState(keyStorage === "localStorage");
+  const [keyError, setKeyError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const canMaskKey =
-    typeof CSS !== "undefined" && CSS.supports("-webkit-text-security", "disc");
+  async function handleTasteChange(type: SpendingType) {
+    if (busy || type === tasteType) return;
+    setBusy(true);
+    setMessage(null);
+    setError(null);
+    try {
+      await updateTastePreference(type);
+      setMessage(`Đã đổi khẩu vị sang ${TASTE_PROFILES[type].label}.`);
+    } catch {
+      setError("Không lưu được khẩu vị. Vui lòng thử lại.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Đồng bộ trạng thái khi người dùng bật hoặc xóa khóa ở thẻ khác.
+  useEffect(() => {
+    function syncStorage() {
+      const current = getKeyStorage();
+      setKeyStorage(current);
+      if (!editingKey && current !== keyStorage)
+        setRemember(current === "localStorage");
+      setLegacy(hasLegacyKey());
+    }
+    window.addEventListener("storage", syncStorage);
+    return () => window.removeEventListener("storage", syncStorage);
+  }, [editingKey, keyStorage]);
+
+  function refreshGemini() {
+    const current = getKeyStorage();
+    setKeyStorage(current);
+    setRemember(current === "localStorage");
+    setLegacy(hasLegacyKey());
+    setKeyError(null);
+  }
 
   function handleSaveGemini() {
-    if (!geminiInput.trim()) {
-      setError("Chưa nhập Gemini API key.");
-      setMessage(null);
+    setMessage(null);
+    setError(null);
+    const problem = geminiKeyError(geminiInput);
+    if (problem) {
+      setKeyError(problem);
       return;
     }
-    const key = geminiInput.trim();
-    if (!/^[!-~]+$/.test(key) || key.includes("://")) {
-      setError("Chỉ nhập API key, không kèm đường dẫn hay khoảng trắng.");
-      setMessage(null);
+    if (!saveKey(geminiInput, remember)) {
+      setKeyError(
+        "Không lưu được khóa. Hãy kiểm tra quyền lưu trữ của trình duyệt.",
+      );
       return;
     }
-    updateGemini(saveKey(key));
+    setGeminiInput("");
+    refreshGemini();
+    setMessage("Đã bật Gemini.");
+  }
+
+  function handleRememberChange(next: boolean) {
+    setMessage(null);
+    setError(null);
+    setKeyError(null);
+    // Chỉ chuyển khóa đang dùng. Khóa đang nhập cần bấm Bật Gemini để áp dụng.
+    if (hasGemini && !editingKey) {
+      const current = getKey();
+      if (!current || !saveKey(current, next)) {
+        refreshGemini();
+        setKeyError(
+          "Không đổi được cách lưu khóa. Hãy kiểm tra quyền lưu trữ của trình duyệt.",
+        );
+        return;
+      }
+      refreshGemini();
+      return;
+    }
+    setRemember(next);
   }
 
   function handleClearGemini() {
-    updateGemini(clearKey());
-  }
-
-  function updateGemini(cleared: boolean) {
-    setLegacy(hasLegacyKey());
+    const cleared = clearKey();
     setGeminiInput("");
-    setHasGemini(hasKey());
+    refreshGemini();
+    setMessage(cleared ? "Đã xóa khóa và tắt Gemini." : null);
     setError(
-      cleared ? null : "Không thể xóa hết bản lưu cũ trong trình duyệt.",
-    );
-    setMessage(
-      hasKey() ? "Đã bật Gemini cho lần mở trang này." : "Đã tắt Gemini.",
+      cleared
+        ? null
+        : "Không thể xóa hết khóa. Hãy kiểm tra quyền lưu trữ của trình duyệt.",
     );
   }
 
@@ -120,15 +192,14 @@ export default function SettingsPage() {
     try {
       const { keysCleared } = await clearAllData();
       setGeminiInput("");
-      setHasGemini(false);
-      setLegacy(hasLegacyKey());
+      refreshGemini();
       if (keysCleared) {
         setMessage(
           "Đã xóa dữ liệu Xu Xinh và API key trên trình duyệt này. Gemini đã tắt.",
         );
       } else {
         setError(
-          "Đã xóa dữ liệu và tắt Gemini, nhưng trình duyệt chặn xóa khóa cũ. Hãy kiểm tra quyền lưu trữ và thử lại.",
+          "Đã xóa dữ liệu, nhưng trình duyệt chặn xóa khóa API. Hãy kiểm tra quyền lưu trữ và thử lại.",
         );
       }
     } catch {
@@ -167,7 +238,33 @@ export default function SettingsPage() {
       )}
 
       <div className="mt-gutter-lg gap-gutter-lg flex flex-col">
-        {/* Thẻ 1 — API key cho AI phân loại (chỉ Gemini) */}
+        <section
+          aria-labelledby="taste-title"
+          className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Title as="h2" id="taste-title">
+              Khẩu vị chi tiêu
+            </Title>
+            <Link
+              className="text-label-lg text-primary font-medium underline underline-offset-4"
+              to="/survey"
+            >
+              Xem chi tiết
+            </Link>
+          </div>
+          <Body>
+            Chọn một mức để cập nhật ngay gợi ý tiết kiệm, cảnh báo ngân sách và
+            bài học.
+          </Body>
+          <TasteOptions
+            current={tasteType}
+            disabled={busy}
+            onChoose={handleTasteChange}
+          />
+        </section>
+
+        {/* API key cho AI phân loại (chỉ Gemini) */}
         <section
           aria-labelledby="gemini-title"
           className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
@@ -176,9 +273,10 @@ export default function SettingsPage() {
             Gemini API key
           </Title>
           <Body>
-            {hasGemini ? "Gemini đang bật. " : "Gemini chưa bật. "}
-            Khóa chỉ nằm trong bộ nhớ đến khi bạn tải lại hoặc đóng trang. Khi
-            bật Gemini, ứng dụng gửi mô tả khoản chi cho Google để phân loại.
+            {hasGemini
+              ? "Gemini đang bật. Nhập khóa mới để thay thế. "
+              : "Gemini chưa bật. "}
+            Khi bật Gemini, Xu Xinh gửi mô tả khoản chi cho Google để phân loại.
           </Body>
           {legacy && (
             <Body>
@@ -186,33 +284,20 @@ export default function SettingsPage() {
               Xoá key hoặc bật khóa mới để xóa bản cũ.
             </Body>
           )}
-          <InputField
-            label="Gemini API key"
-            disabled={busy}
-            type={canMaskKey ? "text" : "password"}
-            className={canMaskKey ? "[-webkit-text-security:disc]" : undefined}
-            autoComplete="off"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
+          <GeminiKeyField
             value={geminiInput}
-            onChange={(event) => {
-              setGeminiInput(event.currentTarget.value);
+            disabled={busy}
+            error={keyError}
+            remember={remember}
+            onRememberChange={handleRememberChange}
+            onChange={(value) => {
+              setGeminiInput(value);
+              if (!value && hasGemini)
+                setRemember(keyStorage === "localStorage");
+              setKeyError(null);
               setError(null);
               setMessage(null);
             }}
-            onCopy={(event) => event.preventDefault()}
-            onCut={(event) => event.preventDefault()}
-            onDragStart={(event) => event.preventDefault()}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setGeminiInput("");
-            }}
-            placeholder="Nhập hoặc dán Gemini API key"
-            hint={
-              geminiInput.trim()
-                ? "Đã nhận khóa. Nhấn Bật Gemini để sử dụng."
-                : "Nhập hoặc dán khóa bằng Ctrl+V."
-            }
           />
           <div className="gap-gutter-sm flex flex-wrap items-center">
             <Button

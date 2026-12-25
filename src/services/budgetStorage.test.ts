@@ -1,11 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ZodError } from "zod";
-import type { Budget } from "../utils/db.ts";
-import { deleteBudget, getBudget, saveBudget } from "./budgetStorage.ts";
-
-// Node không có IndexedDB nên chỉ kiểm tra các ca validate-first: lỗi nhập
-// liệu phải ném ZodError trước khi chạm Dexie. Các ca ghi DB thành công
-// không chạy được ở đây.
+import { db, type Budget, type Expense } from "../utils/db.ts";
+import {
+  deleteBudget,
+  getBudget,
+  getBudgetWithExpenses,
+  listFixedExpenses,
+  saveBudget,
+  selectFixedExpenses,
+} from "./budgetStorage.ts";
+import * as expenseStorage from "./expenseStorage.ts";
 
 const VALID_BUDGET: Budget = {
   month: "2026-12",
@@ -71,4 +75,63 @@ describe("deleteBudget — validate tháng trước khi xoá DB", () => {
       await expect(deleteBudget(month)).rejects.toThrow(MONTH_PATTERN);
     },
   );
+});
+
+describe("Khoản chi theo ngân sách tháng", () => {
+  const fixed: Expense = {
+    id: 1,
+    description: "Tiền trọ",
+    category: "Nhà ở & Tiện ích",
+    amount: 1_500_000,
+    date: "2026-12-01",
+    isFixed: true,
+    source: "user",
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("không đọc khoản chi khi tháng chưa có ngân sách", async () => {
+    vi.spyOn(db.budgets, "get").mockResolvedValue(undefined);
+    const list = vi.spyOn(expenseStorage, "listExpenses");
+    await expect(getBudgetWithExpenses("2026-12")).resolves.toEqual({
+      budget: null,
+      expenses: [],
+    });
+    expect(list).not.toHaveBeenCalled();
+  });
+
+  it("chỉ đọc một lần đúng tháng khi đã có ngân sách", async () => {
+    vi.spyOn(db.budgets, "get").mockResolvedValue(VALID_BUDGET);
+    const list = vi
+      .spyOn(expenseStorage, "listExpenses")
+      .mockResolvedValue([fixed]);
+    const data = await getBudgetWithExpenses("2026-12");
+    expect(data).toEqual({ budget: VALID_BUDGET, expenses: [fixed] });
+    expect(selectFixedExpenses(data.expenses)).toEqual([fixed]);
+    expect(list).toHaveBeenCalledExactlyOnceWith("2026-12");
+  });
+
+  it("lọc khoản cố định theo tiền giảm dần, cùng tiền theo id tăng dần", () => {
+    const expenses: Expense[] = [
+      { ...fixed, id: 7, isFixed: false },
+      { ...fixed, id: 6, category: "Tiết kiệm & Đầu tư" },
+      { ...fixed, id: 5, category: "Thanh toán nợ / Trả sau" },
+      { ...fixed, id: 4, date: "2026-12-31" },
+      { ...fixed, id: 3, amount: 2_000_000 },
+      { ...fixed, id: 2, amount: 50_000 },
+      fixed,
+    ];
+    expect(selectFixedExpenses(expenses).map((item) => item.id)).toEqual([
+      3, 1, 4, 2,
+    ]);
+    expect(expenses.map((item) => item.id)).toEqual([7, 6, 5, 4, 3, 2, 1]);
+  });
+
+  it("vẫn kiểm tra tháng trước khi truy vấn khoản cố định", async () => {
+    const list = vi.spyOn(expenseStorage, "listExpenses");
+    await expect(listFixedExpenses("2026-13")).rejects.toThrow(MONTH_PATTERN);
+    expect(list).not.toHaveBeenCalled();
+  });
 });

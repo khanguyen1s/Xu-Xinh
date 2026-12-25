@@ -1,7 +1,8 @@
 import { budgetSchema } from "../schema/budget.ts";
 import { monthSchema } from "../schema/common.ts";
 import { db, type Budget, type Expense } from "../utils/db.ts";
-import { isCountedInTotals, monthOf } from "./forecastService.ts";
+import { listExpenses } from "./expenseStorage.ts";
+import { isCountedInTotals } from "./forecastService.ts";
 
 // Lớp đọc/ghi ngân sách mỏng trên Dexie. Mọi hàm validate trước khi chạm DB
 // để lỗi nhập liệu (tháng sai dạng, số tiền âm...) ném ngay với thông báo
@@ -23,20 +24,22 @@ export async function deleteBudget(month: string): Promise<void> {
   await db.budgets.delete(parsedMonth);
 }
 
-// Khoản cố định của một tháng: đúng tháng, được đánh dấu isFixed và thuộc nhóm
-// được cộng vào tổng (bỏ "Tiết kiệm & Đầu tư" và "Thanh toán nợ / Trả sau").
-// Sắp xếp số tiền giảm dần để khoản lớn nhất lên trước.
-// Bảng chỉ có vài trăm dòng nên đọc toàn bộ rồi lọc rõ ràng hơn là thêm index
-// phức hợp — IndexedDB cũng không index được cờ boolean isFixed.
+// Trang Ngân sách và Bài học chỉ cần khoản chi khi đã có ngân sách.
+export async function getBudgetWithExpenses(month: string) {
+  const budget = await getBudget(month);
+  const expenses = budget ? await listExpenses(month) : [];
+  return { budget, expenses };
+}
+
+// Dùng lại danh sách tháng đã đọc. Khi bằng tiền, giữ thứ tự id tăng
+// như trước đây khi đọc bảng theo khoá chính.
+export function selectFixedExpenses(expenses: readonly Expense[]): Expense[] {
+  return expenses
+    .filter((expense) => expense.isFixed && isCountedInTotals(expense.category))
+    .sort((a, b) => b.amount - a.amount || a.id - b.id);
+}
+
 export async function listFixedExpenses(month: string): Promise<Expense[]> {
   const parsedMonth = monthSchema.parse(month);
-  const all = await db.expenses.toArray();
-  return all
-    .filter(
-      (expense) =>
-        monthOf(expense.date) === parsedMonth &&
-        expense.isFixed &&
-        isCountedInTotals(expense.category),
-    )
-    .sort((a, b) => b.amount - a.amount);
+  return selectFixedExpenses(await listExpenses(parsedMonth));
 }

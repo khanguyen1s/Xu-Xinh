@@ -5,20 +5,7 @@ import { classifyExpense, recordCorrection } from "./classificationService.ts";
 
 const NOT_FOUND_MESSAGE = "Không tìm thấy khoản chi";
 
-// Danh sách khoản chi của một tháng "YYYY-MM": lọc theo tiền tố ngày, sắp xếp
-// ngày giảm dần rồi id giảm dần (khoản thêm sau cùng trong ngày lên trước).
-// Bảng có index `date`, nhưng truy vấn tiền tố theo tháng cần dựng khoảng
-// [YYYY-MM-01, tháng sau) hoặc where("date").startsWith(month) — ở quy mô vài
-// trăm khoản, đọc toàn bộ rồi lọc rõ ràng hơn và không đáng thêm độ phức tạp.
-export async function listExpenses(month: string): Promise<Expense[]> {
-  const all = await db.expenses.toArray();
-  return all
-    .filter((expense) => expense.date.startsWith(month))
-    .sort((a, b) => {
-      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
-      return b.id - a.id;
-    });
-}
+export { listExpenses } from "./expenseStorage.ts";
 
 // Thêm khoản chi: validate trước khi chạm DB hay gọi AI để lỗi nhập liệu
 // (mô tả rỗng, số tiền âm...) ném ngay, không tốn lượt phân loại.

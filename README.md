@@ -8,12 +8,12 @@ Xu Xinh là web quản lý chi tiêu kèm giáo dục tài chính cho sinh viên
 
 | Phần               | Trạng thái                                    | Ghi chú                                                                                           |
 | ------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Khảo sát khẩu vị   | Đã có                                         | 8 câu Likert 1–5, ra 3 kiểu Tiết kiệm / Cân bằng / Thoải mái; bỏ qua được, mặc định Cân bằng      |
+| Khảo sát khẩu vị   | Đã có                                         | Trả lời 8 câu hoặc bỏ qua để tự chọn Tiết kiệm, Cân bằng hay Thoải mái. Đổi mức trong Cài đặt. |
 | Quản lý khoản chi  | Đã có                                         | Thêm/sửa/xoá, phân loại 3 tầng: sửa của người dùng → Gemini → từ điển từ khóa (Groq đã bỏ)        |
 | Ngân sách          | Đã có                                         | Hạn mức theo tháng và theo từng nhóm cấp 2, đánh dấu khoản cố định                                |
 | Tổng quan          | Đã có                                         | Tổng chi, biểu đồ theo nhóm (Recharts), dự báo cuối tháng, cảnh báo ngưỡng                        |
 | Bài học            | Đã có                                         | Hiện có 1 bài mẫu "Quy tắc 50/30/20"; 10–15 bài còn lại chờ thành viên D bổ sung vào seam bài học |
-| Cài đặt và sao lưu | Đã có                                         | Nhập/xoá API key, xuất và nhập file sao lưu JSON, xoá toàn bộ dữ liệu                             |
+| Cài đặt và sao lưu | Đã có                                         | Đổi khẩu vị, bật hoặc tắt Gemini, xuất và nhập bản sao lưu JSON, xoá toàn bộ dữ liệu.           |
 
 ## Chạy thử
 
@@ -35,9 +35,10 @@ npm run dev
 ## Dữ liệu và AI
 
 - **Lưu trữ cục bộ:** IndexedDB qua Dexie, schema v2 gồm `expenses`, `budgets`, `corrections`, `profile`, `lessonProgress`. Mỗi trình duyệt một bộ dữ liệu riêng — không backend, không đăng nhập, không đồng bộ giữa thiết bị.
-- **API key:** người dùng tự nhập Gemini key ở trang Cài đặt. Mặc định chỉ lưu trong `sessionStorage`; chỉ ghi vào `localStorage` khi chọn "Ghi nhớ". Luôn có nút xoá key.
+- **Khẩu vị chi tiêu** — Chọn **Bỏ qua** ở đầu hoặc giữa khảo sát để tự chọn một trong ba mức. Bạn có thể đổi mức ở **Cài đặt → Khẩu vị chi tiêu**. Xu Xinh giữ lại câu trả lời khi đổi mức trong Cài đặt và cập nhật gợi ý tiết kiệm, ngưỡng cảnh báo cùng bài học.
+- **Gemini API key** — Sau khi tự chọn khẩu vị, bạn có thể nhập khóa hoặc chọn **Bỏ qua** để tiếp tục. Bạn cũng có thể bật hoặc tắt Gemini trong **Cài đặt**. Mặc định, khóa được giữ tạm trong `sessionStorage` của thẻ hiện tại và vẫn dùng được khi tải lại trang. Chỉ khi bật **Ghi nhớ trên thiết bị này**, Xu Xinh mới lưu khóa vào `localStorage`. Tắt ghi nhớ trong **Cài đặt** để chuyển khóa đang dùng về bộ nhớ tạm. Xu Xinh không mã hóa khóa, nên hãy khóa màn hình điện thoại và tránh ghi nhớ khóa trên thiết bị dùng chung. Khi bật Gemini, Xu Xinh gửi mô tả khoản chi cho Google để phân loại.
 - **Khi không có AI:** không có key, mất mạng, timeout hay kết quả sai định dạng thì web tự chuyển sang quy tắc từ khóa; không khớp gì thì xếp vào "Khác". Khoản chi do người dùng sửa nhóm được ưu tiên trước cả AI.
-- **Sao lưu:** file JSON chỉ chứa 4 bảng dữ liệu, **không chứa API key**. File nhập được kiểm tra định dạng và giới hạn 2 MiB trước khi ghi đè dữ liệu hiện có.
+- **Sao lưu:** file JSON chỉ chứa 5 bảng dữ liệu, **không chứa API key**. File nhập được kiểm tra định dạng và giới hạn 2 MiB trước khi ghi đè dữ liệu hiện có.
 
 ## Cấu trúc `src/`
 

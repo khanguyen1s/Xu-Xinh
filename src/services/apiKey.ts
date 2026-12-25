@@ -1,38 +1,90 @@
-// Chỉ giữ khóa đang dùng trong bộ nhớ của trang.
+// Tên mới để không tự kích hoạt khóa cũ khi chưa có sự đồng ý.
+const keyName = "xuxinh.geminiKey.v2";
 const legacyName = "xuxinh.geminiKey";
-let activeKey: string | null = null;
-export const getKey = () => activeKey;
-export const hasKey = () => activeKey !== null;
-
 const stores = ["sessionStorage", "localStorage"] as const;
+type KeyStore = (typeof stores)[number];
+
+function readStoredKey(store: KeyStore, name: string) {
+  try {
+    return globalThis[store].getItem(name);
+  } catch {
+    // Trình duyệt có thể chặn riêng từng loại bộ nhớ.
+    return null;
+  }
+}
+
+function readKey() {
+  for (const store of stores) {
+    const key = readStoredKey(store, keyName)?.trim();
+    if (key) return { key, store };
+  }
+  return null;
+}
+
+export const getKey = () => readKey()?.key ?? null;
+export const getKeyStorage = () => readKey()?.store ?? null;
+export const hasKey = () => readKey() !== null;
 
 export function hasLegacyKey() {
-  return stores.some((store) => {
-    try {
-      return globalThis[store].getItem(legacyName) !== null;
-    } catch {
-      return false;
-    }
-  });
+  return stores.some((store) => readStoredKey(store, legacyName) !== null);
+}
+
+function removeStoredKey(store: KeyStore, name: string) {
+  try {
+    globalThis[store].removeItem(name);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function clearKey() {
-  activeKey = null;
   let cleared = true;
   for (const store of stores) {
-    try {
-      globalThis[store].removeItem(legacyName);
-    } catch {
-      cleared = false;
-    }
+    if (!removeStoredKey(store, keyName)) cleared = false;
+    if (!removeStoredKey(store, legacyName)) cleared = false;
   }
   return cleared;
 }
 
-export function saveKey(key: string) {
-  const cleared = clearKey();
-  activeKey = key.trim() || null;
-  return cleared;
+// Chỉ kiểm tra định dạng tại chỗ. Nhập khóa chưa gửi yêu cầu đến Google.
+export function geminiKeyError(input: string): string | null {
+  const key = input.trim();
+  if (!key) return "Chưa nhập Gemini API key.";
+  if (!/^[!-~]+$/.test(key) || key.includes("://")) {
+    return "Chỉ nhập API key, không kèm đường dẫn hay khoảng trắng.";
+  }
+  return null;
+}
+
+export function saveKey(key: string, remember = false) {
+  const trimmed = key.trim();
+  if (!trimmed) return clearKey();
+  if (geminiKeyError(trimmed)) return false;
+
+  const target = remember ? "localStorage" : "sessionStorage";
+  const other = remember ? "sessionStorage" : "localStorage";
+  for (const store of stores) {
+    if (
+      readStoredKey(store, legacyName) !== null &&
+      !removeStoredKey(store, legacyName)
+    )
+      return false;
+  }
+  try {
+    globalThis[target].setItem(keyName, trimmed);
+  } catch {
+    return false;
+  }
+  // Chỉ bỏ bản đang dùng sau khi ghi thành công, tránh mất khóa khi đổi chế độ.
+  if (
+    readStoredKey(other, keyName) !== null &&
+    !removeStoredKey(other, keyName)
+  ) {
+    removeStoredKey(target, keyName);
+    return false;
+  }
+  return true;
 }
 
 export const clearAllKeys = clearKey;

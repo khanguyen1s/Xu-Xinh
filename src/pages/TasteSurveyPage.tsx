@@ -1,14 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import {
-  ArrowLeft,
-  Compass,
-  PartyPopper,
-  PiggyBank,
-  RotateCcw,
-  Scale,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, Compass, RotateCcw } from "lucide-react";
+import { hasKey } from "../services/apiKey.ts";
+import { GeminiKeyDialog } from "../components/GeminiKeyDialog.tsx";
+import { TasteOptions } from "../components/TasteOptions.tsx";
+import { TASTE_ICONS } from "../components/ui/tasteIcons.ts";
 import {
   LIKERT_OPTIONS,
   SURVEY_QUESTIONS,
@@ -26,12 +22,6 @@ import { Body, Display, Label, Title } from "../components/ui/Typography.tsx";
 import { cn } from "../components/ui/cn.ts";
 import type { SpendingType } from "../utils/db.ts";
 
-const TASTE_ICONS: Record<SpendingType, LucideIcon> = {
-  saving: PiggyBank,
-  balanced: Scale,
-  relaxed: PartyPopper,
-};
-
 export default function TasteSurveyPage() {
   const navigate = useNavigate();
   const [answers, setAnswers] = useState<TasteAnswers>({});
@@ -39,8 +29,11 @@ export default function TasteSurveyPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Wizard theo Stitch: màn Mở đầu -> từng câu một -> kết quả
   const [stage, setStage] = useState<"intro" | "questions">("intro");
+  // Giữ lại bước khảo sát và câu trả lời khi mở rồi quay lại từ màn tự chọn.
+  const [choiceStage, setChoiceStage] = useState<"taste" | "gemini" | null>(
+    null,
+  );
   const [stepIndex, setStepIndex] = useState(0);
 
   // Đã khảo sát trước đó thì hiển thị thẳng kết quả đã lưu
@@ -98,15 +91,26 @@ export default function TasteSurveyPage() {
     }
   }
 
-  async function handleSkip() {
+  function handleSkip() {
+    setError(null);
+    setChoiceStage("taste");
+    window.scrollTo({ top: 0 });
+  }
+
+  function enterApp() {
+    void navigate("/", { replace: true });
+  }
+
+  async function chooseTaste(type: SpendingType) {
+    if (submitting) return;
     setSubmitting(true);
     setError(null);
     try {
-      const tasteResult = await skipTasteSurvey();
-      setResult(tasteResult);
-      window.scrollTo({ top: 0 });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Có lỗi xảy ra");
+      await skipTasteSurvey(type);
+      if (hasKey()) enterApp();
+      else setChoiceStage("gemini");
+    } catch {
+      setError("Không lưu được khẩu vị. Vui lòng thử lại.");
     } finally {
       setSubmitting(false);
     }
@@ -134,7 +138,47 @@ export default function TasteSurveyPage() {
         <LogoHorizontal className="mb-gutter-lg w-44 sm:w-52" />
       </header>
 
-      {!result && stage === "intro" && (
+      {choiceStage && (
+        <section
+          aria-labelledby="choose-taste"
+          className="mx-auto flex max-w-xl flex-col gap-5"
+        >
+          <div className="flex flex-col items-center gap-2 text-center">
+            <Display id="choose-taste" accent="chi tiêu">
+              Chọn khẩu vị
+            </Display>
+            <Body>
+              Chọn mức phù hợp với bạn. Bạn có thể đổi lại trong Cài đặt.
+            </Body>
+          </div>
+          <TasteOptions
+            onChoose={chooseTaste}
+            disabled={submitting || choiceStage === "gemini"}
+          />
+          {error && (
+            <Body role="alert" tone="error">
+              {error}
+            </Body>
+          )}
+          <Button
+            variant="secondary"
+            className="self-center"
+            iconLeft={ArrowLeft}
+            disabled={submitting || choiceStage === "gemini"}
+            onClick={() => {
+              setChoiceStage(null);
+              setError(null);
+            }}
+          >
+            Quay lại
+          </Button>
+          {choiceStage === "gemini" && (
+            <GeminiKeyDialog onContinue={enterApp} />
+          )}
+        </section>
+      )}
+
+      {!result && !choiceStage && stage === "intro" && (
         <section className="gap-gutter-sm flex flex-col items-center text-center">
           <div
             className="bg-primary-soft text-on-primary-soft mb-gutter-xs flex size-16 items-center justify-center rounded-full"
@@ -163,7 +207,7 @@ export default function TasteSurveyPage() {
               Bỏ qua
             </Button>
           </div>
-          <Body>Bỏ qua sẽ dùng mức Cân bằng.</Body>
+          <Body>Bỏ qua khảo sát để tự chọn khẩu vị chi tiêu.</Body>
         </section>
       )}
 
@@ -205,7 +249,7 @@ export default function TasteSurveyPage() {
             </div>
           ) : (
             <Body className="text-center">
-              Bạn đã bỏ qua khảo sát nên app dùng khẩu vị mặc định.
+              Bạn có thể đổi khẩu vị bất cứ lúc nào trong Cài đặt.
             </Body>
           )}
 
@@ -306,7 +350,7 @@ export default function TasteSurveyPage() {
             </Button>
           </div>
         </section>
-      ) : stage === "questions" ? (
+      ) : !choiceStage && stage === "questions" ? (
         <form
           onSubmit={handleSubmit}
           className="mt-section gap-gutter-lg flex flex-col"
@@ -353,58 +397,55 @@ export default function TasteSurveyPage() {
             </div>
           </div>
 
-          {/* Wizard: chỉ hiện câu hỏi của bước hiện tại */}
-          {SURVEY_QUESTIONS.filter((_, index) => index === stepIndex).map(
-            (question, index) => (
-              <fieldset
-                key={question.id}
-                className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
+          {currentQuestion && (
+            <fieldset
+              key={currentQuestion.id}
+              className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
+            >
+              <legend className="sr-only">
+                Câu {stepIndex + 1}: {currentQuestion.text}
+              </legend>
+              <Title as="h3" size="lg" className="text-balance">
+                <span className="text-primary">Câu {stepIndex + 1}:</span>{" "}
+                {currentQuestion.text}
+              </Title>
+              <div
+                role="radiogroup"
+                aria-label={`Câu ${stepIndex + 1}: ${currentQuestion.text}`}
+                className="gap-gutter-xs sm:gap-gutter-sm grid grid-cols-5"
               >
-                <legend className="sr-only">
-                  Câu {index + 1}: {question.text}
-                </legend>
-                <Title as="h3" size="lg" className="text-balance">
-                  <span className="text-primary">Câu {index + 1}:</span>{" "}
-                  {question.text}
-                </Title>
-                <div
-                  role="radiogroup"
-                  aria-label={`Câu ${index + 1}: ${question.text}`}
-                  className="gap-gutter-xs sm:gap-gutter-sm grid grid-cols-5"
-                >
-                  {LIKERT_OPTIONS.map((option) => {
-                    const selected = answers[question.id] === option.value;
-                    return (
-                      <button
-                        key={option.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        onClick={() =>
-                          setAnswers((prev) => ({
-                            ...prev,
-                            [question.id]: option.value,
-                          }))
-                        }
-                        className={cn(
-                          "focus-visible:ring-primary gap-gutter-xs p-gutter-xs sm:p-gutter-sm flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-xl border text-center transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-                          selected
-                            ? "border-primary bg-primary-soft text-on-primary-soft font-medium shadow-sm"
-                            : "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-secondary-container",
-                        )}
-                      >
-                        <span className="text-title-md leading-none font-medium tabular-nums">
-                          {option.value}
-                        </span>
-                        <span className="text-label-md leading-tight">
-                          {option.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            ),
+                {LIKERT_OPTIONS.map((option) => {
+                  const selected = answers[currentQuestion.id] === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() =>
+                        setAnswers((prev) => ({
+                          ...prev,
+                          [currentQuestion.id]: option.value,
+                        }))
+                      }
+                      className={cn(
+                        "focus-visible:ring-primary gap-gutter-xs p-gutter-xs sm:p-gutter-sm flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-xl border text-center transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+                        selected
+                          ? "border-primary bg-primary-soft text-on-primary-soft font-medium shadow-sm"
+                          : "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-secondary-container",
+                      )}
+                    >
+                      <span className="text-title-md leading-none font-medium tabular-nums">
+                        {option.value}
+                      </span>
+                      <span className="text-label-md leading-tight">
+                        {option.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
           )}
 
           {error && (

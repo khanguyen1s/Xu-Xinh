@@ -26,34 +26,51 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it("xóa cả năm bảng, khóa trong bộ nhớ và hai bản lưu cũ", async () => {
-  const session = { removeItem: vi.fn() };
-  const local = { removeItem: vi.fn() };
-  vi.stubGlobal("sessionStorage", session);
+function fakeStorage() {
+  const data = new Map<string, string>();
+  return {
+    setItem: (key: string, value: string) => data.set(key, value),
+    getItem: (key: string) => data.get(key) ?? null,
+    removeItem: vi.fn((key: string) => {
+      data.delete(key);
+    }),
+  };
+}
+
+it.each([false, true])(
+  "xóa cả năm bảng và mọi khóa khi ghi nhớ là %s",
+  async (remember) => {
+    const session = fakeStorage();
+    const local = fakeStorage();
+    vi.stubGlobal("sessionStorage", session);
+    vi.stubGlobal("localStorage", local);
+    expect(saveKey("fake-key", remember)).toBe(true);
+    expect(getKey()).toBe("fake-key");
+    vi.clearAllMocks();
+    expect(await clearAllData()).toEqual({ keysCleared: true });
+    expect(getKey()).toBeNull();
+    for (const store of [session, local]) {
+      expect(store.removeItem).toHaveBeenCalledWith("xuxinh.geminiKey");
+      expect(store.removeItem).toHaveBeenCalledWith("xuxinh.geminiKey.v2");
+    }
+    for (const t of [
+      db.expenses,
+      db.budgets,
+      db.corrections,
+      db.profile,
+      db.lessonProgress,
+    ])
+      expect(t.clear).toHaveBeenCalledOnce();
+  },
+);
+it("vẫn xóa khóa tạm và báo lỗi nếu trình duyệt chặn xóa bản cũ", async () => {
+  const local = fakeStorage();
+  vi.stubGlobal("sessionStorage", fakeStorage());
   vi.stubGlobal("localStorage", local);
-  saveKey("fake-key");
-  vi.clearAllMocks();
-  expect(await clearAllData()).toEqual({ keysCleared: true });
-  expect(getKey()).toBeNull();
-  for (const store of [session, local])
-    expect(store.removeItem).toHaveBeenCalledWith("xuxinh.geminiKey");
-  for (const t of [
-    db.expenses,
-    db.budgets,
-    db.corrections,
-    db.profile,
-    db.lessonProgress,
-  ])
-    expect(t.clear).toHaveBeenCalledOnce();
-});
-it("tắt Gemini và báo lỗi nếu trình duyệt chặn xóa bản cũ", async () => {
-  vi.stubGlobal("sessionStorage", { removeItem: vi.fn() });
-  vi.stubGlobal("localStorage", {
-    removeItem: () => {
-      throw new Error("blocked");
-    },
+  expect(saveKey("fake-key")).toBe(true);
+  local.removeItem.mockImplementation(() => {
+    throw new Error("blocked");
   });
-  saveKey("fake-key");
   expect(await clearAllData()).toEqual({ keysCleared: false });
   expect(getKey()).toBeNull();
 });

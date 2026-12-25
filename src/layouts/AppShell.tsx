@@ -118,7 +118,7 @@ export default function AppShell() {
           </header>
 
           <div className="py-gutter-lg sm:px-page-margin md:pb-gutter-lg px-4 pb-28">
-            <Outlet />
+            <Outlet context={profile.type} />
           </div>
         </div>
       </div>

@@ -3,26 +3,15 @@ import { monthlyUsage } from "../services/budgetService.ts";
 import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { Trash2, X } from "lucide-react";
+import { ExpenseBadges } from "../components/ExpenseBadges.tsx";
+import { CATEGORY_ICONS } from "../components/ui/categoryIcons.ts";
 import {
-  CreditCard,
-  GraduationCap,
-  HeartPulse,
-  House,
-  ListChecks,
-  Motorbike,
-  NotebookPen,
-  PartyPopper,
-  PiggyBank,
-  RefreshCw,
-  Shapes,
-  ShoppingBag,
-  Smartphone,
-  Sparkles,
-  Trash2,
-  Utensils,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+  currentMonth,
+  formatDateLabel,
+  formatVnd,
+  todayIso,
+} from "../utils/format.ts";
 import {
   Body,
   Button,
@@ -33,7 +22,6 @@ import {
   InputField,
   Title,
   Toggle,
-  cn,
 } from "../components/ui/index.ts";
 import { expenseInputSchema } from "../schema/expense.ts";
 import {
@@ -61,99 +49,10 @@ const SOURCE_LABELS: Record<ExpenseSource, string> = {
   user: "nhóm bạn đã sửa trước đó",
 };
 
-const CATEGORY_ICONS: Record<Category, LucideIcon> = {
-  "Nhà ở & Tiện ích": House,
-  "Ăn uống & Nhu yếu phẩm": Utensils,
-  "Di chuyển": Motorbike,
-  "Sức khỏe": HeartPulse,
-  "Học tập": GraduationCap,
-  "Giải trí & Giao lưu": PartyPopper,
-  "Gói đăng ký & Dịch vụ số": Smartphone,
-  "Mua sắm & Phát sinh": ShoppingBag,
-  Khác: Shapes,
-  "Thanh toán nợ / Trả sau": CreditCard,
-  "Tiết kiệm & Đầu tư": PiggyBank,
-};
-
-const BADGE_BASE =
-  "gap-gutter-xs px-gutter-sm py-gutter-xs text-label-md inline-flex items-center rounded-full font-medium";
-
 const SELECT_CLASSES =
   "text-body-md text-on-surface border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm focus:border-primary focus:ring-primary-soft min-h-[44px] w-full rounded-lg border font-normal transition-colors focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
-
-function pad2(value: number): string {
-  return String(value).padStart(2, "0");
-}
-
-// Ngày hôm nay theo lịch địa phương, dạng YYYY-MM-DD (không dùng toISOString vì
-// đó là ngày UTC, có thể lệch sang hôm trước/hôm sau ở Việt Nam).
-function todayIso(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
-}
-
-function currentMonth(): string {
-  return todayIso().slice(0, 7);
-}
-
-function formatAmount(amount: number): string {
-  return `${amount.toLocaleString("vi-VN")}đ`;
-}
-
-function formatDateLabel(date: string): string {
-  const parts = date.split("-");
-  if (parts.length !== 3) return date;
-  return `${parts[2]}/${parts[1]}/${parts[0]}`;
-}
-
-// Badge dựng từ chính dữ liệu khoản chi: isFixed và source là hai trục độc lập
-// (một khoản vừa cố định vừa do AI phân loại sẽ có cả hai badge).
-function ExpenseBadges({ expense }: { expense: Expense }) {
-  return (
-    <>
-      {expense.isFixed && (
-        <span
-          className={cn(BADGE_BASE, "bg-primary-soft text-on-primary-soft")}
-        >
-          <RefreshCw className="size-[14px] shrink-0" aria-hidden="true" />
-          <span>Cố định</span>
-        </span>
-      )}
-      {expense.source === "ai" && (
-        <span
-          className={cn(
-            BADGE_BASE,
-            "bg-surface-container-low text-on-surface-variant",
-          )}
-        >
-          <Sparkles className="size-[14px] shrink-0" aria-hidden="true" />
-          <span>AI</span>
-        </span>
-      )}
-      {expense.source === "rule" && (
-        <span
-          className={cn(
-            BADGE_BASE,
-            "bg-warning-container text-on-warning-container",
-          )}
-        >
-          <ListChecks className="size-[14px] shrink-0" aria-hidden="true" />
-          <span>Quy tắc</span>
-        </span>
-      )}
-      {expense.source === "user" && (
-        <span
-          className={cn(BADGE_BASE, "bg-surface-container text-on-surface")}
-        >
-          <NotebookPen className="size-[14px] shrink-0" aria-hidden="true" />
-          <span>Bạn sửa</span>
-        </span>
-      )}
-    </>
-  );
-}
 
 export default function ExpensesPage() {
   const [month, setMonth] = useState<string>(() => currentMonth());
@@ -556,7 +455,7 @@ export default function ExpensesPage() {
               </span>
             </div>
             <span className="text-title-lg text-on-surface font-medium tabular-nums">
-              {formatAmount(deleteTarget.amount)}
+              {formatVnd(deleteTarget.amount)}
             </span>
           </div>
           <footer className="gap-gutter-sm flex items-center justify-end">
@@ -605,7 +504,7 @@ export default function ExpensesPage() {
               description={expense.description}
               category={expense.category}
               date={formatDateLabel(expense.date)}
-              amount={formatAmount(expense.amount)}
+              amount={formatVnd(expense.amount)}
               icon={CATEGORY_ICONS[expense.category]}
               badges={<ExpenseBadges expense={expense} />}
               onEdit={() => openEditForm(expense)}

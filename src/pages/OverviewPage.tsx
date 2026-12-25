@@ -1,44 +1,30 @@
 import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useOutletContext } from "react-router";
 import {
   ArrowRight,
   ChartColumn,
   CircleAlert,
   CircleCheck,
-  CreditCard,
-  GraduationCap,
-  HeartPulse,
-  House,
   Info,
-  ListChecks,
-  Motorbike,
-  NotebookPen,
-  PartyPopper,
-  PiggyBank,
   Plus,
   ReceiptText,
-  RefreshCw,
-  Shapes,
-  ShoppingBag,
-  Smartphone,
-  Sparkles,
   TrendingUp,
   TriangleAlert,
-  Utensils,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { ExpenseBadges } from "../components/ExpenseBadges.tsx";
+import { CATEGORY_ICONS } from "../components/ui/categoryIcons.ts";
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+  currentMonth,
+  formatDateLabel,
+  formatMonthLabel,
+  formatPercent,
+  formatVnd,
+} from "../utils/format.ts";
+import { listExpenses } from "../services/expenseStorage.ts";
 import {
   Body,
   BudgetRow,
@@ -51,20 +37,17 @@ import {
   cn,
 } from "../components/ui/index.ts";
 import {
-  monthlyUsage,
-  categoryBudgetStatus,
+  usageFromTotals,
+  categoryStatusFromTotals,
   getBudgetStatus,
   type BudgetStatus,
 } from "../services/budgetService.ts";
 import {
   forecastMonth,
   sumByCategory,
-  totalSpending,
+  spendingFromTotals,
+  isCountedInTotals,
 } from "../services/forecastService.ts";
-import {
-  DEFAULT_TASTE_TYPE,
-  getSavedProfile,
-} from "../services/tasteService.ts";
 import {
   CATEGORIES,
   db,
@@ -79,35 +62,14 @@ import {
 // lấy từ service thuần đã kiểm thử (forecastService, budgetService), không tự
 // cộng lại tổng chi hay dự báo ở giao diện.
 
-const VND_FORMATTER = new Intl.NumberFormat("vi-VN");
-const PERCENT_FORMATTER = new Intl.NumberFormat("vi-VN", {
-  maximumFractionDigits: 1,
-});
-const COMPACT_FORMATTER = new Intl.NumberFormat("vi-VN", {
-  maximumFractionDigits: 1,
-});
+// Chỉ tải Recharts khi có chi tiêu để vẽ biểu đồ.
+const CategoryChart = lazy(() => import("../components/CategoryChart.tsx"));
 
 const CARD_BASE =
   "border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-sm";
 
 const BADGE_BASE =
   "gap-gutter-xs px-gutter-sm py-gutter-xs text-label-md inline-flex items-center rounded-full font-medium";
-
-// Icon nhóm chi tiêu (giống ExpensesPage/BudgetPage) cho chip trong danh sách
-// và các hàng khoản chi gần đây.
-const CATEGORY_ICONS: Record<Category, LucideIcon> = {
-  "Nhà ở & Tiện ích": House,
-  "Ăn uống & Nhu yếu phẩm": Utensils,
-  "Di chuyển": Motorbike,
-  "Sức khỏe": HeartPulse,
-  "Học tập": GraduationCap,
-  "Giải trí & Giao lưu": PartyPopper,
-  "Gói đăng ký & Dịch vụ số": Smartphone,
-  "Mua sắm & Phát sinh": ShoppingBag,
-  Khác: Shapes,
-  "Thanh toán nợ / Trả sau": CreditCard,
-  "Tiết kiệm & Đầu tư": PiggyBank,
-};
 
 // Cảnh báo ngân sách dùng icon lấy từ bảng ánh xạ Stitch khi có tên tương ứng;
 // nhóm không có trong bảng thì để BudgetRow tự dùng icon mặc định theo trạng thái.
@@ -118,15 +80,6 @@ const STITCH_CATEGORY_ICONS: Partial<Record<Category, LucideIcon>> = {
   "Giải trí & Giao lưu": STITCH_ICONS.celebration,
   "Học tập": STITCH_ICONS.school,
   "Tiết kiệm & Đầu tư": STITCH_ICONS.savings,
-};
-
-// Nhãn ngắn trên trục X của biểu đồ cột (theo yêu cầu thiết kế).
-const SHORT_CATEGORY_LABELS: Partial<Record<Category, string>> = {
-  "Ăn uống & Nhu yếu phẩm": "Ăn uống",
-  "Nhà ở & Tiện ích": "Nhà ở",
-  "Giải trí & Giao lưu": "Giải trí",
-  "Gói đăng ký & Dịch vụ số": "Đăng ký",
-  "Mua sắm & Phát sinh": "Mua sắm",
 };
 
 const BUDGET_STATUS_VISUALS: Record<
@@ -155,126 +108,6 @@ const BUDGET_STATUS_VISUALS: Record<
 interface OverviewData {
   expenses: Expense[];
   budget: Budget | null;
-  tasteType: SpendingType;
-}
-
-interface CategoryDatum {
-  name: string;
-  fullName: Category;
-  amount: number;
-}
-
-function pad2(value: number): string {
-  return String(value).padStart(2, "0");
-}
-
-// Tháng hiện tại theo lịch địa phương, dạng YYYY-MM.
-function currentMonth(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
-}
-
-// "2026-12" -> "12/2026"
-function formatMonthLabel(month: string): string {
-  return `${month.slice(5, 7)}/${month.slice(0, 4)}`;
-}
-
-function formatVnd(amount: number): string {
-  return `${VND_FORMATTER.format(amount)}đ`;
-}
-
-function formatPercent(part: number, whole: number): string {
-  const percent = whole > 0 ? (part / whole) * 100 : 0;
-  return `${PERCENT_FORMATTER.format(percent)}%`;
-}
-
-// Trục Y gọn: 500000 -> "500k", 1500000 -> "1,5tr", 0 -> "0".
-function formatCompactVnd(value: number): string {
-  if (value >= 1_000_000) {
-    return `${COMPACT_FORMATTER.format(value / 1_000_000)}tr`;
-  }
-  if (value >= 1_000) {
-    return `${COMPACT_FORMATTER.format(value / 1_000)}k`;
-  }
-  return String(value);
-}
-
-function formatDateLabel(date: string): string {
-  const parts = date.split("-");
-  if (parts.length !== 3) return date;
-  return `${parts[2]}/${parts[1]}/${parts[0]}`;
-}
-
-// Badge dựng từ chính dữ liệu khoản chi, giống ExpensesPage: isFixed và source
-// là hai trục độc lập nên một khoản có thể có nhiều badge.
-function ExpenseBadges({ expense }: { expense: Expense }) {
-  return (
-    <>
-      {expense.isFixed && (
-        <span
-          className={cn(BADGE_BASE, "bg-primary-soft text-on-primary-soft")}
-        >
-          <RefreshCw className="size-[14px] shrink-0" aria-hidden="true" />
-          <span>Cố định</span>
-        </span>
-      )}
-      {expense.source === "ai" && (
-        <span
-          className={cn(
-            BADGE_BASE,
-            "bg-surface-container-low text-on-surface-variant",
-          )}
-        >
-          <Sparkles className="size-[14px] shrink-0" aria-hidden="true" />
-          <span>AI</span>
-        </span>
-      )}
-      {expense.source === "rule" && (
-        <span
-          className={cn(
-            BADGE_BASE,
-            "bg-warning-container text-on-warning-container",
-          )}
-        >
-          <ListChecks className="size-[14px] shrink-0" aria-hidden="true" />
-          <span>Quy tắc</span>
-        </span>
-      )}
-      {expense.source === "user" && (
-        <span
-          className={cn(BADGE_BASE, "bg-surface-container text-on-surface")}
-        >
-          <NotebookPen className="size-[14px] shrink-0" aria-hidden="true" />
-          <span>Bạn sửa</span>
-        </span>
-      )}
-    </>
-  );
-}
-
-// Tooltip biểu đồ cột theo token màu của ứng dụng.
-interface CategoryTooltipProps {
-  active?: boolean;
-  payload?: ReadonlyArray<{ payload?: CategoryDatum }>;
-  total: number;
-}
-
-function CategoryTooltip({ active, payload, total }: CategoryTooltipProps) {
-  const datum = payload?.[0]?.payload;
-  if (!active || !datum) return null;
-  return (
-    <div className="border-outline-variant bg-surface-container-lowest gap-gutter-xs p-gutter-sm flex flex-col rounded-lg border shadow-sm">
-      <span className="text-label-md text-on-surface-variant font-medium">
-        {datum.fullName}
-      </span>
-      <span className="text-title-md text-on-surface font-medium tabular-nums">
-        {formatVnd(datum.amount)}
-      </span>
-      <span className="text-label-md text-on-surface-variant font-medium tabular-nums">
-        {formatPercent(datum.amount, total)} tổng chi
-      </span>
-    </div>
-  );
 }
 
 interface OverviewDashboardProps {
@@ -284,13 +117,15 @@ interface OverviewDashboardProps {
 
 function OverviewDashboard({ month, data }: OverviewDashboardProps) {
   const navigate = useNavigate();
-  const { expenses, budget, tasteType } = data;
+  const { expenses, budget } = data;
+  const tasteType = useOutletContext<SpendingType>();
 
   const monthNumber = Number(month.slice(5, 7));
-  const total = totalSpending(expenses, month);
+  const totals = sumByCategory(expenses, month, "budget");
+  const total = spendingFromTotals(totals);
   const forecast = forecastMonth(expenses, month);
 
-  const usage = budget ? monthlyUsage(expenses, budget) : null;
+  const usage = budget ? usageFromTotals(totals, budget) : null;
   const used = usage?.used ?? total;
   const budgetStatus = budget
     ? getBudgetStatus(used, budget.total, tasteType)
@@ -309,37 +144,20 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
     ? BUDGET_STATUS_VISUALS[budgetStatus.status].icon
     : null;
 
-  // sumByCategory chỉ cộng các nhóm được tính vào tổng; bỏ nhóm chưa chi.
-  const categoryTotals = sumByCategory(expenses, month);
-  const breakdown = CATEGORIES.map((category) => ({
-    category,
-    amount: categoryTotals[category],
-  }))
+  // Biểu đồ chỉ hiển thị chi tiêu, không bao gồm tiết kiệm và trả nợ.
+  const breakdown = CATEGORIES.filter(isCountedInTotals)
+    .map((category) => ({ category, amount: totals[category] }))
     .filter((item) => item.amount > 0)
     .sort((a, b) => b.amount - a.amount);
 
-  const chartData: CategoryDatum[] = breakdown.map((item) => ({
-    name: SHORT_CATEGORY_LABELS[item.category] ?? item.category,
-    fullName: item.category,
-    amount: item.amount,
-  }));
-
   const warnings = budget
-    ? categoryBudgetStatus(expenses, budget, tasteType, "alerts").filter(
+    ? categoryStatusFromTotals(totals, budget, tasteType, "alerts").filter(
         (item) =>
           item.status.status === "warning" || item.status.status === "exceeded",
       )
     : [];
 
-  // Khoản chi gần đây: 5 khoản mới nhất trong tháng, ngày giảm dần rồi id
-  // giảm dần (cùng quy tắc sắp xếp với expenseService.listExpenses).
-  const recentExpenses = expenses
-    .filter((expense) => expense.date.startsWith(month))
-    .sort((a, b) => {
-      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
-      return b.id - a.id;
-    })
-    .slice(0, 5);
+  const recentExpenses = expenses.slice(0, 5);
 
   const hasBudgetProgress = budget !== null && displayPercent !== null;
 
@@ -566,7 +384,7 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
           </Body>
         </header>
 
-        {total === 0 || chartData.length === 0 ? (
+        {total === 0 || breakdown.length === 0 ? (
           <div className="gap-gutter-md py-gutter-md flex flex-col items-center justify-center text-center">
             <span
               className="bg-surface-container-low text-on-surface-variant inline-flex size-12 shrink-0 items-center justify-center rounded-full"
@@ -590,67 +408,11 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
               aria-label={`Biểu đồ cột chi tiêu theo nhóm, tổng ${formatVnd(total)} trong tháng ${monthNumber}`}
               className="min-w-0 xl:col-span-7"
             >
-              <ResponsiveContainer width="100%" height={260}>
-                <BarChart
-                  data={chartData}
-                  margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-                >
-                  <defs>
-                    <linearGradient
-                      id="xuBrandGradient"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop
-                        offset="0%"
-                        stopColor="var(--color-primary-start)"
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor="var(--color-primary-end)"
-                      />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid
-                    vertical={false}
-                    stroke="var(--color-outline-variant)"
-                  />
-                  <XAxis
-                    dataKey="name"
-                    tickLine={false}
-                    axisLine={false}
-                    tickMargin={8}
-                    tick={{
-                      fill: "var(--color-on-surface-variant)",
-                      fontSize: 12,
-                    }}
-                  />
-                  <YAxis
-                    width={48}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={formatCompactVnd}
-                    tick={{
-                      fill: "var(--color-on-surface-variant)",
-                      fontSize: 12,
-                    }}
-                  />
-                  <Tooltip
-                    cursor={{ fill: "var(--color-surface-container-low)" }}
-                    content={<CategoryTooltip total={total} />}
-                  />
-                  <Bar
-                    dataKey="amount"
-                    name="Chi tiêu"
-                    fill="url(#xuBrandGradient)"
-                    radius={[8, 8, 0, 0]}
-                    maxBarSize={64}
-                    animationDuration={300}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+              <Suspense
+                fallback={<div className="h-[260px]" aria-hidden="true" />}
+              >
+                <CategoryChart breakdown={breakdown} total={total} />
+              </Suspense>
             </div>
 
             <ul
@@ -751,15 +513,13 @@ export default function OverviewPage() {
   const [month] = useState(currentMonth);
 
   const data = useLiveQuery<OverviewData>(async () => {
-    const [expenses, budget, profile] = await Promise.all([
-      db.expenses.toArray(),
+    const [expenses, budget] = await Promise.all([
+      listExpenses(month),
       db.budgets.get(month),
-      getSavedProfile(),
     ]);
     return {
       expenses,
       budget: budget ?? null,
-      tasteType: profile?.type ?? DEFAULT_TASTE_TYPE,
     };
   }, [month]);
 

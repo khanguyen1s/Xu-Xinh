@@ -149,6 +149,36 @@ function foldForSearch(input: string): string {
     .trim();
 }
 
+function lessonSearchText(lesson: Lesson): string {
+  return foldForSearch(
+    [
+      lesson.title,
+      lesson.summary,
+      lesson.sourceTitle ?? "",
+      lesson.topic ?? "",
+      ...lesson.sections.flatMap((section) => [section.heading, section.body]),
+    ].join(" "),
+  );
+}
+
+// Danh sách bài học tĩnh: chỉ chuẩn hoá nội dung khi bắt đầu tìm kiếm,
+// sau đó dùng lại cho từng lần gõ. Tạo lại hàm nếu thay nội dung bài học.
+export function createLessonSearch(lessons: readonly Lesson[]) {
+  let texts: string[] | undefined;
+
+  return (query: string): Lesson[] => {
+    if (query.trim() === "") return [...lessons];
+    const normalized = foldForSearch(query);
+    if (!normalized) return [];
+
+    const tokens = normalized.split(" ");
+    const index = (texts ??= lessons.map(lessonSearchText));
+    return lessons.filter((_, i) =>
+      tokens.every((token) => index[i].includes(token)),
+    );
+  };
+}
+
 // Tìm kiếm không dấu trên tiêu đề, tóm tắt và toàn bộ phần nội dung. Mọi từ
 // trong truy vấn (sau khi bỏ dấu) phải xuất hiện trong bài học; giữ nguyên thứ
 // tự đầu vào.
@@ -156,27 +186,5 @@ export function searchLessons(
   lessons: readonly Lesson[],
   query: string,
 ): Lesson[] {
-  if (query.trim() === "") return [...lessons];
-
-  const tokens = foldForSearch(query)
-    .split(" ")
-    .filter((token) => token.length > 0);
-  // Truy vấn chỉ gồm dấu câu (không còn từ nào sau khi bỏ dấu) -> không khớp.
-  if (tokens.length === 0) return [];
-
-  return lessons.filter((lesson) => {
-    const haystack = foldForSearch(
-      [
-        lesson.title,
-        lesson.summary,
-        lesson.sourceTitle ?? "",
-        lesson.topic ?? "",
-        ...lesson.sections.flatMap((section) => [
-          section.heading,
-          section.body,
-        ]),
-      ].join(" "),
-    );
-    return tokens.every((token) => haystack.includes(token));
-  });
+  return createLessonSearch(lessons)(query);
 }

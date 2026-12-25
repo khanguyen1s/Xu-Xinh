@@ -2,12 +2,19 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, type Budget, type SpendingType } from "../utils/db.ts";
 import {
   monthlyUsage,
+  categoryStatusFromTotals,
+  usageFromTotals,
   categoryBudgetStatus,
   getBudgetStatus,
   savingSuggestion,
   type BudgetStatus,
 } from "./budgetService.ts";
-import { totalSpending, type ExpenseLike } from "./forecastService.ts";
+import {
+  spendingFromTotals,
+  sumByCategory,
+  totalSpending,
+  type ExpenseLike,
+} from "./forecastService.ts";
 
 const LIMIT = 1_000_000;
 
@@ -367,4 +374,33 @@ describe("monthlyUsage", () => {
       excess,
     });
   });
+});
+
+it("dùng chung tổng nhóm mà vẫn tách chi tiêu, tiết kiệm và trả nợ", () => {
+  const budget: Budget = {
+    month: "2024-02",
+    total: 100_000,
+    categoryLimits: { "Di chuyển": 100_000, "Tiết kiệm & Đầu tư": 30_000 },
+  };
+  const base = { date: "2024-02-29", isFixed: true };
+  const expenses: ExpenseLike[] = [
+    { ...base, category: "Di chuyển", amount: 80_000 },
+    { ...base, category: "Tiết kiệm & Đầu tư", amount: 40_000 },
+    { ...base, category: "Thanh toán nợ / Trả sau", amount: 200_000 },
+    { ...base, category: "Di chuyển", amount: 10_000, date: "2024-03-01" },
+  ];
+  const sums = sumByCategory(expenses, budget.month, "budget");
+  expect(spendingFromTotals(sums)).toBe(80_000);
+  expect(usageFromTotals(sums, budget)).toEqual({
+    spending: 80_000,
+    savings: 40_000,
+    used: 120_000,
+    excess: 20_000,
+  });
+  const statuses = categoryStatusFromTotals(sums, budget, "balanced", "alerts");
+  expect(
+    statuses
+      .filter((item) => item.limit !== null)
+      .map((item) => item.status.status),
+  ).toEqual(["warning", "exceeded"]);
 });

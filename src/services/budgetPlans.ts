@@ -1,4 +1,9 @@
-import type { Budget, Category } from "../utils/db.ts";
+import {
+  CATEGORIES,
+  getCategoryGroup,
+  type Budget,
+  type Category,
+} from "../utils/db.ts";
 
 export type Method = NonNullable<Budget["method"]>;
 export const methodNames = { "50-30-20": "50/30/20", jars: "6 chiếc lọ" };
@@ -34,6 +39,65 @@ const plans: Record<Method, Bucket[]> = {
     { label: "Cho đi", percent: 5, weights: { Khác: 1 } },
   ],
 };
+
+export interface BudgetFieldGroup {
+  label: string;
+  categories: Category[];
+  bucketIndexes: number[];
+}
+
+// Dùng đúng các nhóm của mẫu, kể cả khi chưa nhập tổng ngân sách.
+// Hai lọ cùng dùng một hạn mức (tiết kiệm và đầu tư) chỉ tạo một ô nhập.
+export function budgetFieldGroups(method: Method | null): BudgetFieldGroup[] {
+  const groups: BudgetFieldGroup[] = [];
+  if (!method) {
+    const labels = new Set(CATEGORIES.map(getCategoryGroup));
+    return Array.from(labels, (label) => ({
+      label,
+      categories: CATEGORIES.filter(
+        (category) => getCategoryGroup(category) === label,
+      ),
+      bucketIndexes: [],
+    }));
+  }
+
+  const plan = plans[method];
+  for (const [index, bucket] of plan.entries()) {
+    const categories = CATEGORIES.filter(
+      (category) => category in bucket.weights,
+    );
+    const shared = groups.find((group) =>
+      group.categories.some((category) => categories.includes(category)),
+    );
+    if (shared) {
+      shared.label += " + " + bucket.label;
+      shared.bucketIndexes.push(index);
+      shared.categories = [...new Set([...shared.categories, ...categories])];
+    } else {
+      groups.push({ label: bucket.label, categories, bucketIndexes: [index] });
+    }
+  }
+
+  // 50/30/20 gộp trả nợ vào phần 20%, nhưng mặc định chỉ cấp tiền cho tiết kiệm.
+  if (method === "50-30-20") {
+    const savingsGroup = groups.find((group) =>
+      group.categories.includes("Tiết kiệm & Đầu tư"),
+    );
+    savingsGroup?.categories.push("Thanh toán nợ / Trả sau");
+  }
+
+  const remaining = CATEGORIES.filter(
+    (category) => !groups.some((group) => group.categories.includes(category)),
+  );
+  if (remaining.length) {
+    groups.push({
+      label: "Ngoài mẫu",
+      categories: remaining,
+      bucketIndexes: [],
+    });
+  }
+  return groups;
+}
 
 // Chia số đồng còn dư theo phần lẻ lớn nhất ở từng cấp.
 function split(total: number, weights: number[]) {

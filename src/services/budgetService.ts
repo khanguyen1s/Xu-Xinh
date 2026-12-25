@@ -4,7 +4,11 @@ import {
   type Category,
   type SpendingType,
 } from "../utils/db.ts";
-import { sumByCategory, type ExpenseLike } from "./forecastService.ts";
+import {
+  sumByCategory,
+  type CategoryTotals,
+  type ExpenseLike,
+} from "./forecastService.ts";
 import { TASTE_PROFILES } from "./tasteService.ts";
 
 // Trạng thái ngân sách chỉ là phép tính thuần từ số đã chi và hạn mức; lớp
@@ -100,6 +104,15 @@ export function categoryBudgetStatus(
   mode: "balance" | "alerts" = "balance",
 ): CategoryBudgetStatus[] {
   const sums = sumByCategory(expenses, budget.month, "budget");
+  return categoryStatusFromTotals(sums, budget, tasteType, mode);
+}
+
+export function categoryStatusFromTotals(
+  sums: CategoryTotals,
+  budget: Budget,
+  tasteType: SpendingType,
+  mode: "balance" | "alerts" = "balance",
+): CategoryBudgetStatus[] {
   return CATEGORIES.map((category) => {
     const spent = sums[category];
     const limit = budget.categoryLimits[category] ?? null;
@@ -115,6 +128,10 @@ export function categoryBudgetStatus(
 // Chỉ tính tiền tiết kiệm thực tế, không cộng hạn mức hoặc số gợi ý.
 export function monthlyUsage(expenses: readonly ExpenseLike[], budget: Budget) {
   const sums = sumByCategory(expenses, budget.month, "budget");
+  return usageFromTotals(sums, budget);
+}
+
+export function usageFromTotals(sums: CategoryTotals, budget: Budget) {
   const used = Object.values(sums).reduce((sum, amount) => sum + amount, 0);
   const savings = sums["Tiết kiệm & Đầu tư"];
   return {

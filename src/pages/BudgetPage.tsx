@@ -1,29 +1,20 @@
+import { useOutletContext } from "react-router";
 import {
   allocateBudget,
+  budgetFieldGroups,
+  type BudgetFieldGroup,
   methodNames,
   type Method,
 } from "../services/budgetPlans.ts";
 import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
 import {
-  CreditCard,
-  GraduationCap,
-  HeartPulse,
-  House,
-  Motorbike,
-  PartyPopper,
-  Pencil,
-  PiggyBank,
-  Shapes,
-  ShoppingBag,
-  Smartphone,
-  Trash2,
-  Utensils,
-  Wallet,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { Pencil, PiggyBank, Trash2, Wallet, X } from "lucide-react";
 import {
   Body,
   BudgetRow,
@@ -37,36 +28,39 @@ import {
 } from "../components/ui/index.ts";
 import { budgetSchema } from "../schema/budget.ts";
 import {
-  monthlyUsage,
-  categoryBudgetStatus,
+  usageFromTotals,
+  categoryStatusFromTotals,
   getBudgetStatus,
   savingSuggestion,
 } from "../services/budgetService.ts";
 import {
   deleteBudget,
-  getBudget,
-  listFixedExpenses,
+  getBudgetWithExpenses,
+  selectFixedExpenses,
   saveBudget,
 } from "../services/budgetStorage.ts";
 
-import {
-  DEFAULT_TASTE_TYPE,
-  getSavedProfile,
-  TASTE_PROFILES,
-} from "../services/tasteService.ts";
+import { TASTE_PROFILES } from "../services/tasteService.ts";
 import {
   CATEGORIES,
-  db,
+  getCategoryGroup,
+  type CategoryGroup,
   type Budget,
   type Category,
   type Expense,
   type SpendingType,
 } from "../utils/db.ts";
+import { sumByCategory } from "../services/forecastService.ts";
+import { CATEGORY_ICONS } from "../components/ui/categoryIcons.ts";
+import {
+  currentMonth,
+  formatAmount,
+  formatMonthLabel,
+  formatVnd,
+} from "../utils/format.ts";
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const INTEGER_PATTERN = /^-?\d+$/;
-
-const VND_FORMATTER = new Intl.NumberFormat("vi-VN");
 
 const PANEL_CLASSES =
   "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-sm";
@@ -74,44 +68,11 @@ const PANEL_CLASSES =
 const MONTH_INPUT_CLASSES =
   "text-body-md text-on-surface border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm focus:border-primary focus:ring-primary-soft min-h-[44px] rounded-lg border font-normal tabular-nums transition-colors focus:ring-2 focus:outline-none";
 
-const CATEGORY_ICONS: Record<Category, LucideIcon> = {
-  "Nhà ở & Tiện ích": House,
-  "Ăn uống & Nhu yếu phẩm": Utensils,
-  "Di chuyển": Motorbike,
-  "Sức khỏe": HeartPulse,
-  "Học tập": GraduationCap,
-  "Giải trí & Giao lưu": PartyPopper,
-  "Gói đăng ký & Dịch vụ số": Smartphone,
-  "Mua sắm & Phát sinh": ShoppingBag,
-  Khác: Shapes,
-  "Thanh toán nợ / Trả sau": CreditCard,
-  "Tiết kiệm & Đầu tư": PiggyBank,
-};
-
 type FieldErrors = Partial<Record<"total" | Category, string>>;
 
 interface ParsedAmountField {
   value: number | null;
   error?: string;
-}
-
-function pad2(value: number): string {
-  return String(value).padStart(2, "0");
-}
-
-// Tháng hiện tại theo lịch địa phương, dạng YYYY-MM.
-function currentMonth(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
-}
-
-// "2026-12" -> "12/2026"
-function formatMonthLabel(month: string): string {
-  return `${month.slice(5, 7)}/${month.slice(0, 4)}`;
-}
-
-function formatVnd(amount: number): string {
-  return `${VND_FORMATTER.format(amount)}đ`;
 }
 
 function emptyLimitInputs(): Record<Category, string> {
@@ -143,16 +104,33 @@ function parseOptionalAmount(raw: string): ParsedAmountField {
   return { value };
 }
 
-function PlanPreview({ method, total }: { method: Method; total: number }) {
-  const { buckets } = allocateBudget(method, total);
-  const colors = [
-    "#f45370",
-    "#ff8b49",
-    "#159477",
-    "#6882ce",
-    "#9564bd",
-    "#bf7735",
-  ];
+const BUCKET_COLORS = [
+  "#f45370",
+  "#ff8b49",
+  "#159477",
+  "#6882ce",
+  "#9564bd",
+  "#bf7735",
+];
+
+const MANUAL_COLORS: Record<CategoryGroup, string> = {
+  "Thiết yếu": BUCKET_COLORS[0],
+  "Học tập": BUCKET_COLORS[3],
+  "Linh hoạt": BUCKET_COLORS[1],
+  "Nợ & Tích lũy": BUCKET_COLORS[2],
+};
+
+type BudgetPlan = ReturnType<typeof allocateBudget>;
+
+function PlanPreview({
+  method,
+  total,
+  buckets = allocateBudget(method, total).buckets,
+}: {
+  method: Method;
+  total: number;
+  buckets?: BudgetPlan["buckets"];
+}) {
   return (
     <section
       aria-label="Phân bổ theo mẫu"
@@ -168,7 +146,10 @@ function PlanPreview({ method, total }: { method: Method; total: number }) {
         {buckets.map((b, i) => (
           <span
             key={b.label}
-            style={{ width: b.percent + "%", backgroundColor: colors[i] }}
+            style={{
+              width: b.percent + "%",
+              backgroundColor: BUCKET_COLORS[i],
+            }}
           />
         ))}
       </div>
@@ -178,7 +159,7 @@ function PlanPreview({ method, total }: { method: Method; total: number }) {
             <div className="flex items-center gap-2 text-sm">
               <span
                 className="size-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: colors[i] }}
+                style={{ backgroundColor: BUCKET_COLORS[i] }}
               />
               {b.label} · {b.percent}%
             </div>
@@ -197,6 +178,76 @@ function PlanPreview({ method, total }: { method: Method; total: number }) {
   );
 }
 
+// Hai ô mỗi hàng. Nếu số ô lẻ, xếp ba ô cuối cùng một hàng khi đủ rộng.
+function limitFieldLayout(count: number, index: number) {
+  const base = "min-w-0 grow basis-full @md/fields:basis-2/5";
+  return count % 2 === 1 && index >= count - 3
+    ? base + " @2xl/fields:basis-3/10"
+    : base;
+}
+
+function LimitGroup({
+  group,
+  plan,
+  children,
+}: {
+  group: BudgetFieldGroup;
+  plan: BudgetPlan | null;
+  children: ReactNode;
+}) {
+  const { label, bucketIndexes, categories } = group;
+  const colors = plan
+    ? bucketIndexes.map((i) => BUCKET_COLORS[i])
+    : [MANUAL_COLORS[getCategoryGroup(categories[0])]];
+  if (!colors.length) colors.push("#a69d98");
+  const color = colors[0];
+  const buckets = plan ? bucketIndexes.map((i) => plan.buckets[i]) : [];
+  const percent = buckets.reduce((sum, b) => sum + b.percent, 0);
+  const total = buckets.reduce((sum, b) => sum + b.amount, 0);
+
+  // Hai lọ tích lũy có chung một ô nên viền chuyển giữa hai màu của chúng.
+  const frame =
+    colors.length > 1
+      ? {
+          borderColor: "transparent",
+          background: `linear-gradient(#fffffff2, #fffffff2) padding-box, linear-gradient(110deg, ${colors.join(", ")}) border-box`,
+        }
+      : { borderColor: color, backgroundColor: color + "0d" };
+
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={`@container/fields min-w-0 flex-1 rounded-lg border p-3 sm:p-4 ${plan && categories.length === 1 ? "basis-64" : "basis-full"}`}
+      style={frame}
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-body-md">
+        <div className="flex items-center gap-2 font-semibold">
+          <span aria-hidden="true" className="flex shrink-0 -space-x-0.5">
+            {colors.map((value) => (
+              <span
+                key={value}
+                className="size-2.5 rounded-full ring-1 ring-white"
+                style={{ backgroundColor: value }}
+              />
+            ))}
+          </span>
+          <span>
+            {label}
+            {percent > 0 && ` · ${percent}%`}
+          </span>
+        </div>
+        {percent > 0 && (
+          <strong className="font-semibold tabular-nums">
+            {total ? formatVnd(total) : "—"}
+          </strong>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-x-3 gap-y-2.5">{children}</div>
+    </div>
+  );
+}
+
 interface BudgetOverviewProps {
   budget: Budget;
   expenses: Expense[];
@@ -211,7 +262,8 @@ function BudgetOverview({
   tasteType,
 }: BudgetOverviewProps) {
   const monthLabel = formatMonthLabel(budget.month);
-  const usage = monthlyUsage(expenses, budget);
+  const totals = sumByCategory(expenses, budget.month, "budget");
+  const usage = usageFromTotals(totals, budget);
   const spentTotal = usage.used;
   const totalStatus = getBudgetStatus(spentTotal, budget.total, tasteType);
   const spentPercent =
@@ -226,8 +278,8 @@ function BudgetOverview({
   const suggestion = savingSuggestion(budget.total, tasteType);
   const tasteLabel = TASTE_PROFILES[tasteType].label;
 
-  const categoryStatuses = categoryBudgetStatus(
-    expenses,
+  const categoryStatuses = categoryStatusFromTotals(
+    totals,
     budget,
     tasteType,
   ).filter((item) => item.limit !== null);
@@ -365,7 +417,7 @@ function BudgetOverview({
 
 export default function BudgetPage() {
   const [month, setMonth] = useState<string>(() => currentMonth());
-  const [tasteType, setTasteType] = useState<SpendingType>(DEFAULT_TASTE_TYPE);
+  const tasteType = useOutletContext<SpendingType>();
 
   const [formOpen, setFormOpen] = useState(false);
   const [totalInput, setTotalInput] = useState("");
@@ -375,8 +427,8 @@ export default function BudgetPage() {
   );
   const amount = Math.max(0, parseOptionalAmount(totalInput).value ?? 0);
   const limitInputs = { ...manualInputs };
-  if (method) {
-    const plan = allocateBudget(method, amount);
+  const plan = method ? allocateBudget(method, amount) : null;
+  if (plan) {
     for (const category of CATEGORIES) {
       const limit = plan.limits[category];
       limitInputs[category] = limit && amount ? String(limit) : "";
@@ -392,35 +444,9 @@ export default function BudgetPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const data = useLiveQuery(async () => {
-    const [budget, allExpenses, fixedExpenses] = await Promise.all([
-      getBudget(month),
-      db.expenses.toArray(),
-      listFixedExpenses(month),
-    ]);
-    return {
-      budget,
-      expenses: allExpenses.filter((expense) => expense.date.startsWith(month)),
-      fixedExpenses,
-    };
+    const { budget, expenses } = await getBudgetWithExpenses(month);
+    return { budget, expenses, fixedExpenses: selectFixedExpenses(expenses) };
   }, [month]);
-
-  // Đọc khẩu vị đã lưu một lần lúc mở trang; chưa khảo sát thì dùng Cân bằng.
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const profile = await getSavedProfile();
-        if (active && profile) {
-          setTasteType(profile.type);
-        }
-      } catch {
-        // Không đọc được hồ sơ thì giữ khẩu vị mặc định
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const budget = data?.budget ?? null;
 
@@ -747,9 +773,13 @@ export default function BudgetPage() {
                   </button>
                 ))}
               </div>
-              {method && (
+              {method && plan && (
                 <>
-                  <PlanPreview method={method} total={amount} />
+                  <PlanPreview
+                    method={method}
+                    total={amount}
+                    buckets={plan.buckets}
+                  />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-on-surface-variant text-sm">
                       Hạn mức từng nhóm bên dưới là gợi ý. Mẫu chỉ áp dụng khi
@@ -778,34 +808,42 @@ export default function BudgetPage() {
                   {method ? "(theo mẫu)" : "(không bắt buộc)"}
                 </span>
               </Label>
-              <div className="gap-gutter-sm grid grid-cols-1 sm:grid-cols-2">
-                {CATEGORIES.map((category) => (
-                  <InputField
-                    key={category}
-                    label={category}
-                    type="text"
-                    inputMode="numeric"
-                    readOnly={!!method}
-                    value={
-                      method && limitInputs[category]
-                        ? VND_FORMATTER.format(Number(limitInputs[category]))
-                        : limitInputs[category]
-                    }
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setLimitInputs((prev) => ({
-                        ...prev,
-                        [category]: value,
-                      }));
-                      clearFieldError(category);
-                    }}
-                    placeholder={method ? "Chưa phân bổ" : "Không bắt buộc"}
-                    hint={null}
-                    error={fieldErrors[category] ?? null}
-                    disabled={submitting}
-                    autoComplete="off"
-                    className="tabular-nums"
-                  />
+              <div className="mt-1 flex flex-wrap gap-3">
+                {budgetFieldGroups(method).map((group) => (
+                  <LimitGroup group={group} plan={plan} key={group.label}>
+                    {group.categories.map((category, index) => (
+                      <InputField
+                        key={category}
+                        label={category}
+                        type="text"
+                        inputMode="numeric"
+                        readOnly={!!method}
+                        value={
+                          method && limitInputs[category]
+                            ? formatAmount(Number(limitInputs[category]))
+                            : limitInputs[category]
+                        }
+                        onChange={(event) => {
+                          const value = event.target.value;
+                          setLimitInputs((prev) => ({
+                            ...prev,
+                            [category]: value,
+                          }));
+                          clearFieldError(category);
+                        }}
+                        placeholder={method ? "Chưa phân bổ" : "Không bắt buộc"}
+                        hint={null}
+                        error={fieldErrors[category] ?? null}
+                        disabled={submitting}
+                        autoComplete="off"
+                        className="tabular-nums"
+                        containerClassName={limitFieldLayout(
+                          group.categories.length,
+                          index,
+                        )}
+                      />
+                    ))}
+                  </LimitGroup>
                 ))}
               </div>
             </div>

@@ -1,6 +1,5 @@
 import type { monthlyUsage } from "../services/budgetService.ts";
-
-const money = (value: number) => value.toLocaleString("vi-VN") + "đ";
+import { formatVnd } from "../utils/format.ts";
 
 export function MonthlyBudgetAlert({
   usage,
@@ -13,10 +12,10 @@ export function MonthlyBudgetAlert({
       role="alert"
       className="bg-error-container text-on-error-container p-gutter-md col-span-full rounded-xl"
     >
-      <strong>Đã vượt ngân sách tháng {money(usage.excess)}</strong>
+      <strong>Đã vượt ngân sách tháng {formatVnd(usage.excess)}</strong>
       <p>
-        Đã dùng {money(usage.used)}, gồm {money(usage.spending)} chi tiêu và{" "}
-        {money(usage.savings)} tiết kiệm &amp; đầu tư.
+        Đã dùng {formatVnd(usage.used)}, gồm {formatVnd(usage.spending)} chi
+        tiêu và {formatVnd(usage.savings)} tiết kiệm &amp; đầu tư.
       </p>
     </div>
   );

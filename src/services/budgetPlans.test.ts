@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { allocateBudget } from "./budgetPlans.ts";
+import { CATEGORIES } from "../utils/db.ts";
+import { allocateBudget, budgetFieldGroups } from "./budgetPlans.ts";
 import { budgetSchema } from "../schema/budget.ts";
 describe("Mẫu ngân sách", () => {
   it("chia 50/30/20", () =>
@@ -32,4 +33,50 @@ describe("Mẫu ngân sách", () => {
       },
     );
   }
+});
+
+describe("Khung hạn mức ngân sách", () => {
+  for (const method of [null, "50-30-20", "jars"] as const) {
+    it(`mỗi danh mục hiện đúng một lần khi chọn ${method ?? "Tự chia"}`, () => {
+      const groups = budgetFieldGroups(method);
+      const categories = groups.flatMap((group) => group.categories);
+      expect(categories.sort()).toEqual([...CATEGORIES].sort());
+      expect(groups[0].label).toBe("Thiết yếu");
+      expect(groups[0].categories).toContain("Nhà ở & Tiện ích");
+      expect(groups[0].categories).toContain("Ăn uống & Nhu yếu phẩm");
+      if (method) {
+        const { buckets, limits } = allocateBudget(method, 10_000_003);
+        for (const group of groups) {
+          const sum = group.categories.reduce(
+            (s, c) => s + (limits[c] ?? 0),
+            0,
+          );
+          const expected = group.bucketIndexes.reduce(
+            (s, i) => s + buckets[i].amount,
+            0,
+          );
+          expect(sum).toBe(expected);
+        }
+      }
+    });
+  }
+
+  it("50/30/20 xếp học tập vào thiết yếu và trả nợ cùng tiết kiệm", () => {
+    const groups = budgetFieldGroups("50-30-20");
+    expect(groups[0].categories).toContain("Học tập");
+    expect(groups[2].categories).toContain("Thanh toán nợ / Trả sau");
+    expect(groups[3].categories).toEqual(["Khác"]);
+  });
+
+  it("6 chiếc lọ tách Giáo dục và giữ cả hai màu cho ô tích lũy", () => {
+    const groups = budgetFieldGroups("jars");
+    expect(groups.find((g) => g.label === "Giáo dục")?.categories).toEqual([
+      "Học tập",
+    ]);
+    expect(
+      groups.find((g) => g.categories.includes("Tiết kiệm & Đầu tư"))
+        ?.bucketIndexes,
+    ).toEqual([1, 4]);
+    expect(groups.at(-1)?.categories).toEqual(["Thanh toán nợ / Trả sau"]);
+  });
 });
