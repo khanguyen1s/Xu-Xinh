@@ -177,3 +177,5 @@ Sau 07/01 ngừng thêm chức năng. Ngày đầu, A và C thống nhất danh 
 
 - Bổ sung danh mục tài liệu đầy đủ cho cách phân nhóm và đối chiếu từng trích dẫn.
 - Hướng phát triển: nhắc lịch thanh toán hóa đơn, AI suy ra khẩu vị từ lịch sử chi tiêu.
+- Tuỳ biến màu chip nhóm chi tiêu: cho người dùng chọn màu vòng tròn icon cho từng nhóm ngay tại thẻ "Nhóm chi tiêu" trong Cài đặt (hiện đang hiển thị 11 màu pastel mặc định theo nhóm; lựa chọn của người dùng sẽ ghi đè màu mặc định và áp đồng bộ cho các dòng Khoản chi/Ngân sách/Tổng quan).
+- Linh vật Xu: bổ sung hiệu ứng chớp mắt chu kỳ 4 giây cho các trạng thái trống (file SVG hiện tại là tĩnh, chưa có hook vào mắt).
