@@ -2,10 +2,13 @@ import { Trash2 } from "lucide-react";
 import { Body, Button, Title } from "../ui/index.ts";
 import type { Expense } from "../../utils/db.ts";
 import { formatDateLabel, formatVnd } from "../../utils/format.ts";
+import { ExpenseModalShell } from "./ExpenseFormPanel.tsx";
 
 interface DeleteExpenseDialogProps {
   target: Expense;
   deleting: boolean;
+  /** Lỗi xoá khoản chi (role="alert") hiển thị ngay trong hộp xác nhận. */
+  errorMessage?: string | null;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -13,15 +16,17 @@ interface DeleteExpenseDialogProps {
 export function DeleteExpenseDialog({
   target,
   deleting,
+  errorMessage = null,
   onCancel,
   onConfirm,
 }: DeleteExpenseDialogProps) {
   return (
-    <section
+    <ExpenseModalShell
       role="alertdialog"
-      aria-labelledby="delete-expense-title"
-      aria-describedby="delete-expense-description"
-      className="gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
+      labelledBy="delete-expense-title"
+      describedBy="delete-expense-description"
+      busy={deleting}
+      onDismiss={onCancel}
     >
       <header className="gap-gutter-sm flex items-center">
         <span
@@ -50,14 +55,22 @@ export function DeleteExpenseDialog({
           {formatVnd(target.amount)}
         </span>
       </div>
+      {errorMessage && (
+        <div
+          role="alert"
+          className="bg-error-container text-on-error-container p-gutter-md text-body-md rounded-xl font-normal"
+        >
+          {errorMessage}
+        </div>
+      )}
       <footer className="gap-gutter-sm flex items-center justify-end">
         <Button variant="secondary" onClick={onCancel} disabled={deleting}>
           Huỷ
         </Button>
         <Button variant="destructive" onClick={onConfirm} disabled={deleting}>
-          {deleting ? "Đang xoá..." : "Xoá khoản chi"}
+          {deleting ? "Đang xoá..." : "Xoá"}
         </Button>
       </footer>
-    </section>
+    </ExpenseModalShell>
   );
 }

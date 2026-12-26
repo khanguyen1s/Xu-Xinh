@@ -5,6 +5,15 @@ import { classifyExpense, recordCorrection } from "./classificationService.ts";
 
 const NOT_FOUND_MESSAGE = "Không tìm thấy khoản chi";
 
+// Sắp xếp ngày giảm dần rồi id giảm dần (khoản thêm sau cùng trong ngày lên
+// trước) — dùng chung cho danh sách theo tháng và toàn bộ các tháng.
+function sortNewestFirst(expenses: Expense[]): Expense[] {
+  return expenses.sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return b.id - a.id;
+  });
+}
+
 // Danh sách khoản chi của một tháng "YYYY-MM": lọc theo tiền tố ngày, sắp xếp
 // ngày giảm dần rồi id giảm dần (khoản thêm sau cùng trong ngày lên trước).
 // Bảng có index `date`, nhưng truy vấn tiền tố theo tháng cần dựng khoảng
@@ -12,12 +21,16 @@ const NOT_FOUND_MESSAGE = "Không tìm thấy khoản chi";
 // trăm khoản, đọc toàn bộ rồi lọc rõ ràng hơn và không đáng thêm độ phức tạp.
 export async function listExpenses(month: string): Promise<Expense[]> {
   const all = await db.expenses.toArray();
-  return all
-    .filter((expense) => expense.date.startsWith(month))
-    .sort((a, b) => {
-      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
-      return b.id - a.id;
-    });
+  return sortNewestFirst(
+    all.filter((expense) => expense.date.startsWith(month)),
+  );
+}
+
+// Toàn bộ khoản chi của mọi tháng, cùng thứ tự với listExpenses. Dùng cho bộ
+// lọc "Tất cả các tháng" ở trang Khoản chi.
+export async function getAllExpenses(): Promise<Expense[]> {
+  const all = await db.expenses.toArray();
+  return sortNewestFirst(all);
 }
 
 // Thêm khoản chi: validate trước khi chạm DB hay gọi AI để lỗi nhập liệu
