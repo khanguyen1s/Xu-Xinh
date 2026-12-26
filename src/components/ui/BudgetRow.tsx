@@ -202,7 +202,7 @@ export function BudgetRow({
               config.badgeClassName,
             )}
           >
-            <BadgeIcon className="size-[15px] shrink-0" aria-hidden="true" />
+            <BadgeIcon className="size-3.75 shrink-0" aria-hidden="true" />
             <span>{resolvedLabel}</span>
           </span>
         </div>

@@ -157,7 +157,7 @@ export function LessonDetail({
             </span>
             <h1
               id="lesson-detail-title"
-              className="text-on-surface min-w-0 text-[24px] leading-[32px] font-light tracking-[-0.015em] text-balance sm:text-[34px] sm:leading-[42px]"
+              className="text-on-surface min-w-0 text-2xl leading-8 font-light tracking-[-0.015em] text-balance sm:text-[34px] sm:leading-10.5"
             >
               {lesson.title}
             </h1>

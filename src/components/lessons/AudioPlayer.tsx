@@ -212,7 +212,7 @@ function AudioPlayerInner({
       <div className="gap-gutter-sm flex flex-wrap items-center justify-between">
         <div className="gap-gutter-xs text-on-surface flex items-center">
           <Headphones
-            className="text-primary size-[18px] shrink-0"
+            className="text-primary size-4.5 shrink-0"
             aria-hidden="true"
           />
           <span className="text-title-md font-medium">{title}</span>

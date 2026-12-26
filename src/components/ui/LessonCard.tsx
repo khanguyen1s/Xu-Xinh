@@ -142,7 +142,7 @@ export function LessonCard({
               config.badgeClassName,
             )}
           >
-            <StatusIcon className="size-[15px] shrink-0" aria-hidden="true" />
+            <StatusIcon className="size-3.75 shrink-0" aria-hidden="true" />
             <span>{resolvedStatusLabel}</span>
           </span>
         </div>
