@@ -8,11 +8,14 @@ import {
   type ExpenseSource,
 } from "../utils/db.ts";
 import { normalizeDescriptionKey } from "../utils/normalizeDescription.ts";
+import { getAiSuggestionsEnabled } from "./aiPreference.ts";
 import { getKey } from "./apiKey.ts";
 
 // Điều phối phân loại khoản chi (Plan.md §5):
 // 1. Người dùng đã sửa mô tả này -> dùng luôn nhóm đã sửa (source "user").
-// 2. Có API key -> gọi Gemini đúng một lần, chờ tối đa timeoutMs.
+// 2. Có API key và tùy chọn gợi ý AI đang bật (mặc định bật) -> gọi Gemini
+//    đúng một lần, chờ tối đa timeoutMs. Tắt tùy chọn thì bỏ qua Gemini, đi
+//    thẳng quy tắc từ khóa.
 // 3. Gemini lỗi (mạng, timeout, non-2xx, JSON hỏng, nhóm lạ...) -> im lặng
 //    chuyển sang quy tắc từ khóa (source "rule"), không ném lỗi ra ngoài.
 // Groq chưa nằm trong phạm vi vòng này.
@@ -166,9 +169,9 @@ export async function classifyDescription(
     }
   }
 
-  // 3. Có API key -> thử Gemini một lần.
+  // 3. Có API key và tùy chọn AI đang bật -> thử Gemini một lần.
   const apiKey = deps.apiKey?.trim();
-  if (apiKey) {
+  if (apiKey && getAiSuggestionsEnabled()) {
     const ai = await requestAiClassification(
       parsedDescription,
       apiKey,

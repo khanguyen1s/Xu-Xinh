@@ -53,8 +53,8 @@ function isRememberedKey(name: string): boolean {
 // Gemini — key chính (và là nhà cung cấp AI duy nhất của vòng này)
 export const getKey = () => getStoredKey(GEMINI_KEY_NAME);
 
-// remember mặc định false (chỉ sessionStorage) để lời gọi saveKey(key) của
-// SettingsPage hiện tại vẫn biên dịch trong lúc chờ đợt làm lại Settings.
+// remember mặc định false (chỉ sessionStorage) — người dùng bật "Ghi nhớ
+// trên máy này" ở Cài đặt thì truyền remember = true.
 export function saveKey(key: string, remember = false): boolean {
   return saveStoredKey(GEMINI_KEY_NAME, key, remember);
 }
@@ -68,13 +68,4 @@ export const isKeyRemembered = () => isRememberedKey(GEMINI_KEY_NAME);
 
 export function clearAllKeys(): boolean {
   return clearKey();
-}
-
-// TƯƠNG THÍCH TẠM THỜI — SettingsPage hiện tại vẫn gọi hasLegacyKey() để
-// hiển thị cảnh báo "khoá cũ không dùng". Với cơ chế lưu đã khôi phục, mọi
-// khoá nằm trong storage đều là khoá đang dùng, nên hàm này chỉ báo "có khoá
-// đã lưu trong storage hay không". Gỡ export này cùng cảnh báo khi làm lại
-// SettingsPage/Welcome.
-export function hasLegacyKey() {
-  return getKey() !== null;
 }
