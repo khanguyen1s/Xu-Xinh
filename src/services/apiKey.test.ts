@@ -4,7 +4,6 @@ import {
   clearKey,
   getKey,
   hasKey,
-  hasLegacyKey,
   isKeyRemembered,
   saveKey,
 } from "./apiKey.ts";
@@ -143,19 +142,6 @@ describe("apiKey — Gemini (nhà cung cấp AI duy nhất của vòng này)", (
     clearKey();
     expect(hasKey()).toBe(false);
     expect(isKeyRemembered()).toBe(false);
-  });
-
-  it("hasLegacyKey (tương thích tạm) báo có key trong storage ở cả hai kho", () => {
-    expect(hasLegacyKey()).toBe(false);
-
-    saveKey("abc", false);
-    expect(hasLegacyKey()).toBe(true);
-
-    saveKey("abc", true);
-    expect(hasLegacyKey()).toBe(true);
-
-    clearKey();
-    expect(hasLegacyKey()).toBe(false);
   });
 
   it("storage ném lỗi (bị chặn) vẫn không làm API ném theo", () => {

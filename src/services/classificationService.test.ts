@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CATEGORIES, type Category } from "../utils/db.ts";
 import { classifyDescription } from "./classificationService.ts";
 
@@ -318,6 +318,68 @@ describe("classifyDescription", () => {
         matchedKeyword: null,
       });
       expect(fetchFn).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("tùy chọn AI gợi ý nhóm (aiPreference)", () => {
+    function stubLocalStorage(initial: Record<string, string> = {}) {
+      const data = new Map<string, string>(Object.entries(initial));
+      const storage: Storage = {
+        get length() {
+          return data.size;
+        },
+        key: (index) => [...data.keys()][index] ?? null,
+        getItem: (key) => data.get(key) ?? null,
+        setItem: (key, value) => {
+          data.set(key, String(value));
+        },
+        removeItem: (key) => {
+          data.delete(key);
+        },
+        clear: () => {
+          data.clear();
+        },
+      };
+      vi.stubGlobal("localStorage", storage);
+    }
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("tắt gợi ý AI -> bỏ qua Gemini dù có API key, dùng quy tắc từ khoá", async () => {
+      stubLocalStorage({ "xuxinh.useAiSuggestions": "false" });
+      const fetchFn = vi.fn<typeof fetch>();
+
+      const result = await classifyDescription(TEA_DESCRIPTION, {
+        apiKey: API_KEY,
+        fetchFn,
+      });
+
+      expect(fetchFn).not.toHaveBeenCalled();
+      expect(result.category).toBe(TEA_CATEGORY);
+      expect(result.source).toBe("rule");
+      expect(result.isFixed).toBe(false);
+      expect(result).toHaveProperty("matchedKeyword");
+    });
+
+    it("bật lại gợi ý AI -> gọi Gemini như hành vi cũ", async () => {
+      stubLocalStorage({ "xuxinh.useAiSuggestions": "true" });
+      const fetchFn = fetchReturning(() =>
+        jsonResponse(geminiPayload('{"category":"Di chuyển","isFixed":false}')),
+      );
+
+      const result = await classifyDescription("vé xe bus", {
+        apiKey: API_KEY,
+        fetchFn,
+      });
+
+      expect(fetchFn).toHaveBeenCalledTimes(1);
+      expect(result).toEqual({
+        category: "Di chuyển",
+        source: "ai",
+        isFixed: false,
+      });
     });
   });
 });
