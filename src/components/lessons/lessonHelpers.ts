@@ -42,3 +42,13 @@ export function lessonTopic(lesson: Lesson): string {
   const firstTaste = lesson.tasteTags[0];
   return firstTaste ? TASTE_TOPIC_LABELS[firstTaste] : "Bài học";
 }
+
+// Định dạng thời lượng âm thanh dạng m:ss (vd 1226 -> "20:26"); giá trị âm
+// hoặc không hợp lệ quy về "0:00".
+export function formatAudioTime(totalSeconds: number): string {
+  if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return "0:00";
+  const wholeSeconds = Math.floor(totalSeconds);
+  const minutes = Math.floor(wholeSeconds / 60);
+  const seconds = wholeSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
