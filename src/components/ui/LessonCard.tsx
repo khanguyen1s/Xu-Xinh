@@ -4,7 +4,7 @@ import {
   ChartPie,
   Circle,
   CircleCheck,
-  Clock,
+  Headphones,
   Hourglass,
   PiggyBank,
   Wallet,
@@ -30,7 +30,7 @@ const STATUS_CONFIG: Record<LessonStatus, LessonConfig> = {
   "not-started": {
     defaultTitle: "Quỹ khẩn cấp là gì?",
     defaultCategory: "Tiết kiệm",
-    defaultDuration: "6 phút",
+    defaultDuration: "6 phút nghe",
     defaultActionLabel: "Học ngay",
     statusLabel: "Chưa học",
     statusIcon: Circle,
@@ -41,7 +41,7 @@ const STATUS_CONFIG: Record<LessonStatus, LessonConfig> = {
   "in-progress": {
     defaultTitle: "Quy tắc 50/30/20",
     defaultCategory: "Quản lý chi tiêu",
-    defaultDuration: "5 phút",
+    defaultDuration: "5 phút nghe",
     defaultActionLabel: "Học tiếp",
     statusLabel: "Đang học",
     statusIcon: Hourglass,
@@ -52,7 +52,7 @@ const STATUS_CONFIG: Record<LessonStatus, LessonConfig> = {
   completed: {
     defaultTitle: "Lập ngân sách đầu tiên cho sinh viên",
     defaultCategory: "Quản lý chi tiêu",
-    defaultDuration: "4 phút",
+    defaultDuration: "4 phút nghe",
     defaultActionLabel: "Học ngay",
     statusLabel: "Đã học",
     statusIcon: CircleCheck,
@@ -121,7 +121,7 @@ export function LessonCard({
     <article
       {...rest}
       className={cn(
-        "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex h-full flex-col justify-between rounded-2xl border shadow-sm",
+        "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg shadow-elevation-2 flex h-full flex-col justify-between rounded-2xl border",
         className,
       )}
     >
@@ -151,7 +151,7 @@ export function LessonCard({
             <span>{resolvedCategory}</span>
           </span>
           <span className="gap-gutter-xs text-body-md text-on-surface-variant inline-flex items-center font-normal tabular-nums">
-            <Clock className="size-4 shrink-0" aria-hidden="true" />
+            <Headphones className="size-4 shrink-0" aria-hidden="true" />
             <span>{resolvedDuration}</span>
           </span>
         </div>

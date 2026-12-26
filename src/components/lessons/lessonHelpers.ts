@@ -7,7 +7,11 @@ import {
   Layers,
   Wallet,
 } from "lucide-react";
-import type { Lesson } from "../../services/lessonService.ts";
+import {
+  searchLessons,
+  type Lesson,
+  type LessonRecommendation,
+} from "../../services/lessonService.ts";
 import type { SpendingType } from "../../utils/db.ts";
 
 export const PANEL_CLASSES =
@@ -41,4 +45,41 @@ export function lessonTopic(lesson: Lesson): string {
   if (firstCategory) return firstCategory;
   const firstTaste = lesson.tasteTags[0];
   return firstTaste ? TASTE_TOPIC_LABELS[firstTaste] : "Bài học";
+}
+
+// Danh sách chủ đề duy nhất suy từ dữ liệu bài học, giữ thứ tự xuất hiện đầu
+// tiên để hàng pill lọc luôn khớp LESSONS thật thay vì hardcode.
+export function uniqueLessonTopics(lessons: readonly Lesson[]): string[] {
+  const seen = new Set<string>();
+  const topics: string[] = [];
+  for (const lesson of lessons) {
+    const topic = lessonTopic(lesson);
+    if (!seen.has(topic)) {
+      seen.add(topic);
+      topics.push(topic);
+    }
+  }
+  return topics;
+}
+
+// Lọc danh sách gợi ý (đã xếp hạng) theo từ khoá hiện tại và chủ đề đang chọn.
+// `topic === null` tương ứng "Tất cả". Tìm kiếm giữ nguyên ngữ nghĩa của
+// searchLessons trên LESSONS gốc; hai bộ lọc kết hợp AND, giữ thứ tự đầu vào.
+export function filterLessonRecommendations(
+  recommendations: readonly LessonRecommendation[],
+  lessons: readonly Lesson[],
+  query: string,
+  topic: string | null,
+): LessonRecommendation[] {
+  const trimmedQuery = query.trim();
+  const matchedIds =
+    trimmedQuery === ""
+      ? null
+      : new Set(searchLessons(lessons, trimmedQuery).map((lesson) => lesson.id));
+
+  return recommendations.filter((item) => {
+    if (topic !== null && lessonTopic(item.lesson) !== topic) return false;
+    if (matchedIds !== null && !matchedIds.has(item.lesson.id)) return false;
+    return true;
+  });
 }
