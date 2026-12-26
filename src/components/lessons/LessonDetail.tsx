@@ -1,13 +1,20 @@
 import { useEffect } from "react";
-import { ArrowLeft, CircleCheck, Clock, Headphones } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  CircleCheck,
+  Headphones,
+  Hourglass,
+} from "lucide-react";
 import type {
   LessonBlock,
   LessonRecommendation,
 } from "../../services/lessonService.ts";
 import { TASTE_PROFILES } from "../../services/tasteService.ts";
-import { Body, Button, Headline, Label, Title } from "../ui/index.ts";
+import { Body, Button, Label, ReferenceRow, Title } from "../ui/index.ts";
+import { AudioPlayer } from "./AudioPlayer.tsx";
 import { ReasonList } from "./ReasonList.tsx";
-import { CHIP_CLASSES, PANEL_CLASSES, lessonTopic } from "./lessonHelpers.ts";
+import { CHIP_CLASSES, TOPIC_ICONS, lessonTopic } from "./lessonHelpers.ts";
 
 function ReadingBlock({ block }: { block: LessonBlock }) {
   if (block.kind === "sub")
@@ -83,6 +90,8 @@ export function LessonDetail({
   onUnmarkCompleted,
 }: LessonDetailProps) {
   const lesson = recommendation.lesson;
+  const topic = lessonTopic(lesson);
+  const TopicIcon = TOPIC_ICONS[topic] ?? BookOpen;
 
   useEffect(() => {
     document
@@ -92,9 +101,12 @@ export function LessonDetail({
   }, [lesson.id]);
 
   return (
-    <section aria-labelledby="lesson-detail-title" className={PANEL_CLASSES}>
+    <section
+      aria-labelledby="lesson-detail-title"
+      className="gap-gutter-md sm:gap-gutter-lg mx-auto flex w-full max-w-3xl min-w-0 flex-col"
+    >
       <Button
-        variant="tertiary"
+        variant="secondary"
         iconLeft={ArrowLeft}
         onClick={onBack}
         className="self-start"
@@ -102,151 +114,194 @@ export function LessonDetail({
         Quay lại danh sách
       </Button>
 
-      <header className="gap-gutter-sm flex flex-col">
-        <div className="gap-gutter-xs flex flex-wrap items-center">
-          <span
-            className={`${CHIP_CLASSES} bg-primary-soft text-on-primary-soft`}
-          >
-            {lessonTopic(lesson)}
-          </span>
-          <span className="gap-gutter-xs text-body-md text-on-surface-variant inline-flex items-center font-normal tabular-nums">
-            <Clock className="size-4 shrink-0" aria-hidden="true" />
-            <span>{lesson.minutes} phút đọc</span>
-          </span>
-          {completed && (
+      <article className="border-outline-variant bg-surface-container-lowest shadow-elevation-2 flex flex-col overflow-hidden rounded-2xl border">
+        <header className="border-outline-variant from-primary-soft to-surface-container-lowest gap-gutter-sm sm:gap-gutter-md p-gutter-lg sm:p-gutter-xl flex flex-col border-b bg-linear-to-br">
+          <div className="gap-gutter-xs sm:gap-gutter-sm flex flex-wrap items-center">
             <span
-              className={`${CHIP_CLASSES} bg-success-container text-on-success-container`}
+              className={`${CHIP_CLASSES} bg-surface-container-lowest/90 text-on-primary-soft shadow-sm`}
             >
-              <CircleCheck className="size-4 shrink-0" aria-hidden="true" />
-              <span>Đã học</span>
+              {topic}
             </span>
-          )}
-        </div>
-        <Headline as="h2" size="lg" id="lesson-detail-title">
-          {lesson.title}
-        </Headline>
-        <Body size="lg">{lesson.summary}</Body>
-      </header>
-
-      {lesson.audio && (
-        <div className="bg-primary-soft text-on-primary-soft rounded-2xl p-4">
-          <div className="mb-3 flex items-center gap-2 font-medium">
-            <Headphones size={20} /> Nghe bài học
-            <a
-              className="ml-auto text-sm underline"
-              href={lesson.audio}
-              download
+            <span
+              className={`${CHIP_CLASSES} bg-surface-container-lowest/90 text-on-surface-variant tabular-nums shadow-sm`}
             >
-              Tải bản thu
-            </a>
-          </div>
-          <audio
-            controls
-            preload="metadata"
-            className="w-full"
-            aria-label={lesson.title}
-            src={lesson.audio}
-          />
-        </div>
-      )}
-      {lesson.audio && (
-        <nav aria-label="Mục lục" className="flex flex-wrap gap-2">
-          {lesson.sections.map((part, i) => (
-            <button
-              key={i}
-              type="button"
-              className="bg-surface-container-low hover:bg-primary-soft cursor-pointer rounded-xl px-3 py-2 text-sm"
-              onClick={() =>
-                document
-                  .getElementById("part-" + i)
-                  ?.scrollIntoView({ block: "start" })
-              }
-            >
-              {part.heading}
-            </button>
-          ))}
-        </nav>
-      )}
-      <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-8 wrap-anywhere">
-        {lesson.sections.map((section, index) => (
-          <section
-            key={index}
-            id={"part-" + index}
-            className="flex min-w-0 scroll-mt-20 flex-col gap-3"
-          >
-            <Title as="h3" size="lg">
-              {section.blocks
-                ? section.heading
-                : index + 1 + ". " + section.heading}
-            </Title>
-            {section.blocks ? (
-              section.blocks.map((block, i) => (
-                <ReadingBlock key={i} block={block} />
-              ))
+              <Headphones
+                className="text-primary size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span>{lesson.minutes} phút nghe</span>
+            </span>
+            {completed ? (
+              <span
+                className={`${CHIP_CLASSES} bg-success-container text-on-success-container sm:ml-auto`}
+              >
+                <CircleCheck className="size-4 shrink-0" aria-hidden="true" />
+                <span>Đã học</span>
+              </span>
             ) : (
-              <Body>{section.body}</Body>
+              <span
+                className={`${CHIP_CLASSES} bg-warning-container text-on-warning-container sm:ml-auto`}
+              >
+                <Hourglass className="size-4 shrink-0" aria-hidden="true" />
+                <span>Đang học</span>
+              </span>
             )}
-          </section>
-        ))}
-        {lesson.source && (
-          <details className="bg-surface-container-low rounded-xl p-4 text-sm leading-6">
-            <summary className="cursor-pointer font-medium">
-              Tài liệu nguồn
-            </summary>
-            <p className="my-2 font-medium">{lesson.sourceTitle}</p>
-            {lesson.source}
-          </details>
-        )}
-      </div>
+          </div>
 
-      <div className="gap-gutter-xs flex flex-wrap items-center">
-        {lesson.tasteTags.map((tag) => (
-          <span
-            key={tag}
-            className={`${CHIP_CLASSES} bg-surface-container-low text-on-surface-variant`}
-          >
-            Khẩu vị {TASTE_PROFILES[tag].label}
-          </span>
-        ))}
-        {lesson.categoryTags.map((category) => (
-          <span
-            key={category}
-            className={`${CHIP_CLASSES} bg-surface-container-low text-on-surface-variant`}
-          >
-            Nhóm {category}
-          </span>
-        ))}
-      </div>
+          <div className="gap-gutter-md flex items-center">
+            <span
+              className="bg-surface-container-lowest/95 text-primary inline-flex size-14 shrink-0 items-center justify-center rounded-2xl shadow-sm sm:size-16"
+              aria-hidden="true"
+            >
+              <TopicIcon className="size-7 shrink-0 sm:size-8" />
+            </span>
+            <h1
+              id="lesson-detail-title"
+              className="text-on-surface min-w-0 text-[24px] leading-[32px] font-light tracking-[-0.015em] text-balance sm:text-[34px] sm:leading-[42px]"
+            >
+              {lesson.title}
+            </h1>
+          </div>
 
-      {recommendation.reasons.length > 0 && (
-        <div className="bg-surface-container-low p-gutter-md gap-gutter-xs flex flex-col rounded-xl">
-          <Label size="md" tone="muted">
-            Vì sao bài này phù hợp với bạn
-          </Label>
-          <ReasonList reasons={recommendation.reasons} />
+          <Body size="lg">{lesson.summary}</Body>
+        </header>
+
+        <div className="gap-gutter-lg p-gutter-lg sm:p-gutter-xl flex flex-col">
+          {lesson.audio && (
+            <AudioPlayer audioSrc={lesson.audio} title="Nghe bài học" />
+          )}
+
+          {lesson.audio && (
+            <nav aria-label="Mục lục" className="flex flex-wrap gap-2">
+              {lesson.sections.map((part, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className="bg-surface-container-low hover:bg-primary-soft cursor-pointer rounded-xl px-3 py-2 text-sm"
+                  onClick={() =>
+                    document
+                      .getElementById("part-" + i)
+                      ?.scrollIntoView({ block: "start" })
+                  }
+                >
+                  {part.heading}
+                </button>
+              ))}
+            </nav>
+          )}
+
+          <div className="gap-gutter-xl flex min-w-0 flex-col wrap-anywhere">
+            {lesson.sections.map((section, index) => (
+              <section
+                key={index}
+                id={"part-" + index}
+                className="flex min-w-0 scroll-mt-20 flex-col gap-3"
+              >
+                <Title as="h3" size="lg">
+                  {section.blocks
+                    ? section.heading
+                    : index + 1 + ". " + section.heading}
+                </Title>
+                {section.blocks ? (
+                  section.blocks.map((block, i) => (
+                    <ReadingBlock key={i} block={block} />
+                  ))
+                ) : (
+                  <Body>{section.body}</Body>
+                )}
+              </section>
+            ))}
+          </div>
+
+          {(lesson.sourceTitle || lesson.source) && (
+            <section
+              aria-labelledby="lesson-references-title"
+              className="gap-gutter-sm flex flex-col"
+            >
+              <Title as="h2" size="md" id="lesson-references-title">
+                Tài liệu tham khảo
+              </Title>
+              <div className="gap-gutter-xs flex flex-col">
+                {lesson.sourceTitle && (
+                  <ReferenceRow
+                    type="book"
+                    title={lesson.sourceTitle}
+                    meta="Tài liệu nguồn"
+                    actionLabel="Mở"
+                  />
+                )}
+                {lesson.source && (
+                  <details className="bg-surface-container-low rounded-xl p-4 text-sm leading-6">
+                    <summary className="cursor-pointer font-medium">
+                      Chi tiết nguồn
+                    </summary>
+                    <p className="my-2 wrap-anywhere">{lesson.source}</p>
+                  </details>
+                )}
+              </div>
+            </section>
+          )}
+
+          <div className="gap-gutter-xs flex flex-wrap items-center">
+            {lesson.tasteTags.map((tag) => (
+              <span
+                key={tag}
+                className={`${CHIP_CLASSES} bg-surface-container-low text-on-surface-variant`}
+              >
+                Khẩu vị {TASTE_PROFILES[tag].label}
+              </span>
+            ))}
+            {lesson.categoryTags.map((category) => (
+              <span
+                key={category}
+                className={`${CHIP_CLASSES} bg-surface-container-low text-on-surface-variant`}
+              >
+                Nhóm {category}
+              </span>
+            ))}
+          </div>
+
+          {recommendation.reasons.length > 0 && (
+            <div className="bg-surface-container-low p-gutter-md gap-gutter-xs flex flex-col rounded-xl">
+              <Label size="md" tone="muted">
+                Vì sao bài này phù hợp với bạn
+              </Label>
+              <ReasonList reasons={recommendation.reasons} />
+            </div>
+          )}
+
+          <footer className="border-outline-variant gap-gutter-sm pt-gutter-md flex flex-col-reverse border-t sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <Button
+              variant="secondary"
+              iconLeft={ArrowLeft}
+              onClick={onBack}
+              className="w-full sm:w-auto"
+            >
+              Quay lại danh sách
+            </Button>
+            {completed ? (
+              <Button
+                variant="secondary"
+                onClick={onUnmarkCompleted}
+                disabled={busy}
+                className="w-full sm:w-auto"
+              >
+                {busy ? "Đang cập nhật..." : "Đánh dấu chưa học"}
+              </Button>
+            ) : (
+              <Button
+                onClick={onMarkCompleted}
+                disabled={busy}
+                iconLeft={CircleCheck}
+                showArrow={false}
+                className="w-full sm:w-auto"
+              >
+                {busy ? "Đang lưu..." : "Đánh dấu đã học"}
+              </Button>
+            )}
+          </footer>
         </div>
-      )}
-
-      <footer className="gap-gutter-sm border-outline-variant pt-gutter-md flex flex-wrap items-center justify-end border-t">
-        {completed ? (
-          <Button
-            variant="secondary"
-            onClick={onUnmarkCompleted}
-            disabled={busy}
-          >
-            {busy ? "Đang cập nhật..." : "Đánh dấu chưa học"}
-          </Button>
-        ) : (
-          <Button
-            onClick={onMarkCompleted}
-            disabled={busy}
-            iconLeft={CircleCheck}
-            showArrow={false}
-          >
-            {busy ? "Đang lưu..." : "Đánh dấu đã học"}
-          </Button>
-        )}
-      </footer>
+      </article>
     </section>
   );
 }
