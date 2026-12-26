@@ -159,7 +159,7 @@ export function BudgetRow({
     <article
       {...rest}
       className={cn(
-        "gap-gutter-sm border-outline-variant bg-surface-container-lowest p-gutter-md flex flex-col rounded-xl border shadow-sm",
+        "gap-gutter-sm border-outline-variant bg-surface-container-lowest p-gutter-md flex flex-col rounded-xl border shadow-elevation-1",
         className,
       )}
     >

@@ -137,7 +137,7 @@ export default function AppShell() {
             <NavLink
               to="/expenses"
               aria-label="Thêm khoản chi"
-              className="bg-primary from-primary-start to-primary-end text-on-primary grid size-12 -translate-y-4 place-items-center rounded-full bg-linear-to-r shadow-sm"
+              className="bg-primary from-primary-start to-primary-end text-on-primary grid size-12 -translate-y-4 place-items-center rounded-full bg-linear-to-r shadow-elevation-3-orange"
             >
               <Plus className="size-6" aria-hidden />
             </NavLink>

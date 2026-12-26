@@ -52,7 +52,7 @@ export function Toggle({
       <span
         aria-hidden="true"
         className={cn(
-          "bg-surface-container-lowest size-5 rounded-full shadow-sm transition-transform duration-(--motion-state-change-duration) ease-(--motion-state-change-timing)",
+          "bg-surface-container-lowest size-5 rounded-full shadow-elevation-1 transition-transform duration-(--motion-state-change-duration) ease-(--motion-state-change-timing)",
           checked ? "translate-x-5" : "translate-x-0",
         )}
       />

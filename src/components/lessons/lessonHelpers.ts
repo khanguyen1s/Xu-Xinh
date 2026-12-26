@@ -15,7 +15,7 @@ import {
 import type { SpendingType } from "../../utils/db.ts";
 
 export const PANEL_CLASSES =
-  "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-sm";
+  "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-elevation-2";
 
 export const CHIP_CLASSES =
   "gap-gutter-xs px-gutter-sm py-gutter-xs text-label-md inline-flex items-center rounded-full font-medium";

@@ -39,7 +39,7 @@ export function SettingsCard({
       {...rest}
       aria-labelledby={headingId}
       className={cn(
-        "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-sm",
+        "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-elevation-2",
         className,
       )}
     >

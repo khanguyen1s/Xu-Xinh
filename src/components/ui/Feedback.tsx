@@ -162,7 +162,7 @@ export function SkeletonCard({ className }: SkeletonProps) {
     <div
       aria-hidden="true"
       className={cn(
-        "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-sm",
+        "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-elevation-2",
         className,
       )}
     >
@@ -200,7 +200,7 @@ export function SkeletonOverview({ className }: SkeletonProps) {
       className={cn("gap-gutter-md flex flex-col", className)}
     >
       <div className="gap-gutter-md grid grid-cols-1 md:grid-cols-2">
-        <div className="gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex min-h-42 flex-col justify-between rounded-2xl border shadow-sm">
+        <div className="gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex min-h-42 flex-col justify-between rounded-2xl border shadow-elevation-2">
           <div className="gap-gutter-sm flex items-center justify-between">
             <Skeleton className="h-5 w-40 max-w-full" />
             <Skeleton className="size-6 shrink-0 rounded-full" />
@@ -211,7 +211,7 @@ export function SkeletonOverview({ className }: SkeletonProps) {
           </div>
         </div>
 
-        <div className="gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex min-h-60 flex-col rounded-2xl border shadow-sm">
+        <div className="gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex min-h-60 flex-col rounded-2xl border shadow-elevation-2">
           <div className="gap-gutter-sm flex items-center justify-between">
             <Skeleton className="h-5 w-36 max-w-full" />
             <Skeleton className="h-6 w-20 shrink-0 rounded-full" />
@@ -224,7 +224,7 @@ export function SkeletonOverview({ className }: SkeletonProps) {
         </div>
       </div>
 
-      <div className="border-outline-variant bg-surface-container-lowest p-gutter-lg gap-gutter-md flex flex-col rounded-2xl border shadow-sm">
+      <div className="border-outline-variant bg-surface-container-lowest p-gutter-lg gap-gutter-md flex flex-col rounded-2xl border shadow-elevation-2">
         <Skeleton className="h-5 w-44 max-w-full" />
         <div className="gap-gutter-md flex flex-col">
           {[0, 1, 2, 3].map((row) => (

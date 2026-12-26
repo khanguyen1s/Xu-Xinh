@@ -102,7 +102,7 @@ export function TotalSpendCard({
                 <span
                   aria-hidden="true"
                   title={`Ngưỡng cảnh báo ${thresholdPercent}%`}
-                  className="border-primary bg-on-primary absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 shadow-sm"
+                  className="border-primary bg-on-primary absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 shadow-elevation-1"
                   style={{
                     left: `${Math.min(100, thresholdPercent)}%`,
                   }}

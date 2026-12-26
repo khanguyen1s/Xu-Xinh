@@ -114,7 +114,7 @@ export function LessonCard({
     "gap-gutter-xs px-gutter-md py-gutter-sm text-label-lg focus-visible:ring-primary inline-flex min-h-11 w-full items-center justify-center rounded-full font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
     isCompleted
       ? "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low border transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing)"
-      : "bg-primary from-primary-start to-primary-end text-on-primary bg-linear-to-r shadow-sm transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-95",
+      : "bg-primary from-primary-start to-primary-end text-on-primary bg-linear-to-r shadow-elevation-1 transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-95",
   );
 
   return (

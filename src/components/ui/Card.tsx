@@ -131,7 +131,7 @@ export function Card({
       <article
         {...rest}
         className={cn(
-          "gap-gutter-md bg-primary from-primary-start to-primary-end p-gutter-lg text-on-primary relative flex flex-col justify-between overflow-hidden rounded-2xl bg-linear-to-br shadow-sm",
+          "gap-gutter-md bg-primary from-primary-start to-primary-end p-gutter-lg text-on-primary relative flex flex-col justify-between overflow-hidden rounded-2xl bg-linear-to-br shadow-elevation-2",
           className,
         )}
       >
@@ -179,13 +179,13 @@ export function Card({
       );
 
     const primaryLinkClasses =
-      "inline-flex min-h-11 items-center justify-center gap-gutter-sm rounded-full bg-primary from-primary-start to-primary-end bg-linear-to-r px-gutter-lg py-gutter-sm text-label-lg font-medium text-on-primary shadow-sm transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none";
+      "inline-flex min-h-11 items-center justify-center gap-gutter-sm rounded-full bg-primary from-primary-start to-primary-end bg-linear-to-r px-gutter-lg py-gutter-sm text-label-lg font-medium text-on-primary shadow-elevation-1 transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none";
 
     return (
       <article
         {...rest}
         className={cn(
-          "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col justify-between rounded-xl border shadow-sm",
+          "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col justify-between rounded-xl border shadow-elevation-2",
           className,
         )}
       >
@@ -226,7 +226,7 @@ export function Card({
         {...rest}
         href={href ?? "#bai-hoc"}
         className={cn(
-          "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg hover:bg-surface-container-low focus-visible:ring-primary flex flex-col justify-between rounded-xl border shadow-sm transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:outline-none",
+          "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg hover:bg-surface-container-low focus-visible:ring-primary flex flex-col justify-between rounded-xl border shadow-elevation-2 transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:outline-none",
           className,
         )}
       >
@@ -287,7 +287,7 @@ export function Card({
     <article
       {...rest}
       className={cn(
-        "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col justify-between rounded-2xl border shadow-sm",
+        "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col justify-between rounded-2xl border shadow-elevation-2",
         className,
       )}
     >
