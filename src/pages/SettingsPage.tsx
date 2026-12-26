@@ -482,56 +482,10 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        {/* 4. Nhóm chi tiêu — chỉ xem, màu chip mặc định từ CATEGORY_CHIP_COLORS */}
-        <section
-          aria-labelledby="nhom-chi-tieu-title"
-          className={cn(CARD_CLASSES, "gap-gutter-md lg:col-span-12")}
-        >
-          <div className="gap-gutter-sm flex flex-wrap items-start justify-between">
-            <div className="gap-gutter-xs flex flex-col">
-              <Title as="h2" id="nhom-chi-tieu-title">
-                Nhóm chi tiêu
-              </Title>
-              <Body>
-                Danh sách 11 nhóm chi tiêu mặc định của Xu Xinh (chỉ xem).
-              </Body>
-            </div>
-            <span className="bg-surface-container-low text-on-surface-variant px-gutter-sm py-gutter-xs text-label-md inline-flex items-center rounded-full font-medium">
-              {CATEGORIES.length} nhóm
-            </span>
-          </div>
-          <ul className="gap-gutter-sm grid sm:grid-cols-2 lg:grid-cols-3">
-            {CATEGORIES.map((category) => {
-              const Icon = CATEGORY_ICONS[category];
-              const chipColors = CATEGORY_CHIP_COLORS[category];
-              return (
-                <li
-                  key={category}
-                  className="bg-surface-container-low px-gutter-md py-gutter-sm gap-gutter-sm flex items-center rounded-xl"
-                >
-                  <span
-                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full"
-                    style={{
-                      backgroundColor: chipColors.background,
-                      color: chipColors.color,
-                    }}
-                    aria-hidden="true"
-                  >
-                    <Icon className="size-4.5" />
-                  </span>
-                  <span className="text-body-md text-on-surface font-medium">
-                    {category}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {/* 5. Dữ liệu — sao lưu / khôi phục / xoá toàn bộ */}
+        {/* 4. Dữ liệu — sao lưu / khôi phục / xoá toàn bộ */}
         <section
           aria-labelledby="du-lieu-title"
-          className={cn(CARD_CLASSES, "gap-gutter-md lg:col-span-7")}
+          className={cn(CARD_CLASSES, "gap-gutter-md lg:col-span-6")}
         >
           <div className="gap-gutter-xs flex flex-col">
             <Title as="h2" id="du-lieu-title">
@@ -581,10 +535,56 @@ export default function SettingsPage() {
           </p>
         </section>
 
-        {/* 6. Về Xu Xinh — hàng gọn cùng hàng Dữ liệu, không stretch */}
+        {/* 5. Nhóm chi tiêu — chỉ xem, màu chip mặc định từ CATEGORY_CHIP_COLORS */}
+        <section
+          aria-labelledby="nhom-chi-tieu-title"
+          className={cn(CARD_CLASSES, "gap-gutter-md lg:col-span-12")}
+        >
+          <div className="gap-gutter-sm flex flex-wrap items-start justify-between">
+            <div className="gap-gutter-xs flex flex-col">
+              <Title as="h2" id="nhom-chi-tieu-title">
+                Nhóm chi tiêu
+              </Title>
+              <Body>
+                Danh sách 11 nhóm chi tiêu mặc định của Xu Xinh (chỉ xem).
+              </Body>
+            </div>
+            <span className="bg-surface-container-low text-on-surface-variant px-gutter-sm py-gutter-xs text-label-md inline-flex items-center rounded-full font-medium">
+              {CATEGORIES.length} nhóm
+            </span>
+          </div>
+          <ul className="gap-gutter-sm grid sm:grid-cols-2 lg:grid-cols-3">
+            {CATEGORIES.map((category) => {
+              const Icon = CATEGORY_ICONS[category];
+              const chipColors = CATEGORY_CHIP_COLORS[category];
+              return (
+                <li
+                  key={category}
+                  className="bg-surface-container-low px-gutter-md py-gutter-sm gap-gutter-sm flex items-center rounded-xl"
+                >
+                  <span
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full"
+                    style={{
+                      backgroundColor: chipColors.background,
+                      color: chipColors.color,
+                    }}
+                    aria-hidden="true"
+                  >
+                    <Icon className="size-4.5" />
+                  </span>
+                  <span className="text-body-md text-on-surface font-medium">
+                    {category}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {/* 6. Về Xu Xinh — footer full hàng, không stretch */}
         <section
           aria-label="Về Xu Xinh"
-          className="border-outline-variant gap-gutter-sm pt-gutter-md flex items-center self-start border-t lg:col-span-5"
+          className="border-outline-variant gap-gutter-sm pt-gutter-md flex w-full items-center self-start border-t col-span-full"
         >
           <LogoMark className="size-8" />
           <span className="text-title-md text-on-surface font-medium">

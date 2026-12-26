@@ -135,7 +135,7 @@ export function ExpenseRow({
     <article
       {...rest}
       className={cn(
-        "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-md flex flex-wrap items-center justify-between rounded-xl border shadow-sm",
+        "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-md flex flex-wrap items-center justify-between rounded-xl border shadow-elevation-1",
         className,
       )}
     >

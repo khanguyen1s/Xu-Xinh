@@ -118,12 +118,12 @@ export function LessonDetail({
         <header className="border-outline-variant from-primary-soft to-surface-container-lowest gap-gutter-sm sm:gap-gutter-md p-gutter-lg sm:p-gutter-xl flex flex-col border-b bg-linear-to-br">
           <div className="gap-gutter-xs sm:gap-gutter-sm flex flex-wrap items-center">
             <span
-              className={`${CHIP_CLASSES} bg-surface-container-lowest/90 text-on-primary-soft shadow-sm`}
+              className={`${CHIP_CLASSES} bg-surface-container-lowest/90 text-on-primary-soft shadow-elevation-1`}
             >
               {topic}
             </span>
             <span
-              className={`${CHIP_CLASSES} bg-surface-container-lowest/90 text-on-surface-variant tabular-nums shadow-sm`}
+              className={`${CHIP_CLASSES} bg-surface-container-lowest/90 text-on-surface-variant tabular-nums shadow-elevation-1`}
             >
               <Headphones
                 className="text-primary size-4 shrink-0"
@@ -150,7 +150,7 @@ export function LessonDetail({
 
           <div className="gap-gutter-md flex items-center">
             <span
-              className="bg-surface-container-lowest/95 text-primary inline-flex size-14 shrink-0 items-center justify-center rounded-2xl shadow-sm sm:size-16"
+              className="bg-surface-container-lowest/95 text-primary inline-flex size-14 shrink-0 items-center justify-center rounded-2xl shadow-elevation-2 sm:size-16"
               aria-hidden="true"
             >
               <TopicIcon className="size-7 shrink-0 sm:size-8" />

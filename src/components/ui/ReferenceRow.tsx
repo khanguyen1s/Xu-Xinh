@@ -80,7 +80,7 @@ export function ReferenceRow({
     <article
       {...rest}
       className={cn(
-        "gap-gutter-md border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm flex items-center justify-between rounded-xl border shadow-sm",
+        "gap-gutter-md border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm flex items-center justify-between rounded-xl border shadow-elevation-1",
         className,
       )}
     >

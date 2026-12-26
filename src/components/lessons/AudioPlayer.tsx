@@ -245,7 +245,7 @@ function AudioPlayerInner({
           aria-label={playLabel}
           title={unavailableMessage ?? undefined}
           className={cn(
-            "from-primary-start to-primary-end text-on-primary inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-linear-to-br shadow-sm transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50",
+            "from-primary-start to-primary-end text-on-primary inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-linear-to-br shadow-elevation-1 transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50",
             FOCUS_CLASSES,
           )}
         >
@@ -286,7 +286,7 @@ function AudioPlayerInner({
           >
             {isPlaying && (
               <span
-                className="border-surface-container-lowest bg-primary absolute top-1/2 right-0 size-3.5 translate-x-1/2 -translate-y-1/2 rounded-full border-2 shadow-sm"
+                className="border-surface-container-lowest bg-primary absolute top-1/2 right-0 size-3.5 translate-x-1/2 -translate-y-1/2 rounded-full border-2 shadow-elevation-1"
                 aria-hidden="true"
               />
             )}
