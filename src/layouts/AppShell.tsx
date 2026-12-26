@@ -61,8 +61,9 @@ function Brand() {
 
 export default function AppShell() {
   // Cổng vào lần đầu: chưa có profile (chưa làm khảo sát và chưa bỏ qua)
-  // thì đẩy sang /survey. Sau khi xoá toàn bộ dữ liệu ở Cài đặt, profile
-  // cũng mất nên lần điều hướng kế tiếp sẽ quay lại khảo sát như lần đầu.
+  // thì đẩy sang /welcome (bước 1/2 kết nối AI) trước khi vào khảo sát.
+  // Sau khi xoá toàn bộ dữ liệu ở Cài đặt, profile cũng mất nên lần điều
+  // hướng kế tiếp sẽ quay lại chào mừng như lần đầu.
   const profile = useLiveQuery(() => getSavedProfile());
   if (profile === undefined) {
     return (
@@ -77,7 +78,7 @@ export default function AppShell() {
     );
   }
   if (profile === null) {
-    return <Navigate to="/survey" replace />;
+    return <Navigate to="/welcome" replace />;
   }
 
   return (
