@@ -48,7 +48,15 @@ const router = createBrowserRouter([
       },
     ],
   },
-  // Khảo sát khẩu vị là luồng onboarding độc lập, không nằm trong shell chính
+  // Chào mừng (bước 1/2) và khảo sát khẩu vị (bước 2/2) là luồng onboarding
+  // độc lập, không nằm trong shell chính
+  {
+    path: "welcome",
+    HydrateFallback: RouteHydrateFallback,
+    lazy: async () => ({
+      Component: (await import("./pages/WelcomePage.tsx")).default,
+    }),
+  },
   {
     path: "survey",
     HydrateFallback: RouteHydrateFallback,
