@@ -1,4 +1,5 @@
 import {
+  CircleCheck,
   CreditCard,
   GraduationCap,
   HeartPulse,
@@ -37,10 +38,28 @@ const BADGE_BASE =
   "gap-gutter-xs px-gutter-sm py-gutter-xs text-label-md inline-flex items-center rounded-full font-medium";
 
 // Badge dựng từ chính dữ liệu khoản chi: isFixed và source là hai trục độc lập
-// (một khoản vừa cố định vừa do AI phân loại sẽ có cả hai badge).
-export function ExpenseBadges({ expense }: { expense: Expense }) {
+// (một khoản vừa cố định vừa do AI phân loại sẽ có cả hai badge). isJustSaved
+// chỉ bật ở dòng vừa lưu xong để đánh dấu "Vừa lưu".
+export function ExpenseBadges({
+  expense,
+  isJustSaved = false,
+}: {
+  expense: Expense;
+  isJustSaved?: boolean;
+}) {
   return (
     <>
+      {isJustSaved && (
+        <span
+          className={cn(
+            BADGE_BASE,
+            "bg-surface-container-low text-on-surface-variant",
+          )}
+        >
+          <CircleCheck className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>Vừa lưu</span>
+        </span>
+      )}
       {expense.isFixed && (
         <span
           className={cn(BADGE_BASE, "bg-primary-soft text-on-primary-soft")}

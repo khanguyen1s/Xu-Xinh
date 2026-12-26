@@ -1,4 +1,4 @@
-import type { SubmitEvent } from "react";
+import { useEffect, type ReactNode, type SubmitEvent } from "react";
 import { X } from "lucide-react";
 import { Button, IconButton, InputField, Title, Toggle } from "../ui/index.ts";
 import { CATEGORIES, type Category } from "../../utils/db.ts";
@@ -9,21 +9,78 @@ const SELECT_CLASSES =
 export type ExpenseFieldKey = "description" | "amount" | "date";
 export type ExpenseFieldErrors = Partial<Record<ExpenseFieldKey, string>>;
 
+interface ExpenseModalShellProps {
+  role?: "dialog" | "alertdialog";
+  labelledBy: string;
+  describedBy?: string;
+  busy?: boolean;
+  onDismiss: () => void;
+  children: ReactNode;
+}
+
+/**
+ * Vỏ modal/bottom sheet dùng chung cho form khoản chi và hộp xác nhận xoá:
+ * mobile trượt từ đáy (bottom sheet), từ sm:+ căn giữa màn hình. Overlay tối
+ * mờ đóng khi click; Escape cũng đóng nhưng không đóng khi đang bận.
+ */
+export function ExpenseModalShell({
+  role = "dialog",
+  labelledBy,
+  describedBy,
+  busy = false,
+  onDismiss,
+  children,
+}: ExpenseModalShellProps) {
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !busy) {
+        onDismiss();
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [busy, onDismiss]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-gutter-lg">
+      <div
+        aria-hidden="true"
+        onClick={() => {
+          if (!busy) onDismiss();
+        }}
+        className="animate-fade-in absolute inset-0 bg-black/30"
+      />
+      <div
+        role={role}
+        aria-modal="true"
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        className="animate-sheet-up sm:animate-modal-in border-outline-variant bg-surface-container-lowest p-gutter-lg gap-gutter-md shadow-elevation-3 relative z-10 flex max-h-[90dvh] w-full flex-col overflow-y-auto rounded-t-2xl border sm:max-w-lg sm:rounded-2xl"
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 interface ExpenseFormPanelProps {
   isAddMode: boolean;
   description: string;
   amount: string;
   date: string;
-  category: Category;
+  /** Chế độ thêm: `""` nghĩa là để hệ thống tự động phân loại. */
+  category: Category | "";
   isFixed: boolean;
   fieldErrors: ExpenseFieldErrors;
   submitting: boolean;
+  /** Lỗi lưu khoản chi (role="alert") hiển thị ngay trong modal. */
+  errorMessage?: string | null;
   onClose: () => void;
   onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   onDescriptionChange: (value: string) => void;
   onAmountChange: (value: string) => void;
   onDateChange: (value: string) => void;
-  onCategoryChange: (value: Category) => void;
+  onCategoryChange: (value: Category | "") => void;
   onIsFixedChange: (checked: boolean) => void;
 }
 
@@ -36,6 +93,7 @@ export function ExpenseFormPanel({
   isFixed,
   fieldErrors,
   submitting,
+  errorMessage = null,
   onClose,
   onSubmit,
   onDescriptionChange,
@@ -45,10 +103,10 @@ export function ExpenseFormPanel({
   onIsFixedChange,
 }: ExpenseFormPanelProps) {
   return (
-    <section
-      id="expense-form-panel"
-      aria-labelledby="expense-form-title"
-      className="gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-sm"
+    <ExpenseModalShell
+      labelledBy="expense-form-title"
+      busy={submitting}
+      onDismiss={onClose}
     >
       <header className="gap-gutter-sm flex items-center justify-between">
         <Title as="h2" size="lg" id="expense-form-title">
@@ -63,6 +121,7 @@ export function ExpenseFormPanel({
       </header>
 
       <form
+        id="expense-form-panel"
         onSubmit={onSubmit}
         noValidate
         className="gap-gutter-md flex flex-col"
@@ -76,6 +135,7 @@ export function ExpenseFormPanel({
           error={fieldErrors.description ?? null}
           autoComplete="off"
           disabled={submitting}
+          autoFocus
         />
 
         <div className="gap-gutter-md grid grid-cols-1 sm:grid-cols-2">
@@ -107,7 +167,31 @@ export function ExpenseFormPanel({
           />
         </div>
 
-        {!isAddMode && (
+        {isAddMode ? (
+          <label className="gap-gutter-xs flex flex-col">
+            <span className="text-label-md text-on-surface font-medium">
+              Nhóm
+            </span>
+            <select
+              value={category}
+              onChange={(event) =>
+                onCategoryChange(event.target.value as Category | "")
+              }
+              disabled={submitting}
+              className={SELECT_CLASSES}
+            >
+              <option value="">Để trống (tự động phân loại)</option>
+              {CATEGORIES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            <span className="text-body-md text-on-surface-variant font-normal">
+              Nếu để trống, hệ thống sẽ tự gợi ý nhóm phù hợp.
+            </span>
+          </label>
+        ) : (
           <label className="gap-gutter-xs flex flex-col">
             <span className="text-label-md text-on-surface font-medium">
               Nhóm (sửa nếu phân loại sai)
@@ -158,6 +242,15 @@ export function ExpenseFormPanel({
           </p>
         )}
 
+        {errorMessage && (
+          <div
+            role="alert"
+            className="bg-error-container text-on-error-container p-gutter-md text-body-md rounded-xl font-normal"
+          >
+            {errorMessage}
+          </div>
+        )}
+
         <footer className="gap-gutter-sm pt-gutter-xs flex flex-wrap items-center justify-end">
           <Button variant="secondary" onClick={onClose} disabled={submitting}>
             Huỷ
@@ -171,6 +264,6 @@ export function ExpenseFormPanel({
           </Button>
         </footer>
       </form>
-    </section>
+    </ExpenseModalShell>
   );
 }

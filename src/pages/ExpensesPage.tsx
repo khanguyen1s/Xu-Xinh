@@ -1,5 +1,13 @@
-import { useState, type ChangeEvent, type SubmitEvent } from "react";
+import {
+  useCallback,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+  type SubmitEvent,
+} from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { Plus, Search } from "lucide-react";
 import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
 import { DeleteExpenseDialog } from "../components/expenses/DeleteExpenseDialog.tsx";
 import {
@@ -8,13 +16,22 @@ import {
   type ExpenseFieldKey,
 } from "../components/expenses/ExpenseFormPanel.tsx";
 import { CATEGORY_ICONS, ExpenseBadges } from "../components/expenseMeta.tsx";
-import { Button, Card, Display, ExpenseRow } from "../components/ui/index.ts";
+import {
+  Body,
+  Button,
+  Display,
+  ExpenseRow,
+  MascotXu,
+  Title,
+  Toast,
+} from "../components/ui/index.ts";
 import { expenseInputSchema } from "../schema/expense.ts";
 import { monthlyUsage } from "../services/budgetService.ts";
 import { getBudget } from "../services/budgetStorage.ts";
 import {
   addExpense,
   deleteExpense,
+  getAllExpenses,
   listExpenses,
   recategorizeExpense,
   updateExpenseFields,
@@ -29,11 +46,16 @@ import {
   MONTH_PATTERN,
   currentMonth,
   formatDateLabel,
+  formatMonthLabel,
   formatVnd,
   todayIso,
 } from "../utils/format.ts";
+import { normalizeDescriptionKey } from "../utils/normalizeDescription.ts";
 
 type FormMode = { kind: "add" } | { kind: "edit"; expense: Expense };
+
+const ALL_MONTHS = "all";
+const ALL_CATEGORIES = "all";
 
 const SOURCE_LABELS: Record<ExpenseSource, string> = {
   ai: "AI",
@@ -41,29 +63,111 @@ const SOURCE_LABELS: Record<ExpenseSource, string> = {
   user: "nhóm bạn đã sửa trước đó",
 };
 
+const SELECT_CLASSES =
+  "text-body-md text-on-surface border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm focus:border-primary focus:ring-primary-soft min-h-11 w-full rounded-lg border font-normal transition-colors focus:ring-2 focus:outline-none sm:w-auto";
+
+interface ExpenseEmptyStateProps {
+  title: string;
+  description: string;
+  action: ReactNode;
+}
+
+function ExpenseEmptyState({
+  title,
+  description,
+  action,
+}: ExpenseEmptyStateProps) {
+  return (
+    <div className="border-outline-variant bg-surface-container-lowest p-gutter-lg gap-gutter-md shadow-elevation-2 flex flex-col items-center rounded-2xl border text-center">
+      <MascotXu variant="ngu" className="size-24 sm:size-28" />
+      <div className="gap-gutter-xs flex flex-col items-center">
+        <Title as="h2" size="lg">
+          {title}
+        </Title>
+        <Body className="text-center">{description}</Body>
+      </div>
+      {action}
+    </div>
+  );
+}
+
 export default function ExpensesPage() {
-  const [month, setMonth] = useState<string>(() => currentMonth());
+  const [thisMonth] = useState(() => currentMonth());
+  const [monthFilter, setMonthFilter] = useState<string>(thisMonth);
+  const [query, setQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<Category | typeof ALL_CATEGORIES>(
+    ALL_CATEGORIES,
+  );
+
   const [formMode, setFormMode] = useState<FormMode | null>(null);
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(() => todayIso());
   const [isFixed, setIsFixed] = useState(false);
-  const [category, setCategory] = useState<Category>(CATEGORIES[0]);
+  const [category, setCategory] = useState<Category | "">("");
   const [fieldErrors, setFieldErrors] = useState<ExpenseFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [justSavedId, setJustSavedId] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Expense | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const dismissToast = useCallback(() => setToastMessage(null), []);
+
   const data = useLiveQuery(async () => {
+    const allExpenses = await getAllExpenses();
+    const months = Array.from(
+      new Set(allExpenses.map((expense) => expense.date.slice(0, 7))),
+    );
+    if (!months.includes(thisMonth)) months.push(thisMonth);
+    months.sort();
+    months.reverse();
+
+    const showAllMonths = monthFilter === ALL_MONTHS;
+    // Tháng cụ thể vẫn đi đường listExpenses(month) như cũ; "Tất cả các tháng"
+    // dùng getAllExpenses(). Alert ngân sách khi xem tất cả tính cho tháng hiện
+    // tại (monthlyUsage tự lọc theo budget.month).
     const [expenses, budget] = await Promise.all([
-      listExpenses(month),
-      getBudget(month),
+      showAllMonths ? Promise.resolve(allExpenses) : listExpenses(monthFilter),
+      getBudget(showAllMonths ? thisMonth : monthFilter),
     ]);
-    return { expenses, usage: budget ? monthlyUsage(expenses, budget) : null };
-  }, [month]);
+    return {
+      expenses,
+      months,
+      usage: budget ? monthlyUsage(expenses, budget) : null,
+    };
+  }, [monthFilter, thisMonth]);
   const expenses = data?.expenses;
+
+  const monthOptions = useMemo(() => {
+    const months = new Set(data?.months ?? [thisMonth]);
+    months.add(thisMonth);
+    if (monthFilter !== ALL_MONTHS) months.add(monthFilter);
+    return Array.from(months).sort().reverse();
+  }, [data?.months, monthFilter, thisMonth]);
+
+  const normalizedQuery = normalizeDescriptionKey(query);
+  const filteredExpenses = useMemo(() => {
+    if (expenses === undefined) return [];
+    return expenses.filter((expense) => {
+      if (
+        categoryFilter !== ALL_CATEGORIES &&
+        expense.category !== categoryFilter
+      ) {
+        return false;
+      }
+      if (
+        normalizedQuery !== "" &&
+        !normalizeDescriptionKey(expense.description).includes(normalizedQuery)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [expenses, categoryFilter, normalizedQuery]);
+
+  const busy = submitting || deleting;
 
   function clearFieldError(key: ExpenseFieldKey) {
     setFieldErrors((prev) => {
@@ -79,7 +183,8 @@ export default function ExpensesPage() {
     setAmount("");
     setDate(todayIso());
     setIsFixed(false);
-    setCategory(CATEGORIES[0]);
+    // Chế độ thêm mặc định để trống nhóm = tự động phân loại như cũ.
+    setCategory("");
     setFieldErrors({});
   }
 
@@ -93,7 +198,7 @@ export default function ExpensesPage() {
     setFormMode({ kind: "add" });
     resetFormFields();
     setDeleteTarget(null);
-    setSuccessMessage(null);
+    setToastMessage(null);
     setErrorMessage(null);
   }
 
@@ -107,7 +212,7 @@ export default function ExpensesPage() {
     setCategory(expense.category);
     setFieldErrors({});
     setDeleteTarget(null);
-    setSuccessMessage(null);
+    setToastMessage(null);
     setErrorMessage(null);
   }
 
@@ -117,16 +222,33 @@ export default function ExpensesPage() {
       closeForm();
     }
     setDeleteTarget(expense);
-    setSuccessMessage(null);
+    setToastMessage(null);
     setErrorMessage(null);
   }
 
-  function handleMonthChange(event: ChangeEvent<HTMLInputElement>) {
+  function handleMonthFilterChange(event: ChangeEvent<HTMLSelectElement>) {
     const value = event.target.value;
-    // Bỏ qua giá trị rỗng/không đủ dạng để danh sách luôn lọc theo một tháng.
-    if (!MONTH_PATTERN.test(value)) return;
-    setMonth(value);
+    // Chỉ nhận "Tất cả các tháng" hoặc tháng đúng dạng YYYY-MM.
+    if (value !== ALL_MONTHS && !MONTH_PATTERN.test(value)) return;
+    setMonthFilter(value);
     setDeleteTarget(null);
+    setJustSavedId(null);
+  }
+
+  function handleSearchChange(value: string) {
+    setQuery(value);
+    setJustSavedId(null);
+  }
+
+  function handleCategoryFilterChange(value: Category | typeof ALL_CATEGORIES) {
+    setCategoryFilter(value);
+    setJustSavedId(null);
+  }
+
+  function resetFilters() {
+    setQuery("");
+    setCategoryFilter(ALL_CATEGORIES);
+    setJustSavedId(null);
   }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -134,7 +256,7 @@ export default function ExpensesPage() {
     if (!formMode || submitting) return;
 
     setErrorMessage(null);
-    setSuccessMessage(null);
+    setToastMessage(null);
 
     // Validate bằng đúng schema của service trước để hiển thị lỗi theo từng ô.
     // Số tiền giữ nguyên chuỗi người dùng nhập; expenseInputSchema tự ép kiểu.
@@ -163,16 +285,20 @@ export default function ExpensesPage() {
     setSubmitting(true);
     try {
       if (formMode.kind === "add") {
-        const saved = await addExpense(parsed.data);
-        setSuccessMessage(
-          `Đã thêm khoản chi — phân loại: ${saved.category} (${SOURCE_LABELS[saved.source]})`,
-        );
-        setMonth(saved.date.slice(0, 7));
+        let saved: Expense = await addExpense(parsed.data);
+        if (category !== "") {
+          // Người dùng chọn nhóm ngay khi thêm: ghi nhận như một lần sửa nhóm
+          // qua đúng recategorizeExpense (nguồn "user" + lưu correction).
+          saved = await recategorizeExpense(saved.id, category);
+        }
+        setToastMessage("Đã lưu khoản chi");
+        setJustSavedId(saved.id);
+        setMonthFilter(saved.date.slice(0, 7));
         closeForm();
       } else {
         const original = formMode.expense;
         let saved: Expense;
-        if (category !== original.category) {
+        if (category !== "" && category !== original.category) {
           // Người dùng sửa tay nhóm: cập nhật các trường trước (mô tả mới có
           // thể được phân loại lại), rồi ghi đè nhóm đã chọn + lưu correction.
           await updateExpenseFields(original.id, parsed.data);
@@ -180,10 +306,11 @@ export default function ExpensesPage() {
         } else {
           saved = await updateExpenseFields(original.id, parsed.data);
         }
-        setSuccessMessage(
+        setToastMessage(
           `Đã cập nhật khoản chi — phân loại: ${saved.category} (${SOURCE_LABELS[saved.source]})`,
         );
-        setMonth(saved.date.slice(0, 7));
+        setJustSavedId(null);
+        setMonthFilter(saved.date.slice(0, 7));
         closeForm();
       }
     } catch (err) {
@@ -202,11 +329,12 @@ export default function ExpensesPage() {
     const target = deleteTarget;
     setDeleting(true);
     setErrorMessage(null);
-    setSuccessMessage(null);
+    setToastMessage(null);
     try {
       await deleteExpense(target.id);
       setDeleteTarget(null);
-      setSuccessMessage(`Đã xoá khoản chi "${target.description}".`);
+      setJustSavedId(null);
+      setToastMessage(`Đã xoá khoản chi "${target.description}".`);
     } catch (err) {
       setErrorMessage(
         err instanceof Error
@@ -221,129 +349,183 @@ export default function ExpensesPage() {
   const isAddMode = formMode?.kind === "add";
 
   return (
-    <section
-      className="gap-gutter-lg mx-auto flex max-w-5xl flex-col"
-      aria-label="Khoản chi"
-    >
-      <header className="gap-gutter-md flex flex-wrap items-center justify-between">
-        <Display accent="chi">Khoản</Display>
-        <div className="gap-gutter-sm flex flex-wrap items-center">
-          <label className="flex items-center">
-            <span className="sr-only">Lọc theo tháng</span>
-            <input
-              type="month"
-              value={month}
-              onChange={handleMonthChange}
-              aria-label="Lọc theo tháng"
-              className="text-body-md text-on-surface border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm focus:border-primary focus:ring-primary-soft min-h-11 rounded-lg border font-normal tabular-nums transition-colors focus:ring-2 focus:outline-none"
-            />
-          </label>
+    <>
+      <Toast kind="success" message={toastMessage} onClose={dismissToast} />
+      <section
+        className="gap-gutter-lg mx-auto flex max-w-5xl flex-col"
+        aria-label="Khoản chi"
+      >
+        <header className="gap-gutter-md flex flex-wrap items-end justify-between">
+          <div className="gap-gutter-xs flex flex-col">
+            <Display accent="chi">Khoản</Display>
+            <Body size="lg" tone="muted">
+              Theo dõi và quản lý các khoản chi tiêu hằng ngày
+            </Body>
+          </div>
           <Button
             variant="with-icon"
             onClick={openAddForm}
-            disabled={submitting || deleting}
-            aria-expanded={isAddMode}
-            aria-controls="expense-form-panel"
+            disabled={busy}
+            aria-haspopup="dialog"
           >
             Thêm khoản chi
           </Button>
-        </div>
-      </header>
+        </header>
 
-      <MonthlyBudgetAlert usage={data?.usage ?? null} />
-      {successMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="bg-success-container text-on-success-container p-gutter-md text-body-md rounded-xl font-normal"
-        >
-          {successMessage}
-        </div>
-      )}
-
-      {errorMessage && (
-        <div
-          role="alert"
-          className="bg-error-container text-on-error-container p-gutter-md text-body-md rounded-xl font-normal"
-        >
-          {errorMessage}
-        </div>
-      )}
-
-      {formMode && (
-        <ExpenseFormPanel
-          isAddMode={isAddMode}
-          description={description}
-          amount={amount}
-          date={date}
-          category={category}
-          isFixed={isFixed}
-          fieldErrors={fieldErrors}
-          submitting={submitting}
-          onClose={closeForm}
-          onSubmit={handleSubmit}
-          onDescriptionChange={(value) => {
-            setDescription(value);
-            clearFieldError("description");
-          }}
-          onAmountChange={(value) => {
-            setAmount(value);
-            clearFieldError("amount");
-          }}
-          onDateChange={(value) => {
-            setDate(value);
-            clearFieldError("date");
-          }}
-          onCategoryChange={setCategory}
-          onIsFixedChange={setIsFixed}
-        />
-      )}
-
-      {deleteTarget && (
-        <DeleteExpenseDialog
-          target={deleteTarget}
-          deleting={deleting}
-          onCancel={() => setDeleteTarget(null)}
-          onConfirm={handleConfirmDelete}
-        />
-      )}
-
-      {expenses === undefined ? (
-        <p
-          role="status"
-          className="text-body-md text-on-surface-variant font-normal"
-        >
-          Đang tải...
-        </p>
-      ) : expenses.length === 0 ? (
-        <Card
-          variant="action"
-          badge={null}
-          title="Chưa có khoản chi nào trong tháng này"
-          description="Bắt đầu ghi lại các khoản chi hằng ngày để theo dõi ngân sách dễ dàng hơn."
-          actionLabel="Thêm khoản chi"
-          onAction={openAddForm}
-        />
-      ) : (
-        <section
-          aria-label="Danh sách khoản chi"
-          className="gap-gutter-sm flex flex-col"
-        >
-          {expenses.map((expense) => (
-            <ExpenseRow
-              key={expense.id}
-              description={expense.description}
-              category={expense.category}
-              date={formatDateLabel(expense.date)}
-              amount={formatVnd(expense.amount)}
-              icon={CATEGORY_ICONS[expense.category]}
-              badges={<ExpenseBadges expense={expense} />}
-              onEdit={() => openEditForm(expense)}
-              onDelete={() => requestDelete(expense)}
+        <div className="border-outline-variant bg-surface-container-lowest p-gutter-md gap-gutter-sm shadow-elevation-2 flex flex-col rounded-2xl border sm:flex-row sm:flex-wrap sm:items-center">
+          <label className="relative flex min-w-0 flex-1 items-center sm:min-w-56">
+            <span className="sr-only">Tìm kiếm khoản chi</span>
+            <Search
+              className="text-on-surface-variant left-gutter-md pointer-events-none absolute size-5 shrink-0"
+              aria-hidden="true"
             />
-          ))}
-        </section>
-      )}
-    </section>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => handleSearchChange(event.target.value)}
+              placeholder="Tìm kiếm khoản chi"
+              aria-label="Tìm kiếm khoản chi"
+              className="text-body-md text-on-surface border-outline-variant bg-surface-container-lowest py-gutter-sm placeholder:text-on-surface-variant focus:border-primary focus:ring-primary-soft min-h-11 w-full rounded-lg border pr-gutter-md pl-11 font-normal transition-colors focus:ring-2 focus:outline-none"
+            />
+          </label>
+          <label className="flex w-full items-center sm:w-auto">
+            <span className="sr-only">Lọc theo tháng</span>
+            <select
+              value={monthFilter}
+              onChange={handleMonthFilterChange}
+              aria-label="Lọc theo tháng"
+              className={SELECT_CLASSES}
+            >
+              <option value={ALL_MONTHS}>Tất cả các tháng</option>
+              {monthOptions.map((month) => (
+                <option key={month} value={month}>
+                  Tháng {formatMonthLabel(month)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex w-full items-center sm:w-auto">
+            <span className="sr-only">Lọc theo nhóm</span>
+            <select
+              value={categoryFilter}
+              onChange={(event) =>
+                handleCategoryFilterChange(
+                  event.target.value as Category | typeof ALL_CATEGORIES,
+                )
+              }
+              aria-label="Lọc theo nhóm"
+              className={SELECT_CLASSES}
+            >
+              <option value={ALL_CATEGORIES}>Tất cả nhóm</option>
+              {CATEGORIES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <MonthlyBudgetAlert usage={data?.usage ?? null} />
+
+        {formMode && (
+          <ExpenseFormPanel
+            isAddMode={isAddMode}
+            description={description}
+            amount={amount}
+            date={date}
+            category={category}
+            isFixed={isFixed}
+            fieldErrors={fieldErrors}
+            submitting={submitting}
+            errorMessage={errorMessage}
+            onClose={closeForm}
+            onSubmit={handleSubmit}
+            onDescriptionChange={(value) => {
+              setDescription(value);
+              clearFieldError("description");
+            }}
+            onAmountChange={(value) => {
+              setAmount(value);
+              clearFieldError("amount");
+            }}
+            onDateChange={(value) => {
+              setDate(value);
+              clearFieldError("date");
+            }}
+            onCategoryChange={setCategory}
+            onIsFixedChange={setIsFixed}
+          />
+        )}
+
+        {deleteTarget && (
+          <DeleteExpenseDialog
+            target={deleteTarget}
+            deleting={deleting}
+            errorMessage={errorMessage}
+            onCancel={() => setDeleteTarget(null)}
+            onConfirm={handleConfirmDelete}
+          />
+        )}
+
+        {expenses === undefined ? (
+          <p
+            role="status"
+            className="text-body-md text-on-surface-variant font-normal"
+          >
+            Đang tải...
+          </p>
+        ) : expenses.length === 0 ? (
+          <ExpenseEmptyState
+            title="Chưa có khoản chi nào"
+            description="Bắt đầu ghi lại các khoản chi hằng ngày để theo dõi ngân sách dễ dàng hơn."
+            action={
+              <Button
+                variant="primary"
+                iconLeft={Plus}
+                onClick={openAddForm}
+                disabled={busy}
+              >
+                Thêm khoản chi đầu tiên
+              </Button>
+            }
+          />
+        ) : filteredExpenses.length === 0 ? (
+          <ExpenseEmptyState
+            title="Không tìm thấy khoản chi phù hợp"
+            description="Thử điều chỉnh từ khoá, nhóm hoặc xoá bộ lọc để xem lại toàn bộ khoản chi."
+            action={
+              <Button variant="secondary" onClick={resetFilters}>
+                Xoá bộ lọc
+              </Button>
+            }
+          />
+        ) : (
+          <section
+            aria-label="Danh sách khoản chi"
+            className="gap-gutter-sm flex flex-col"
+          >
+            {filteredExpenses.map((expense) => (
+              <ExpenseRow
+                key={expense.id}
+                description={expense.description}
+                category={expense.category}
+                date={formatDateLabel(expense.date)}
+                amount={formatVnd(expense.amount)}
+                icon={CATEGORY_ICONS[expense.category]}
+                badges={
+                  <ExpenseBadges
+                    expense={expense}
+                    isJustSaved={expense.id === justSavedId}
+                  />
+                }
+                onEdit={() => openEditForm(expense)}
+                onDelete={() => requestDelete(expense)}
+              />
+            ))}
+          </section>
+        )}
+      </section>
+    </>
   );
 }
