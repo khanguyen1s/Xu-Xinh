@@ -1,26 +1,33 @@
 import { Trash2 } from "lucide-react";
 import { Body, Button, Title } from "../ui/index.ts";
-import { PANEL_CLASSES } from "./budgetHelpers.ts";
+import { formatVnd } from "../../utils/format.ts";
+import { BudgetModalShell } from "./BudgetFormPanel.tsx";
 
 interface DeleteBudgetDialogProps {
   monthLabel: string;
+  total: number;
   deleting: boolean;
+  /** Lỗi xoá ngân sách (role="alert") hiển thị ngay trong hộp xác nhận. */
+  errorMessage?: string | null;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
 export function DeleteBudgetDialog({
   monthLabel,
+  total,
   deleting,
+  errorMessage = null,
   onCancel,
   onConfirm,
 }: DeleteBudgetDialogProps) {
   return (
-    <section
+    <BudgetModalShell
       role="alertdialog"
-      aria-labelledby="delete-budget-title"
-      aria-describedby="delete-budget-description"
-      className={PANEL_CLASSES}
+      labelledBy="delete-budget-title"
+      describedBy="delete-budget-description"
+      busy={deleting}
+      onDismiss={onCancel}
     >
       <header className="gap-gutter-sm flex items-center">
         <span
@@ -36,6 +43,27 @@ export function DeleteBudgetDialog({
       <Body id="delete-budget-description">
         Toàn bộ hạn mức ngân sách của tháng này sẽ bị xoá và không thể hoàn tác.
       </Body>
+      <div className="bg-surface-container-low px-gutter-md py-gutter-sm gap-gutter-sm flex flex-wrap items-center justify-between rounded-xl">
+        <div className="flex min-w-0 flex-col">
+          <span className="text-title-md text-on-surface font-medium">
+            Ngân sách tháng {monthLabel}
+          </span>
+          <span className="text-body-md text-on-surface-variant font-normal">
+            Hạn mức tổng và hạn mức từng nhóm
+          </span>
+        </div>
+        <span className="text-title-lg text-on-surface font-medium tabular-nums">
+          {formatVnd(total)}
+        </span>
+      </div>
+      {errorMessage && (
+        <div
+          role="alert"
+          className="bg-error-container text-on-error-container p-gutter-md text-body-md rounded-xl font-normal"
+        >
+          {errorMessage}
+        </div>
+      )}
       <footer className="gap-gutter-sm flex items-center justify-end">
         <Button variant="secondary" onClick={onCancel} disabled={deleting}>
           Huỷ
@@ -44,6 +72,6 @@ export function DeleteBudgetDialog({
           {deleting ? "Đang xoá..." : "Xoá"}
         </Button>
       </footer>
-    </section>
+    </BudgetModalShell>
   );
 }
