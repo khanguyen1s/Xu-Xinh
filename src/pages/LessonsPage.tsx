@@ -1,3 +1,4 @@
+import { ReferenceArchive } from "../components/ReferenceArchive.tsx";
 import { LessonReferences } from "../components/LessonReferences.tsx";
 import { useSearchParams } from "react-router";
 import {
@@ -649,6 +650,7 @@ export default function LessonsPage() {
               </Body>
             </div>
           )}
+          <ReferenceArchive />
         </>
       )}
     </section>
