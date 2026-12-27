@@ -1,3 +1,4 @@
+import { LessonReferences } from "../components/LessonReferences.tsx";
 import { useSearchParams } from "react-router";
 import {
   Headphones,
@@ -253,7 +254,7 @@ function LessonDetail({
               type="button"
               className={
                 part.quiz
-                  ? "bg-primary-soft text-on-primary-soft inline-flex items-center gap-2 cursor-pointer rounded-xl px-3 py-2 text-sm font-medium"
+                  ? "bg-primary-soft text-on-primary-soft inline-flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium"
                   : "bg-surface-container-low hover:bg-primary-soft cursor-pointer rounded-xl px-3 py-2 text-sm"
               }
               onClick={() =>
@@ -281,13 +282,13 @@ function LessonDetail({
             id={"part-" + index}
             className="flex min-w-0 scroll-mt-20 flex-col gap-3"
           >
-            <Title as="h3" size="lg">
-              {section.quiz
-                ? "Kiểm tra lại bài"
-                : section.blocks
+            {!section.quiz && (
+              <Title as="h3" size="lg">
+                {section.blocks
                   ? section.heading
                   : index + 1 + ". " + section.heading}
-            </Title>
+              </Title>
+            )}
             {section.quiz ? (
               <LessonQuiz key={lesson.id} questions={section.quiz} />
             ) : section.blocks ? (
@@ -299,15 +300,7 @@ function LessonDetail({
             )}
           </section>
         ))}
-        {lesson.source && (
-          <details className="bg-surface-container-low rounded-xl p-4 text-sm leading-6">
-            <summary className="cursor-pointer font-medium">
-              Tài liệu nguồn
-            </summary>
-            <p className="my-2 font-medium">{lesson.sourceTitle}</p>
-            {lesson.source}
-          </details>
-        )}
+        <LessonReferences key={lesson.id} lesson={lesson} />
       </div>
 
       <div className="gap-gutter-xs flex flex-wrap items-center">

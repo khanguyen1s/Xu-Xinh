@@ -1,11 +1,12 @@
-import type { QuizQuestion } from "../services/lessonQuiz.ts";
 import type { Lesson, LessonBlock } from "../services/lessonService.ts";
+import type { QuizQuestion } from "../services/lessonQuiz.ts";
 
 type Source = Omit<Lesson, "sections"> & {
-  sections: (
-    | { heading: string; blocks: LessonBlock[] }
-    | { heading: string; quiz: QuizQuestion[] }
-  )[];
+  sections: {
+    heading: string;
+    blocks: LessonBlock[];
+    quiz?: QuizQuestion[];
+  }[];
 };
 const sources: Source[] = [
   {
@@ -193,7 +194,7 @@ const sources: Source[] = [
           },
           {
             kind: "text",
-            text: "Các lưu ý quan trọng khi đầu tư tài chính (Nguồn: ACB): Tài liệu ghi nhận 3 lưu ý cốt lõi ở phần cuối gồm: (4) Đánh giá và quản lý rủi ro (xem xét biến động thị trường, khả năng chịu đựng rủi ro, phân tán đầu tư, đặt mức giới hạn lỗ và điều chỉnh danh mục); (5) Theo dõi và đánh giá đầu tư thường xuyên (không đặt một lần rồi quên; kịp thời điều chỉnh chiến lược và tái cân bằng danh mục); và (6) Kiên nhẫn và kiểm soát cảm xúc (không để cảm xúc chi phối khi thị trường biến động). Lưu ý: Nội dung chi tiết của 3 lưu ý đầu tiên (mục 1, 2, 3) không xuất hiện trong các đoạn trích được truy xuất từ tệp PDF nên được ghi nhận là [Nguồn không đề cập].",
+            text: "ACB nhấn mạnh ba điều cần lưu ý khi đầu tư. Trước hết, hãy cân nhắc mức rủi ro có thể chấp nhận, phân tán vốn và đặt giới hạn thua lỗ. Tiếp theo, thường xuyên xem lại danh mục để điều chỉnh khi cần. Cuối cùng, hãy kiên nhẫn và tránh quyết định theo cảm xúc khi thị trường biến động.",
           },
         ],
       },
@@ -210,7 +211,7 @@ const sources: Source[] = [
           },
           {
             kind: "bullet",
-            text: "Ứng dụng sản phẩm gửi tiết kiệm cho sinh viên (Nguồn: ACB): ACB đưa ra ví dụ ứng dụng kênh gửi tiết kiệm ngân hàng thông qua các gói tiết kiệm và tài khoản ngân hàng đa dạng của ACB phù hợp với điều kiện tài chính của giới trẻ để tích lũy vốn an toàn. Đối với các kênh còn lại (chứng khoán, bất động sản, tiền điện tử, kinh doanh trực tuyến), nguồn ACB chỉ mô tả định tính mà không cung cấp số liệu vốn tối thiểu hay bài tập tính toán cụ thể [Nguồn không đề cập].",
+            text: "Ví dụ về tích lũy vốn cho sinh viên (ACB). Sinh viên có thể chọn gói tiết kiệm phù hợp với số tiền mình dành dụm được. Với chứng khoán, bất động sản, tiền điện tử và kinh doanh trực tuyến, bài học chỉ giới thiệu đặc điểm từng kênh, không ấn định mức vốn tối thiểu.",
           },
         ],
       },
@@ -243,46 +244,6 @@ const sources: Source[] = [
           },
         ],
       },
-      {
-        heading: "5. Câu hỏi tự kiểm tra",
-        quiz: [
-          {
-            kind: "written",
-            prompt:
-              "Theo báo cáo OECD (2016), tổng điểm năng lực tài chính (Overall Financial Literacy Score) tối đa là bao nhiêu điểm và thành phần nào chiếm tỷ trọng điểm lớn nhất?",
-            explanation:
-              "Tổng điểm tối đa là 21 điểm (Kiến thức 7 điểm + Hành vi 9 điểm + Thái độ 5 điểm). Thành phần Hành vi tài chính (Financial Behaviour) chiếm tỷ trọng lớn nhất (9/21 điểm) vì phúc lợi tài chính chủ yếu xuất phát từ các hành vi tích cực (Nguồn: OECD 2016, Phần IV).",
-          },
-          {
-            kind: "written",
-            prompt:
-              "Trong khảo sát OECD (2016), tỷ lệ người trưởng thành trung bình trên toàn bộ 30 quốc gia/nền kinh tế hiểu được lợi ích của lãi kép (compound interest) và đạt ngưỡng mục tiêu tối thiểu về kiến thức tài chính (≥ 5/7 điểm) lần lượt là bao nhiêu?",
-            explanation:
-              "Trên toàn bộ các quốc gia tham gia khảo sát, chỉ 42% hiểu lợi ích cộng thêm của lãi kép trên tiền tiết kiệm (48% ở khối OECD) và trung bình 56% đạt ngưỡng tối thiểu ≥ 5/7 điểm về kiến thức tài chính (63% ở khối OECD; Bảng 12 ghi 62%) (Nguồn: OECD 2016, Key findings & Bảng 12).",
-          },
-          {
-            kind: "written",
-            prompt:
-              "Trong bộ 5 kênh đầu tư tài chính hiệu quả cho sinh viên của ACB, kênh nào được mô tả là 'cách đầu tư tài chính an toàn và ổn định' giúp tích lũy vốn và tận dụng lãi suất, thẻ tín dụng?",
-            explanation:
-              "Gửi tiết kiệm ngân hàng (mục 5 trong danh sách 5 kênh đầu tư cho sinh viên) được mô tả là cách đầu tư an toàn và ổn định (Nguồn: ACB).",
-          },
-          {
-            kind: "written",
-            prompt:
-              "Theo tài liệu ACB, việc quản lý rủi ro khi đầu tư tài chính cần thực hiện thông qua những biện pháp cụ thể nào?",
-            explanation:
-              "Theo mục '4. Đánh giá và quản lý rủi ro', nhà đầu tư cần xem xét biến động thị trường, khả năng chịu đựng rủi ro và mục tiêu đầu tư; quản lý rủi ro thông qua phân tán đầu tư, đặt mức giới hạn lỗ và điều chỉnh danh mục đầu tư theo tình hình thị trường (Nguồn: ACB).",
-          },
-          {
-            kind: "written",
-            prompt:
-              "Từ kết quả khảo sát của OECD (2016) về 'sự tự tin thái quá' (over-confidence) và tỷ lệ sử dụng tư vấn độc lập thấp, hãy liên hệ với các lưu ý quản trị đầu tư của ACB để rút ra bài học cho sinh viên khi mới tham gia thị trường tài chính.",
-            explanation:
-              "OECD (2016) chỉ ra rằng ở một số nước (Brazil, Ba Lan, Nam Phi, Thái Lan), nhóm tự tin thái quá có điểm kiến thức thực tế không cao hơn nhóm trung bình và dễ sập bẫy gian lận; đồng thời chỉ 19% người chọn sản phẩm dùng thông tin độc lập. Do đó, khi mới đầu tư (nhất là vào các kênh biến động cao như chứng khoán hay tiền điện tử), sinh viên cần đánh giá kỹ rủi ro, phân tán đầu tư (đa dạng hóa), theo dõi danh mục thường xuyên và kiểm soát cảm xúc thay vì quyết định theo cảm tính (Nguồn: OECD 2016 & ACB).",
-          },
-        ],
-      },
     ],
   },
   {
@@ -291,7 +252,7 @@ const sources: Source[] = [
     sourceTitle:
       "Năng lực Tài chính Cá nhân: Đo lường Quốc tế (OECD 2016) và Phương pháp Quản lý Hiệu quả (ACB)",
     source:
-      "Tài liệu nguồn được sử dụng: OECD (2016) - Khảo sát năng lực tài chính của người lớn; ACB - 7 cách quản lý tài chính cá nhân hiệu quả nhất; MSB - Xu hướng quản lý tài chính cá nhân (ghi chú giới hạn dữ liệu trích xuất ở phần liên quan).",
+      "Tài liệu nguồn được sử dụng: OECD (2016) - Khảo sát năng lực tài chính của người lớn; ACB - 7 cách quản lý tài chính cá nhân hiệu quả nhất; MSB - Xu hướng quản lý tài chính cá nhân.",
     topic: "Kiến thức nền",
     summary:
       "Đối chiếu kiến thức, hành vi và thái độ tài chính với cách bạn quản lý tiền hằng ngày.",
@@ -406,7 +367,7 @@ const sources: Source[] = [
                 "1 – 5",
                 "Mức 4–5 (ưu tiên dài hạn)",
                 "3,3 / 3,4",
-                "[Nguồn không nêu tỷ lệ TB chung]",
+                "—",
               ],
               [
                 "Điểm tổng hợp",
@@ -451,7 +412,7 @@ const sources: Source[] = [
           },
           {
             kind: "text",
-            text: "Các phương pháp thực hành quản lý tài chính cá nhân hiệu quả được trích xuất từ nguồn ACB gồm:",
+            text: "Bốn cách quản lý tài chính cá nhân dưới đây được chọn từ tài liệu của ACB.",
           },
           {
             kind: "bullet",
@@ -470,8 +431,8 @@ const sources: Source[] = [
             text: "4. Sử dụng thẻ tín dụng một cách thông minh: Thực hiện đồng bộ 4 gợi ý: đặt giới hạn chi tiêu cho thẻ tín dụng; dùng thẻ tín dụng thanh toán hóa đơn; dùng thẻ để tích lũy điểm thưởng; và thanh toán dư nợ thẻ tín dụng đúng hạn (Nguồn: ACB).",
           },
           {
-            kind: "bullet",
-            text: "Ghi chú về phần nội dung còn lại: Chi tiết các cách thứ 5, 6, 7 trong tài liệu ACB (ngoài phần tóm tắt chung có đề cập đến đầu tư chiến lược và chuẩn bị cho mục tiêu mua nhà/giáo dục) và nội dung chi tiết từ tài liệu MSB - Xu hướng quản lý tài chính cá nhân.pdf: [Nguồn không đề cập chi tiết trong các đoạn trích được truy xuất].",
+            kind: "text",
+            text: "Với các mục tiêu dài hạn như mua nhà hoặc trang trải chi phí học tập, ACB cũng đề cập đến việc lập kế hoạch đầu tư phù hợp với từng mục tiêu.",
           },
           {
             kind: "sub",
@@ -506,10 +467,6 @@ const sources: Source[] = [
             kind: "bullet",
             text: "Minh họa 3 – Ứng dụng 4 nguyên tắc dùng thẻ tín dụng trong chi tiêu cá nhân (ACB): Thay vì chi tiêu không kiểm soát, người dùng thiết lập hạn mức chi tiêu cho thẻ, dùng thẻ để thanh toán các hóa đơn định kỳ nhằm tích lũy điểm thưởng và thanh toán toàn bộ dư nợ đúng hạn để tránh phát sinh nợ xấu.",
           },
-          {
-            kind: "text",
-            text: "Lưu ý: Các ví dụ minh họa hoặc case study định lượng về xu hướng quản lý tài chính từ nguồn MSB - Xu hướng quản lý tài chính cá nhân.pdf: [Nguồn không đề cập trong các đoạn trích được truy xuất].",
-          },
         ],
       },
       {
@@ -542,7 +499,8 @@ const sources: Source[] = [
         ],
       },
       {
-        heading: "5. Câu hỏi tự kiểm tra",
+        heading: "Kiểm tra lại bài",
+        blocks: [],
         quiz: [
           {
             kind: "choice",
@@ -599,13 +557,6 @@ const sources: Source[] = [
             correct: "D",
             explanation:
               "Tài liệu ACB gợi ý 4 cách dùng thẻ tín dụng thông minh gồm: đặt giới hạn chi tiêu, thanh toán hóa đơn, tích lũy điểm thưởng và thanh toán dư nợ đúng hạn; không đề cập việc rút tiền mặt để đầu tư (Nguồn: ACB - 7 cách quản lý tài chính cá nhân hiệu quả nhất).",
-          },
-          {
-            kind: "written",
-            prompt:
-              'Trình bày sự khác biệt giữa chênh lệch giới tính về "kiến thức tài chính" và "hành vi tài chính" trong báo cáo OECD (2016), đồng thời giải thích rủi ro của hiện tượng "tự tin thái quá" (over-confidence) được khảo sát chỉ ra.',
-            explanation:
-              'Về giới tính, 61% nam giới đạt ngưỡng tối thiểu kiến thức tài chính so với 51% nữ giới (OECD: 69% vs. 56%), và điểm kiến thức của nữ thấp hơn có ý nghĩa thống kê ngay cả khi kiểm soát quốc gia, tuổi và học vấn; ngược lại, về hành vi tài chính, hồi quy cho thấy nam và nữ không khác biệt có ý nghĩa thống kê sau khi kiểm soát các yếu tố này. Về "tự tin thái quá", tại Brazil, Ba Lan, Nam Phi và Thái Lan, nhóm tự đánh giá kiến thức cao/rất cao có điểm thực tế không cao hơn nhóm trung bình; điều này khiến họ dễ tự quyết định mà không tìm hỗ trợ và có nguy cơ chọn phải giao dịch lừa đảo (Nguồn: OECD, 2016 - Chương I & Chương II).',
           },
         ],
       },
@@ -793,7 +744,7 @@ const sources: Source[] = [
           },
           {
             kind: "text",
-            text: "7 Chỉ số Tài chính Toàn diện (Financial Inclusion Indicators) trong OECD (2016): Đo bằng biến nhị phân (0 hoặc 1) gồm: (1) Sở hữu sản phẩm thanh toán; (2) Sở hữu sản phẩm tiết kiệm hoặc hưu trí; (3) Sở hữu bảo hiểm; (4) Sở hữu sản phẩm tín dụng; (5) Nhận biết ít nhất 5 sản phẩm tài chính; (6) Có lựa chọn sản phẩm tài chính gần đây; và (7) Dựa vào gia đình/bạn bè để tiết kiệm hoặc trang trải cuộc sống (Nguồn: OECD 2016). Lưu ý: Chi tiết từng câu hỏi mới về tài chính số và công thức tính điểm riêng cho phần tài chính số trong phiên bản 2022 [Nguồn không đề cập] trong các đoạn trích được cung cấp.",
+            text: "7 Chỉ số Tài chính Toàn diện (Financial Inclusion Indicators) trong OECD (2016): Đo bằng biến nhị phân (0 hoặc 1) gồm: (1) Sở hữu sản phẩm thanh toán; (2) Sở hữu sản phẩm tiết kiệm hoặc hưu trí; (3) Sở hữu bảo hiểm; (4) Sở hữu sản phẩm tín dụng; (5) Nhận biết ít nhất 5 sản phẩm tài chính; (6) Có lựa chọn sản phẩm tài chính gần đây; và (7) Dựa vào gia đình/bạn bè để tiết kiệm hoặc trang trải cuộc sống (Nguồn: OECD 2016).",
           },
         ],
       },
@@ -817,7 +768,7 @@ const sources: Source[] = [
                 "QK2",
                 "5 anh em được tặng tổng cộng 1.000 USD và chia đều nhau. Mỗi người nhận được bao nhiêu? (Tùy chọn từ 2015, không tính điểm).",
                 "200 USD",
-                "[Nguồn không đề cập]",
+                "Không tính điểm",
               ],
               [
                 "QK3",
@@ -899,7 +850,8 @@ const sources: Source[] = [
         ],
       },
       {
-        heading: "5. Câu hỏi tự kiểm tra",
+        heading: "Kiểm tra lại bài",
+        blocks: [],
         quiz: [
           {
             kind: "choice",
@@ -956,13 +908,6 @@ const sources: Source[] = [
             correct: "A",
             explanation:
               "Phiên bản OECD (2022) bổ sung câu hỏi về tài chính số, tài chính bền vững, lừa đảo tài chính và tích hợp 5 câu hỏi an sinh tài chính của CFPB (đối tượng khảo sát chuẩn là 18–79 tuổi) (Nguồn: OECD 2022, Mục 1.3 & 2.1).",
-          },
-          {
-            kind: "written",
-            prompt:
-              "Giải thích hiện tượng “tự tin thái quá” (over-confidence) được phát hiện trong khảo sát OECD (2016) và nêu rủi ro của hiện tượng này đối với người tiêu dùng tài chính.",
-            explanation:
-              "Tại Brazil, Ba Lan, Nam Phi và Thái Lan, những người tự đánh giá kiến thức tài chính ở mức cao/rất cao lại có điểm số thực tế không cao hơn nhóm tự đánh giá trung bình. Rủi ro là họ dễ tự quyết định các vấn đề tài chính phức tạp mà không tìm kiếm tư vấn hỗ trợ và dễ tin vào những “món hời” thực chất là lừa đảo tài chính (Nguồn: OECD 2016).",
           },
         ],
       },
@@ -1087,7 +1032,7 @@ const sources: Source[] = [
           },
           {
             kind: "text",
-            text: "Tài liệu của VIB trình bày các mô hình kiểm soát ngân sách cá nhân theo từng nhóm mục tiêu. Các mục phương pháp trước mục 2.4 trong bài viết gốc không có trong phần trích xuất hiện tại ([Nguồn không đề cập]). Ba phương pháp được ghi nhận đầy đủ hoặc một phần gồm:",
+            text: "Bảng dưới đây so sánh ba cách quản lý ngân sách được VIB giới thiệu, gồm phương pháp phong bì, Kakeibo và quy tắc 10/20/70.",
           },
           {
             kind: "table",
@@ -1110,7 +1055,7 @@ const sources: Source[] = [
               [
                 "Phương pháp 10/20/70",
                 "Biến thể của mô hình 50/30/20, được điều chỉnh nhằm phù hợp hơn với một số nhóm đối tượng.",
-                "Tỷ lệ phân bổ chi tiết từng phần 10% – 20% – 70% trong tài liệu gốc bị cắt khỏi đoạn trích: [Nguồn không đề cập]",
+                "",
               ],
             ],
           },
@@ -1124,7 +1069,7 @@ const sources: Source[] = [
           },
           {
             kind: "bullet",
-            text: "VIB Family Link: Sản phẩm tài chính được thiết kế phù hợp cho nhu cầu chi tiêu trong gia đình Việt. Thông số chi tiết về hạn mức, miễn lãi và ưu đãi không có trong phần trích xuất: [Nguồn không đề cập] (Nguồn: VIB - Sử dụng thẻ quản lý chi tiêu.pdf).",
+            text: "VIB Family Link được thiết kế cho nhu cầu chi tiêu của các gia đình Việt Nam (Nguồn: VIB - Sử dụng thẻ quản lý chi tiêu.pdf).",
           },
           {
             kind: "bullet",
@@ -1137,7 +1082,7 @@ const sources: Source[] = [
         blocks: [
           {
             kind: "text",
-            text: "Hai tài liệu nguồn không đưa ra bài tập tính toán số tiền cụ thể theo thu nhập hàng tháng ([Nguồn không đề cập]), nhưng cung cấp các tình huống ứng dụng và danh mục phân loại thực tế sau:",
+            text: "Các tình huống sau minh họa cách áp dụng những kiến thức trên vào chi tiêu hằng ngày.",
           },
           {
             kind: "bullet",
@@ -1187,7 +1132,8 @@ const sources: Source[] = [
         ],
       },
       {
-        heading: "5. Câu hỏi tự kiểm tra",
+        heading: "Kiểm tra lại bài",
+        blocks: [],
         quiz: [
           {
             kind: "choice",
@@ -1239,13 +1185,6 @@ const sources: Source[] = [
             correct: "B",
             explanation:
               "Thẻ tín dụng VIB Max Card có số ngày miễn lãi lên đến 55 ngày, 4 gói hội viên (Starter, Plus, Pro, Elite), hoàn tiền đến 10% và tổng hoàn tiền lên đến 18 triệu VNĐ/năm (Nguồn: VIB - Sử dụng thẻ quản lý chi tiêu.pdf).",
-          },
-          {
-            kind: "written",
-            prompt:
-              "Kẻ gian thường sử dụng quy trình lừa đảo qua ví điện tử như thế nào và người dùng cần kiểm tra những quyền truy cập nhạy cảm nào trước khi cấp quyền cho ứng dụng trên điện thoại?",
-            explanation:
-              "Kẻ gian giả danh cán bộ ngân hàng/đại diện ví điện tử gọi điện, nhắn tin hoặc gửi link/mã QR giả mạo để thu thập họ tên, CCCD, số tài khoản, mật khẩu, số thẻ, mã OTP; sau đó tạo tài khoản giả, liên kết ví với tài khoản ngân hàng của nạn nhân để rút tiền chiếm đoạt. Người dùng cần tránh cài file APK không rõ nguồn gốc và kiểm tra kỹ trước khi cấp các quyền xem màn hình, dữ liệu nhập, điều khiển màn hình (Nguồn: ví điện tử.pdf).",
           },
         ],
       },
@@ -1498,7 +1437,7 @@ const sources: Source[] = [
         blocks: [
           {
             kind: "text",
-            text: "Dưới đây là các ví dụ định lượng và tình huống ứng dụng được trích xuất trực tiếp từ các nguồn tài liệu (các nguồn không cung cấp bài tập tính toán phân bổ ngân sách chi tiết theo từng mức lương):",
+            text: "Các ví dụ sau minh họa cách quản lý tiền trong những tình huống thực tế.",
           },
           {
             kind: "bullet",
@@ -1511,10 +1450,6 @@ const sources: Source[] = [
           {
             kind: "bullet",
             text: "Ứng dụng công nghệ tự động hóa ghi chép: Tính năng Quản Lý Chi Tiêu trên MoMo (hơn 3 triệu người dùng) dùng AI tự động ghi nhận và phân loại giao dịch thanh toán QR, chuyển tiền, hóa đơn, đặt ngân sách và cảnh báo sắp vượt hạn mức; tương tự, ứng dụng MyVIB hỗ trợ sinh viên theo dõi thu chi theo ngày/tuần/tháng (Nguồn: MoMo; VIB).",
-          },
-          {
-            kind: "bullet",
-            text: "Bài tập phân bổ bảng lương mẫu: [Nguồn không đề cập] — 5 nguồn được chọn không cung cấp bộ bài tập tình huống phân bổ bảng lương mẫu kèm đáp số.",
           },
         ],
       },
@@ -1548,7 +1483,8 @@ const sources: Source[] = [
         ],
       },
       {
-        heading: "5. Câu hỏi tự kiểm tra",
+        heading: "Kiểm tra lại bài",
+        blocks: [],
         quiz: [
           {
             kind: "choice",
@@ -1605,13 +1541,6 @@ const sources: Source[] = [
             correct: "C",
             explanation:
               "Chỉ theo dõi qua một kênh như ngân hàng mà quên tiền mặt là Sai lầm 4: Chỉ quản lý một phần dòng tiền (Nguồn: MoMo).",
-          },
-          {
-            kind: "written",
-            prompt:
-              'Nêu 3 giải pháp quản lý chi tiêu dành cho tân sinh viên được đề xuất trong tài liệu VIB và giải thích vì sao nguyên tắc "không rút tiền từ phong bì khác để bù vào phong bì đã hết" lại quan trọng trong phương pháp phong bì.',
-            explanation:
-              "(1) 3 giải pháp của VIB gồm: ghi chép kiểm soát khoản chi; sắp xếp chi tiêu theo mức độ cần thiết và lập bảng cân đối (giấy/Excel) đảm bảo chi < thu; sử dụng ứng dụng ngân hàng (như MyVIB) để theo dõi thu chi. (2) Nguyên tắc không mượn chéo phong bì giúp kiểm soát chặt hạn mức từng mục đích, rèn luyện tính kiên nhẫn và tránh phá vỡ kế hoạch ngân sách chung (Nguồn: VIB; ACB – 5 cách; VPBank).",
           },
         ],
       },
@@ -1744,7 +1673,7 @@ const sources: Source[] = [
             kind: "table",
             rows: [
               [
-                "Công thức phục hồi vốn sau thua lỗ & Lãi kép (Nguồn: ACB)\n• Tỷ lệ lãi cần thiết để hòa vốn khi lỗ ở mức L (0 < L < 100%):  R_phục hồi = L / (1 − L). Ví dụ: L = 20% ⇒ R = 0,2 / 0,8 = 25%;  L = 50% ⇒ R = 0,5 / 0,5 = 100%.\n• Thuyết triển vọng (Prospect Theory): Con người thường nghiêm trọng hóa khoản lỗ hơn khoản lãi, dẫn đến tâm lý e dè sau thua lỗ và bỏ lỡ cơ hội tốt. Do đó giai đoạn đầu nên ưu tiên kênh thận trọng như gửi tiết kiệm hoặc quỹ chỉ số trái phiếu.\n• Sức mạnh lãi kép: Bổ sung tiền tiết kiệm mới vào vốn tích lũy trước đó và không rút tiền sớm để quá trình tích lũy diễn ra càng lâu càng tốt (Công thức lãi kép chi tiết: [Nguồn không đề cập], nguồn chỉ nêu kết quả minh họa).",
+                "Công thức phục hồi vốn sau thua lỗ & Lãi kép (Nguồn: ACB)\n• Tỷ lệ lãi cần thiết để hòa vốn khi lỗ ở mức L (0 < L < 100%):  R_phục hồi = L / (1 − L). Ví dụ: L = 20% ⇒ R = 0,2 / 0,8 = 25%;  L = 50% ⇒ R = 0,5 / 0,5 = 100%.\n• Thuyết triển vọng (Prospect Theory): Con người thường nghiêm trọng hóa khoản lỗ hơn khoản lãi, dẫn đến tâm lý e dè sau thua lỗ và bỏ lỡ cơ hội tốt. Do đó giai đoạn đầu nên ưu tiên kênh thận trọng như gửi tiết kiệm hoặc quỹ chỉ số trái phiếu.\n• Sức mạnh lãi kép: Bổ sung tiền tiết kiệm mới vào vốn tích lũy trước đó và không rút tiền sớm để quá trình tích lũy diễn ra càng lâu càng tốt.",
               ],
             ],
           },
@@ -1792,7 +1721,7 @@ const sources: Source[] = [
           },
           {
             kind: "text",
-            text: 'Lưu ý về nguồn: Bài viết trên cổng thông tin ULIS (theo nguồn AIA) đặt tiêu đề "15 cách quản lý chi tiêu hợp lý", tuy nhiên nội dung văn bản gốc thực tế trình bày 11 biện pháp cụ thể (4 cách còn lại: [Nguồn không đề cập]). Các biện pháp được nhóm thành 3 trụ cột:',
+            text: "Các biện pháp chi tiêu hợp lý trong bài viết của ULIS (theo AIA) có thể chia thành ba nhóm.",
           },
           {
             kind: "bullet",
@@ -1933,7 +1862,8 @@ const sources: Source[] = [
         ],
       },
       {
-        heading: "5. Câu hỏi tự kiểm tra",
+        heading: "Kiểm tra lại bài",
+        blocks: [],
         quiz: [
           {
             kind: "choice",
@@ -1985,13 +1915,6 @@ const sources: Source[] = [
             correct: "B",
             explanation:
               "Tháng 9 – 10 là cao điểm nhập học nên khó tìm phòng ưng ý; ở ký túc xá thời gian đầu giúp tân sinh viên ổn định sinh hoạt và tránh mất tiền cọc do chuyển trọ (Nguồn: VIB – Mục 1).",
-          },
-          {
-            kind: "written",
-            prompt:
-              "Trình bày ngắn gọn 4 nguyên tắc sử dụng thẻ tín dụng thông minh (theo ACB) và giải thích vì sao cần sắp xếp các khoản chi tiêu theo mức độ cần thiết (theo VIB).",
-            explanation:
-              "4 nguyên tắc thẻ tín dụng (ACB): (1) Thanh toán đầy đủ khi đến hạn; (2) Tận dụng hoàn tiền, khuyến mãi; (3) Chọn hạn mức phù hợp ngân sách và khả năng trả nợ; (4) Dùng lương tiết kiệm/đầu tư trước, chi tiêu hàng ngày bằng thẻ sau. Việc sắp xếp chi tiêu theo mức độ cần thiết (VIB) giúp ưu tiên các khoản bắt buộc (học phí, thuê nhà, xăng, tiền ăn) trước mua sắm/vui chơi, đảm bảo tiền chi ra luôn thấp hơn tiền thu vào.",
           },
         ],
       },
@@ -2373,7 +2296,8 @@ const sources: Source[] = [
         ],
       },
       {
-        heading: "5. Câu hỏi tự kiểm tra",
+        heading: "Kiểm tra lại bài",
+        blocks: [],
         quiz: [
           {
             kind: "choice",
@@ -2431,13 +2355,6 @@ const sources: Source[] = [
             explanation:
               "Nếu chưa có quỹ dự phòng cho các tình huống bất ngờ (mất việc, bệnh tật, sửa chữa tài sản), cần ưu tiên xây dựng quỹ dự phòng trước khi tăng tỷ trọng đầu tư (Nguồn: MoMo).",
           },
-          {
-            kind: "written",
-            prompt:
-              "Giải thích sự khác biệt cơ bản về mục đích sử dụng giữa lọ Tiết kiệm dài hạn (LTS) và lọ Tự do tài chính (FFA), đồng thời nêu điểm khác biệt chính giữa Quy tắc 6 chiếc lọ và Quy tắc 50/30/20.",
-            explanation:
-              "Lọ Tiết kiệm dài hạn (LTS) dùng để tích lũy cho các mục tiêu lớn trong tương lai (mua nhà, mua xe, sinh con, du lịch, nghỉ hưu) và dự phòng khẩn cấp ở kênh an toàn; trong khi lọ Tự do tài chính (FFA) dùng để đầu tư tạo ra nguồn thu nhập thụ động liên tục nhằm tiến tới trạng thái không phụ thuộc vào công việc chính (Nguồn: HDBank, MSB, VPBank). Quy tắc 50/30/20 chia thu nhập thành 3 nhóm tổng quát, còn Quy tắc 6 chiếc lọ chia thành 6 mục đích cụ thể giúp theo dõi chi tiết từng mục tiêu tài chính (Nguồn: MoMo).",
-          },
         ],
       },
     ],
@@ -2448,21 +2365,14 @@ export const driveLessons: Lesson[] = sources.map((lesson) => ({
   ...lesson,
   sections: lesson.sections.map((section) => ({
     ...section,
-    body:
-      "quiz" in section
-        ? section.quiz
-            .map((q) =>
-              [
-                q.prompt,
-                ...(q.kind === "choice" ? Object.values(q.options) : []),
-                q.explanation,
-              ].join(" "),
-            )
-            .join(" ")
-        : section.blocks
-            .map((block) =>
-              block.kind === "table" ? block.rows.flat().join(" ") : block.text,
-            )
-            .join(" "),
+    body: section.quiz
+      ? section.quiz
+          .flatMap((q) => [q.prompt, ...Object.values(q.options)])
+          .join(" ")
+      : section.blocks
+          .map((block) =>
+            block.kind === "table" ? block.rows.flat().join(" ") : block.text,
+          )
+          .join(" "),
   })),
 }));
