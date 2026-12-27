@@ -74,10 +74,6 @@ npm run dev
 
 `docs/sources.md` hiện là khung trống: chỉ thêm nguồn **sau khi** đã mở tài liệu kiểm chứng, không điền trước link hay số trang.
 
-## Đọc tài liệu tham khảo trên máy cá nhân
+## Tài liệu tham khảo
 
-1. Tạo thư mục `Tai-lieu-tham-khao` cạnh `package.json`.
-2. Chép các PDF từ thư mục tài liệu của nhóm vào thẳng thư mục này, giữ nguyên tên tệp theo [danh mục 19 PDF](src/data/lessonReferences.ts). Đặt cả `All Your Worth.pdf` ở cùng cấp với các PDF bài học.
-3. Chạy `npm run dev`, mở địa chỉ localhost do Vite hiển thị và chọn **Bài học → Tài liệu tham khảo → Xem PDF**.
-
-Máy chủ Vite chỉ đọc tệp được chọn. Thư mục PDF được Git bỏ qua và nằm ngoài bản build. Bản web triển khai tĩnh không có máy chủ đọc tài liệu cục bộ.
+Chọn **Đọc tại nguồn** ở cuối bài học để mở trang của đơn vị phát hành trong tab mới. Tài liệu chưa xác minh được đường dẫn chỉ hiện tên. Người đọc không cần tải thư mục PDF.
